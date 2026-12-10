@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0",
+  "last_verified": "2026-12-05",
+  "api_base_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data",
+  "datasets": {
+    "avia_tf_apal": {
+      "doi": "10.2908/avia_tf_apal",
+      "title_en": "Air transport measurement by reporting airport and airline licence",
+      "title_bg": "Въздушен транспорт по летище и лиценз на авиопревозвача (ЕС / извън ЕС)"
+    },
+    "avia_paoa": {
+      "doi": "10.2908/avia_paoa",
+      "title_en": "Air passenger transport by reporting airport (scheduled/charter & coverage)",
+      "title_bg": "Пътнически въздушен транспорт по летище (редовни/чартърни и Intra/Extra-EU)"
+    }
+  },
+  "airports": [
+    {
+      "rep_airp": "BG_LBBG",
+      "icao": "LBBG",
+      "iata": "BOJ",
+      "country_code": "BG",
+      "name_en": "Burgas Airport",
+      "name_bg": "Летище Бургас",
+      "aliases": [
+        "bg_lbbg",
+        "lbbg",
+        "boj",
+        "burgas",
+        "bourgas",
+        "бургас",
+        "летище бургас",
+        "burgas airport"
+      ]
+    },
+    {
+      "rep_airp": "BG_LBWN",
+      "icao": "LBWN",
+      "iata": "VAR",
+      "country_code": "BG",
+      "name_en": "Varna Airport",
+      "name_bg": "Летище Варна",
+      "aliases": [
+        "bg_lbwn",
+        "lbwn",
+        "var",
+        "varna",
+        "варна",
+        "летище варна",
+        "varna airport"
+      ]
+    },
+    {
+      "rep_airp": "BG_LBSF",
+      "icao": "LBSF",
+      "iata": "SOF",
+      "country_code": "BG",
+      "name_en": "Sofia Airport",
+      "name_bg": "Летище София",
+      "aliases": [
+        "bg_lbsf",
+        "lbsf",
+        "sof",
+        "sofia",
+        "софия",
+        "летище софия",
+        "sofia airport"
+      ]
+    },
+    {
+      "rep_airp": "BG_LBPD",
+      "icao": "LBPD",
+      "iata": "PDV",
+      "country_code": "BG",
+      "name_en": "Plovdiv Airport",
+      "name_bg": "Летище Пловдив",
+      "aliases": [
+        "bg_lbpd",
+        "lbpd",
+        "pdv",
+        "plovdiv",
+        "пловдив",
+        "летище пловдив",
+        "plovdiv airport"
+      ]
+    },
+    {
+      "rep_airp": "AT_LOWW",
+      "icao": "LOWW",
+      "iata": "VIE",
+      "country_code": "AT",
+      "name_en": "Vienna International Airport",
+      "name_bg": "Летище Виена",
+      "aliases": [
+        "at_loww",
+        "loww",
+        "vie",
+        "vienna",
+        "виена"
+      ]
+    },
+    {
+      "rep_airp": "GR_LGAV",
+      "icao": "LGAV",
+      "iata": "ATH",
+      "country_code": "GR",
+      "name_en": "Athens International Airport",
+      "name_bg": "Летище Атина",
+      "aliases": [
+        "gr_lgav",
+        "lgav",
+        "ath",
+        "athens",
+        "атина"
+      ]
+    },
+    {
+      "rep_airp": "GR_LGTS",
+      "icao": "LGTS",
+      "iata": "SKG",
+      "country_code": "GR",
+      "name_en": "Thessaloniki Airport",
+      "name_bg": "Летище Солун",
+      "aliases": [
+        "gr_lgts",
+        "lgts",
+        "skg",
+        "thessaloniki",
+        "солун"
+      ]
+    },
+    {
+      "rep_airp": "RO_LROP",
+      "icao": "LROP",
+      "iata": "OTP",
+      "country_code": "RO",
+      "name_en": "Bucharest Henri Coanda Airport",
+      "name_bg": "Летище Букурещ",
+      "aliases": [
+        "ro_lrop",
+        "lrop",
+        "otp",
+        "bucharest",
+        "букурещ"
+      ]
+    }
+  ]
+}

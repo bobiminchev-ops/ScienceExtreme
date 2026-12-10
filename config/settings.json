@@ -1,0 +1,7 @@
+{
+  "ui_language": "bg",
+  "default_output_dir": "outputs",
+  "default_currency": "EUR",
+  "jitter_min": 2.5,
+  "jitter_max": 5.5
+}

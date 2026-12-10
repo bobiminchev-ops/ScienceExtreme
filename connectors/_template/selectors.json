@@ -1,0 +1,13 @@
+{
+  "platform": "NewPlatformName",
+  "schema_version": "1.0",
+  "discovery": {
+    "item_card": [],
+    "item_link": []
+  },
+  "profile": {
+    "name": [],
+    "overall_rating": [],
+    "price_eur": []
+  }
+}

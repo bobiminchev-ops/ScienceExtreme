@@ -1,0 +1,121 @@
+{
+  "platform": "Google Maps",
+  "schema_version": "1.5",
+  "last_verified": "2026-12-04",
+  "consent_dismiss": [
+    "button[aria-label=\"Accept all\"]",
+    "button[aria-label=\"Приемане на всички\"]",
+    "form[action*=\"consent\"] button:last-of-type",
+    "form[action*=\"consent\"] input[type=\"submit\"]",
+    "button[aria-label=\"Reject all\"]",
+    "button[aria-label=\"Отхвърляне на всички\"]"
+  ],
+  "discovery": {
+    "feed_container": [
+      "div[role=\"feed\"]"
+    ],
+    "place_card": [
+      "div[role=\"feed\"] > div > div[jsaction]",
+      "div.Nv2PK"
+    ],
+    "place_link": [
+      "a.hfpxzc",
+      "a[href*=\"/maps/place/\"]"
+    ]
+  },
+  "profile": {
+    "name": [
+      "h1.DUwDvf",
+      "h1[class*=\"fontHeadlineLarge\"]",
+      "div[role=\"main\"] h1"
+    ],
+    "category": [
+      "button.DkEaL",
+      "button[jsaction*=\"category\"]",
+      "button[jsaction*=\"pane.rating.category\"]",
+      "div.F7nice ~ span",
+      "span.mgr77e"
+    ],
+    "overall_rating": [
+      "div.F7nice span[aria-hidden=\"true\"]",
+      "span.ceNzKf[role=\"img\"]",
+      "div[jsaction*=\"pane.rating\"] span[aria-hidden=\"true\"]",
+      "span.MW4etd"
+    ],
+    "review_count": [
+      "div.F7nice span[aria-label*=\"review\" i]",
+      "div.F7nice span[aria-label*=\"отзив\" i]",
+      "button[jsaction*=\"reviewChart\"]",
+      "span.UY7F9",
+      "div.F7nice"
+    ],
+    "address": [
+      "button[data-item-id=\"address\"]",
+      "button[aria-label^=\"Address:\"]",
+      "button[aria-label^=\"Адрес:\"]",
+      "div[data-item-id=\"address\"]"
+    ],
+    "website": [
+      "a[data-item-id=\"authority\"]",
+      "a[aria-label^=\"Website:\"]",
+      "a[aria-label^=\"Уебсайт:\"]",
+      "button[data-item-id=\"authority\"]"
+    ]
+  },
+  "reviews": {
+    "reviews_tab": [
+      "button[role=\"tab\"][aria-label*=\"Reviews\" i]",
+      "button[role=\"tab\"][aria-label*=\"Отзиви\" i]",
+      "div[role=\"tab\"][aria-label*=\"Reviews\" i]",
+      "div[role=\"tab\"][aria-label*=\"Отзиви\" i]",
+      "[role=\"tab\"][jsaction*=\"reviewTab\" i]",
+      "button[jsaction*=\"reviewChart\"]",
+      "[role=\"tab\"]:has-text(\"Reviews\")",
+      "[role=\"tab\"]:has-text(\"Отзиви\")"
+    ],
+    "sort_button": [
+      "button[aria-label=\"Sort reviews\"]",
+      "button[aria-label=\"Сортиране на отзивите\"]",
+      "button[data-value=\"Sort\"]",
+      "button[aria-label*=\"Sort\" i]",
+      "button[aria-label*=\"Сортиране\" i]",
+      "button[aria-label*=\"Most relevant\" i]",
+      "button[aria-label*=\"Най-подходящи\" i]"
+    ],
+    "sort_newest_menu_item": [
+      "div[role=\"menuitemradio\"][data-index=\"1\"]",
+      "div[role=\"menuitemradio\"]"
+    ],
+    "scroll_container": [
+      "div.m6QErb.DxyBCb.kA9KIf.dS8AEf",
+      "div.m6QErb.DxyBCb",
+      "div[role=\"main\"] div.m6QErb[tabindex=\"-1\"]",
+      "div[role=\"main\"] div.m6QErb"
+    ],
+    "review_card": [
+      "div.jftiEf",
+      "div[data-review-id]"
+    ],
+    "guest_score": [
+      "span.fzvQIb",
+      "span.kvMYJc[role=\"img\"]",
+      "span[role=\"img\"][aria-label*=\"star\" i]",
+      "span[role=\"img\"][aria-label*=\"звезд\" i]",
+      "[role=\"img\"][aria-label*=\"out of 5\" i]",
+      "[role=\"img\"][aria-label*=\"от 5\" i]",
+      "[role=\"img\"][aria-label*=\"stars\" i]"
+    ],
+    "review_date": [
+      "span.rsqaWe",
+      "span.xRkPPb"
+    ],
+    "review_text": [
+      "span.wiI7pd",
+      "div.MyEned span.wiI7pd"
+    ],
+    "hotel_reply": [
+      "div.CDe7pd div.wiI7pd",
+      "div.CDe7pd"
+    ]
+  }
+}

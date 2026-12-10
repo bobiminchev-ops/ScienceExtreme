@@ -1,0 +1,247 @@
+{
+  "platform": "Booking.com",
+  "schema_version": "1.7",
+  "last_verified": "2026-12-05",
+  "discovery": {
+    "property_card": [
+      "div[data-testid=\"property-card\"]",
+      "[data-testid=\"property-card\"]"
+    ],
+    "title_link": [
+      "a[data-testid=\"title-link\"]",
+      "[data-testid=\"title-link\"]"
+    ],
+    "distance": [
+      "[data-testid=\"distance\"]",
+      "span[data-testid=\"distance\"]",
+      "div[data-testid=\"distance\"]"
+    ],
+    "address": [
+      "[data-testid=\"address\"]",
+      "[data-testid=\"address-link\"]",
+      "span[data-testid=\"address\"]",
+      "div[data-testid=\"address\"]"
+    ],
+    "results_header": [
+      "h1[aria-live=\"assertive\"]",
+      "h1[data-testid=\"searchresults-header\"]",
+      "div[data-capla-component-boundary*=\"SearchResults\"] h1",
+      "h1"
+    ],
+    "load_more_btn": [
+      "button[data-testid=\"load-more-results-button\"]",
+      "button[data-testid=\"sr-load-more-results\"]",
+      "div[data-testid=\"property-card-list\"] button"
+    ],
+    "search_next_page_btn": [
+      "div[data-testid=\"pagination\"] button[aria-label=\"Next page\"]",
+      "div[data-testid=\"pagination\"] button[aria-label=\"Следваща страница\"]",
+      "button[aria-label=\"Next page\"]",
+      "button[aria-label=\"Следваща страница\"]"
+    ],
+    "overlay_dismiss": [
+      "button[aria-label=\"Dismiss sign-in info.\"]",
+      "button[aria-label*=\"Dismiss sign-in\" i]",
+      "button[aria-label*=\"Затваряне на информацията за вход\" i]",
+      "#onetrust-reject-all-handler",
+      "button[id=\"onetrust-reject-all-handler\"]",
+      "#onetrust-accept-btn-handler"
+    ]
+  },
+  "profile": {
+    "use_json_ld_first": true,
+    "json_ld_types": [
+      "Hotel",
+      "LodgingBusiness",
+      "BedAndBreakfast",
+      "Hostel",
+      "Resort",
+      "Apartment"
+    ],
+    "name": [
+      "h2.pp-header__title",
+      "#hp_hotel_name",
+      ".e1eabe6fd4",
+      "h2[data-testid=\"title\"]"
+    ],
+    "overall_rating": [
+      "[data-testid=\"review-score-component\"] div",
+      "[data-testid=\"review-score-right-component\"] div",
+      ".b5cd09854e"
+    ],
+    "review_count": [
+      "[data-testid=\"review-score-component\"]",
+      "[data-testid=\"review-score-right-component\"]"
+    ],
+    "price_eur": [
+      "[data-testid=\"price-and-discounted-price\"]",
+      "span.prco-valign-middle-helper",
+      "span.bui-price-display__value"
+    ],
+    "star_rating": [
+      "[data-testid=\"rating-stars\"] span",
+      "[data-testid=\"rating-squares\"] span"
+    ],
+    "address": [
+      "span.hp_address_subtitle",
+      "[data-testid=\"address\"]",
+      "button[data-atlas-latlng] div"
+    ],
+    "distance": [
+      "[data-testid=\"distance\"]",
+      ".hp_desc_important_facilities"
+    ],
+    "facilities": [
+      "[data-testid=\"property-most-popular-facilities-wrapper\"] li",
+      ".important_facility"
+    ],
+    "checkin_checkout": [
+      "#checkin_policy",
+      "#checkout_policy",
+      "[data-testid=\"PropertyPolicies-wrapper\"]"
+    ],
+    "subscores_container": [
+      "[data-testid=\"review-subscore\"]"
+    ],
+    "subscore_labels": {
+      "Score_Staff": [
+        "Staff",
+        "Персонал"
+      ],
+      "Score_Cleanliness": [
+        "Cleanliness",
+        "Чистота"
+      ],
+      "Score_Comfort": [
+        "Comfort",
+        "Комфорт"
+      ],
+      "Score_Facilities": [
+        "Facilities",
+        "Удобства"
+      ],
+      "Score_Location": [
+        "Location",
+        "Местоположение",
+        "Локация",
+        "Разположение"
+      ],
+      "Score_Value": [
+        "Value for money",
+        "Съотношение цена-качество",
+        "Съотношение цена/качество"
+      ],
+      "Score_Wifi": [
+        "Free WiFi",
+        "Безплатен WiFi",
+        "WiFi"
+      ]
+    }
+  },
+  "reviews": {
+    "open_tab_triggers": [
+      "button[data-testid=\"fr-read-all-reviews\"]",
+      "a[href*=\"#tab-reviews\"]",
+      "#show_reviews_tab",
+      "[data-testid=\"review-score-right-component\"]",
+      "button[data-testid=\"read-all-reviews\"]"
+    ],
+    "sort_select": [
+      "select[data-testid=\"reviews-sorter-component\"]",
+      "select#review_sort",
+      "select[name=\"sort\"]"
+    ],
+    "sort_newest_values": [
+      "NEWEST_FIRST",
+      "newest_first",
+      "f_recent_desc"
+    ],
+    "review_card": [
+      "[data-testid=\"review-card\"]",
+      ".c-review-block",
+      "li.review_list_new_item_block"
+    ],
+    "review_date": [
+      "[data-testid=\"review-date\"]",
+      ".c-review-block__date"
+    ],
+    "stay_date": [
+      "[data-testid=\"review-stay-date\"]",
+      ".c-review-block__stay-date"
+    ],
+    "guest_score": [
+      "[data-testid=\"review-score\"]",
+      ".bui-review-score__badge"
+    ],
+    "traveler_type": [
+      "[data-testid=\"review-traveler-type\"]",
+      ".review-panel-wide__traveller_type",
+      ".c-review-block__row--traveller-type"
+    ],
+    "room_type": [
+      "[data-testid=\"review-room-name\"]",
+      ".c-review-block__room-info-row"
+    ],
+    "nights_stayed": [
+      "[data-testid=\"review-num-nights\"]",
+      ".c-review-block__num-nights"
+    ],
+    "guest_country": [
+      "[data-testid=\"review-avatar\"] span.afac1f68d9",
+      ".bui-avatar-block__subtitle",
+      "[data-testid=\"review-avatar\"]"
+    ],
+    "title": [
+      "[data-testid=\"review-title\"]",
+      ".c-review-block__title"
+    ],
+    "positive_text": [
+      "[data-testid=\"review-positive-text\"]",
+      ".c-review__row--liked .c-review__body"
+    ],
+    "negative_text": [
+      "[data-testid=\"review-negative-text\"]",
+      ".c-review__row--disliked .c-review__body"
+    ],
+    "hotel_reply": [
+      "[data-testid=\"review-partner-reply\"]",
+      ".c-review-block__response__body"
+    ],
+    "next_page_btn": [
+      "button[aria-label=\"Next page\"]",
+      "button[aria-label=\"Следваща страница\"]",
+      "div[data-testid=\"pagination\"] button[aria-label*=\"Next\" i]",
+      "div[data-testid=\"pagination\"] button[aria-label*=\"Следваща\" i]",
+      "[data-testid=\"review-pagination\"] button[aria-label*=\"Next\" i]",
+      "[data-testid=\"review-pagination\"] button[aria-label*=\"Следваща\" i]",
+      "a[aria-label=\"Next page\"]",
+      "a[aria-label=\"Следваща страница\"]",
+      "a.pagenext",
+      "button[data-testid=\"review-pagination-next\"]"
+    ],
+    "pagination_container": [
+      "div[data-testid=\"pagination\"]",
+      "[data-testid=\"pagination\"]",
+      "[data-testid=\"review-pagination\"]",
+      "nav[aria-label*=\"pagination\" i]",
+      "nav[aria-label*=\"страниц\" i]",
+      ".bui-pagination"
+    ],
+    "general_text": [
+      "[data-testid=\"review-text\"]",
+      "span[data-testid=\"review-text\"]",
+      "div[data-testid=\"review-text\"]"
+    ],
+    "cookie_dismiss": [
+      "#onetrust-reject-all-handler",
+      "button[id=\"onetrust-reject-all-handler\"]",
+      "#onetrust-accept-btn-handler",
+      "button[id=\"onetrust-accept-btn-handler\"]"
+    ],
+    "hotel_reply_container": [
+      "[data-testid=\"review-partner-reply\"]",
+      ".c-review-block__response",
+      ".c-review-block__response__body"
+    ]
+  }
+}

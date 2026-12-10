@@ -1,0 +1,358 @@
+{
+  "schema_version": "1.0",
+  "last_verified": "2026-12-09",
+  "source_name_bg": "OECD Data Explorer — Туристическа статистика (SDMX REST API, OECD.CFE.TOU)",
+  "source_name_en": "OECD Data Explorer — Tourism Statistics (SDMX REST API, OECD.CFE.TOU)",
+  "api_url_template": "https://sdmx.oecd.org/public/rest/data/OECD.CFE.TOU,{dataflow},{version}/all?startPeriod={start_year}&endPeriod={end_year}&dimensionAtObservation=AllDimensions",
+  "bgn_per_eur_fixed": 1.95583,
+  "dataflows": {
+    "DSD_TOURISM_INTER@DF_INBOUND": {
+      "version": "1.1",
+      "block": "flows",
+      "title_en": "Inbound tourism (arrivals & nights spent by foreign tourists)",
+      "title_bg": "Входящ туризъм (пристигания и нощувки на чужденци)"
+    },
+    "DSD_TOURISM_DOM@DF_DOMESTIC": {
+      "version": "1.3",
+      "block": "flows",
+      "title_en": "Domestic tourism (nights & trips by residents)",
+      "title_bg": "Вътрешен туризъм (нощувки и пътувания на местни граждани)"
+    },
+    "DSD_TOURISM_INTER@DF_OUTBOUND": {
+      "version": "1.1",
+      "block": "flows",
+      "title_en": "Outbound tourism (departures abroad)",
+      "title_bg": "Изходящ туризъм (пътувания на граждани в чужбина)"
+    },
+    "DSD_TOURISM_KEY@DF_KEY_IND_PC": {
+      "version": "1.0",
+      "block": "economy",
+      "title_en": "Key tourism economic indicators (direct share of GDP, GVA & Employment — TSA)",
+      "title_bg": "Ключови икономически показатели (директен дял на туризма в БВП, БДС и заетостта)"
+    },
+    "DSD_TOURISM_RECEIPTS@DF_RECEIPTS": {
+      "version": "1.0",
+      "block": "economy",
+      "title_en": "Tourism receipts and expenditure",
+      "title_bg": "Приходи и разходи от туризъм"
+    },
+    "DSD_TOURISM_EXP@DF_EXPENDITURE": {
+      "version": "1.0",
+      "block": "economy",
+      "title_en": "Internal tourism consumption by product (accommodation, food, agencies)",
+      "title_bg": "Вътрешно туристическо потребление по продукти (настаняване, хранене, агенции)"
+    },
+    "DSD_TOURISM_ENT_EMP@DF_ENT_EMP": {
+      "version": "1.1",
+      "block": "enterprises",
+      "title_en": "Enterprises and employment in tourism by economic activity",
+      "title_bg": "Предприятия и заетост в туризма по икономически дейности"
+    }
+  },
+  "countries": [
+    {
+      "iso3": "BGR",
+      "iso2": "BG",
+      "name_en": "Bulgaria",
+      "name_bg": "България",
+      "aliases": [
+        "bg",
+        "bgr",
+        "bulgaria",
+        "българия"
+      ]
+    },
+    {
+      "iso3": "GRC",
+      "iso2": "EL",
+      "name_en": "Greece",
+      "name_bg": "Гърция",
+      "aliases": [
+        "el",
+        "gr",
+        "grc",
+        "greece",
+        "гърция"
+      ]
+    },
+    {
+      "iso3": "HRV",
+      "iso2": "HR",
+      "name_en": "Croatia",
+      "name_bg": "Хърватия",
+      "aliases": [
+        "hr",
+        "hrv",
+        "croatia",
+        "хърватия"
+      ]
+    },
+    {
+      "iso3": "ROU",
+      "iso2": "RO",
+      "name_en": "Romania",
+      "name_bg": "Румъния",
+      "aliases": [
+        "ro",
+        "rou",
+        "romania",
+        "румъния"
+      ]
+    },
+    {
+      "iso3": "TUR",
+      "iso2": "TR",
+      "name_en": "Türkiye",
+      "name_bg": "Турция",
+      "aliases": [
+        "tr",
+        "tur",
+        "turkey",
+        "turkiye",
+        "турция"
+      ]
+    },
+    {
+      "iso3": "ITA",
+      "iso2": "IT",
+      "name_en": "Italy",
+      "name_bg": "Италия",
+      "aliases": [
+        "it",
+        "ita",
+        "italy",
+        "италия"
+      ]
+    },
+    {
+      "iso3": "ESP",
+      "iso2": "ES",
+      "name_en": "Spain",
+      "name_bg": "Испания",
+      "aliases": [
+        "es",
+        "esp",
+        "spain",
+        "испания"
+      ]
+    },
+    {
+      "iso3": "FRA",
+      "iso2": "FR",
+      "name_en": "France",
+      "name_bg": "Франция",
+      "aliases": [
+        "fr",
+        "fra",
+        "france",
+        "франция"
+      ]
+    },
+    {
+      "iso3": "DEU",
+      "iso2": "DE",
+      "name_en": "Germany",
+      "name_bg": "Германия",
+      "aliases": [
+        "de",
+        "deu",
+        "germany",
+        "германия"
+      ]
+    },
+    {
+      "iso3": "AUT",
+      "iso2": "AT",
+      "name_en": "Austria",
+      "name_bg": "Австрия",
+      "aliases": [
+        "at",
+        "aut",
+        "austria",
+        "австрия"
+      ]
+    },
+    {
+      "iso3": "POL",
+      "iso2": "PL",
+      "name_en": "Poland",
+      "name_bg": "Полша",
+      "aliases": [
+        "pl",
+        "pol",
+        "poland",
+        "полша"
+      ]
+    },
+    {
+      "iso3": "PRT",
+      "iso2": "PT",
+      "name_en": "Portugal",
+      "name_bg": "Португалия",
+      "aliases": [
+        "pt",
+        "prt",
+        "portugal",
+        "португалия"
+      ]
+    },
+    {
+      "iso3": "HUN",
+      "iso2": "HU",
+      "name_en": "Hungary",
+      "name_bg": "Унгария",
+      "aliases": [
+        "hu",
+        "hun",
+        "hungary",
+        "унгария"
+      ]
+    },
+    {
+      "iso3": "CZE",
+      "iso2": "CZ",
+      "name_en": "Czechia",
+      "name_bg": "Чехия",
+      "aliases": [
+        "cz",
+        "cze",
+        "czechia",
+        "czech republic",
+        "чехия"
+      ]
+    },
+    {
+      "iso3": "SVK",
+      "iso2": "SK",
+      "name_en": "Slovak Republic",
+      "name_bg": "Словакия",
+      "aliases": [
+        "sk",
+        "svk",
+        "slovakia",
+        "словакия"
+      ]
+    },
+    {
+      "iso3": "SVN",
+      "iso2": "SI",
+      "name_en": "Slovenia",
+      "name_bg": "Словения",
+      "aliases": [
+        "si",
+        "svn",
+        "slovenia",
+        "словения"
+      ]
+    },
+    {
+      "iso3": "NLD",
+      "iso2": "NL",
+      "name_en": "Netherlands",
+      "name_bg": "Нидерландия",
+      "aliases": [
+        "nl",
+        "nld",
+        "netherlands",
+        "нидерландия"
+      ]
+    },
+    {
+      "iso3": "BEL",
+      "iso2": "BE",
+      "name_en": "Belgium",
+      "name_bg": "Белгия",
+      "aliases": [
+        "be",
+        "bel",
+        "belgium",
+        "белгия"
+      ]
+    },
+    {
+      "iso3": "CHE",
+      "iso2": "CH",
+      "name_en": "Switzerland",
+      "name_bg": "Швейцария",
+      "aliases": [
+        "ch",
+        "che",
+        "switzerland",
+        "швейцария"
+      ]
+    },
+    {
+      "iso3": "GBR",
+      "iso2": "UK",
+      "name_en": "United Kingdom",
+      "name_bg": "Великобритания",
+      "aliases": [
+        "gb",
+        "uk",
+        "gbr",
+        "united kingdom",
+        "великобритания"
+      ]
+    },
+    {
+      "iso3": "USA",
+      "iso2": "US",
+      "name_en": "United States",
+      "name_bg": "САЩ",
+      "aliases": [
+        "us",
+        "usa",
+        "united states",
+        "сащ"
+      ]
+    },
+    {
+      "iso3": "JPN",
+      "iso2": "JP",
+      "name_en": "Japan",
+      "name_bg": "Япония",
+      "aliases": [
+        "jp",
+        "jpn",
+        "japan",
+        "япония"
+      ]
+    },
+    {
+      "iso3": "AUS",
+      "iso2": "AU",
+      "name_en": "Australia",
+      "name_bg": "Австралия",
+      "aliases": [
+        "au",
+        "aus",
+        "australia",
+        "австралия"
+      ]
+    },
+    {
+      "iso3": "CYP",
+      "iso2": "CY",
+      "name_en": "Cyprus",
+      "name_bg": "Кипър",
+      "aliases": [
+        "cy",
+        "cyp",
+        "cyprus",
+        "кипър"
+      ]
+    },
+    {
+      "iso3": "MLT",
+      "iso2": "MT",
+      "name_en": "Malta",
+      "name_bg": "Малта",
+      "aliases": [
+        "mt",
+        "mlt",
+        "malta",
+        "малта"
+      ]
+    }
+  ]
+}

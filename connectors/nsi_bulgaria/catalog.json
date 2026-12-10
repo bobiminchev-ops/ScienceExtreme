@@ -1,0 +1,395 @@
+{
+  "schema_version": "1.0",
+  "last_verified": "2026-12-09",
+  "source_name_bg": "Национален статистически институт (НСИ) — Отворени данни (Инфостат)",
+  "source_name_en": "National Statistical Institute of Bulgaria (NSI) — Open Data (Infostat)",
+  "data_url_template": "https://www.nsi.bg/opendata/getopendata.php?l=bg&id={id}",
+  "fields_url_template": "https://www.nsi.bg/opendata/getfields.php?l=bg&id={id}",
+  "codelists_url_template": "https://www.nsi.bg/opendata/getcodelists.php?l=bg&id={id}",
+  "bgn_per_eur_fixed": 1.95583,
+  "datasets": {
+    "1363": {
+      "block": "tourism",
+      "level": "NUTS3",
+      "freq": "M+A",
+      "title_bg": "Дейност на местата за настаняване по статистически зони, райони и области (NUTS)",
+      "title_en": "Activity of accommodation establishments by statistical zones, regions and districts (NUTS)"
+    },
+    "844": {
+      "block": "tourism",
+      "level": "NUTS3",
+      "freq": "A",
+      "title_bg": "Музеи — експонати и посещения по области",
+      "title_en": "Museums — exhibits and visits by districts"
+    },
+    "612": {
+      "block": "business",
+      "level": "Country",
+      "freq": "A",
+      "title_bg": "Средна брутна заплата на наетите лица по икономически дейности (А21) и форма на собственост",
+      "title_en": "Average gross wages and salaries by economic activity (A21) and ownership"
+    },
+    "365": {
+      "block": "business",
+      "level": "Country",
+      "freq": "A",
+      "title_bg": "Наети лица по трудово и служебно правоотношение по икономически дейности (А21) и собственост",
+      "title_en": "Employees under labour contract by economic activity (A21) and ownership"
+    },
+    "868": {
+      "block": "business",
+      "level": "Country",
+      "freq": "A",
+      "title_bg": "Основни икономически показатели на нефинансовите предприятия по икономически дейности и размер",
+      "title_en": "Main economic indicators of non-financial enterprises by economic activity and size class"
+    },
+    "865": {
+      "block": "business",
+      "level": "NUTS2",
+      "freq": "A",
+      "title_bg": "Основни икономически показатели на нефинансовите предприятия по статистически райони и размер",
+      "title_en": "Main economic indicators of non-financial enterprises by statistical regions and size class"
+    },
+    "1759": {
+      "block": "business",
+      "level": "NUTS2",
+      "freq": "A",
+      "title_bg": "Разходи за придобиване на ДМА по икономически дейности и статистически райони",
+      "title_en": "Expenditure on acquisition of tangible fixed assets by economic activity and statistical regions"
+    },
+    "629": {
+      "block": "regional",
+      "level": "NUTS3",
+      "freq": "A",
+      "title_bg": "Чуждестранни преки инвестиции (ЧПИ) в нефинансовите предприятия по райони и области",
+      "title_en": "Foreign direct investment (FDI) in non-financial enterprises by statistical regions and districts"
+    },
+    "654": {
+      "block": "regional",
+      "level": "NUTS3",
+      "freq": "Q+A",
+      "title_bg": "Издадени разрешителни за строеж на нови сгради по области",
+      "title_en": "Building permits issued for construction of new buildings by districts"
+    },
+    "908": {
+      "block": "regional",
+      "level": "NUTS3",
+      "freq": "Q",
+      "title_bg": "Заети лица по пол, статистически райони и области (тримесечни)",
+      "title_en": "Employed persons by sex, statistical regions and districts (quarterly)"
+    },
+    "1011": {
+      "block": "regional",
+      "level": "NUTS3",
+      "freq": "A",
+      "title_bg": "Коефициенти на безработица по пол, статистически райони и области (годишни)",
+      "title_en": "Unemployment rates by sex, statistical regions and districts (annual)"
+    },
+    "1133": {
+      "block": "regional",
+      "level": "Country",
+      "freq": "Q",
+      "title_bg": "Заети лица по икономически дейности и пол (тримесечни)",
+      "title_en": "Employed persons by economic activity and sex (quarterly)"
+    },
+    "1169": {
+      "block": "regional",
+      "level": "LAU",
+      "freq": "A",
+      "title_bg": "Население по пол, местоживеене, области и общини (265 общини)",
+      "title_en": "Population by sex, residence, districts and municipalities (265 municipalities)"
+    }
+  },
+  "bg_zones": [
+    {
+      "code": "BG",
+      "name_bg": "Общо за страната",
+      "name_en": "Total for the country",
+      "level": "Country",
+      "aliases": [
+        "bg",
+        "bulgaria",
+        "българия",
+        "общо за страната"
+      ]
+    },
+    {
+      "code": "BG3",
+      "name_bg": "Северна и Югоизточна България",
+      "name_en": "North and SouthEast Bulgaria",
+      "level": "NUTS1",
+      "aliases": [
+        "bg3"
+      ]
+    },
+    {
+      "code": "BG4",
+      "name_bg": "Югозападна и Южна централна България",
+      "name_en": "Southwest and Central South Bulgaria",
+      "level": "NUTS1",
+      "aliases": [
+        "bg4"
+      ]
+    }
+  ],
+  "bg_nuts2": [
+    {
+      "code": "BG31",
+      "name_en": "Severozapaden (NW)",
+      "name_bg": "Северозападен район",
+      "aliases": [
+        "bg31",
+        "severozapaden",
+        "северозападен"
+      ]
+    },
+    {
+      "code": "BG32",
+      "name_en": "Severen tsentralen (NC)",
+      "name_bg": "Северен централен район",
+      "aliases": [
+        "bg32",
+        "severen tsentralen",
+        "северен централен"
+      ]
+    },
+    {
+      "code": "BG33",
+      "name_en": "Severoiztochen (NE)",
+      "name_bg": "Североизточен район",
+      "aliases": [
+        "bg33",
+        "severoiztochen",
+        "североизточен"
+      ]
+    },
+    {
+      "code": "BG34",
+      "name_en": "Yugoiztochen (SE)",
+      "name_bg": "Югоизточен район",
+      "aliases": [
+        "bg34",
+        "yugoiztochen",
+        "югоизточен"
+      ]
+    },
+    {
+      "code": "BG41",
+      "name_en": "Yugozapaden (SW)",
+      "name_bg": "Югозападен район",
+      "aliases": [
+        "bg41",
+        "yugozapaden",
+        "югозападен"
+      ]
+    },
+    {
+      "code": "BG42",
+      "name_en": "Yuzhen tsentralen (SC)",
+      "name_bg": "Южен централен район",
+      "aliases": [
+        "bg42",
+        "yuzhen tsentralen",
+        "южен централен"
+      ]
+    }
+  ],
+  "bg_nuts3": [
+    {
+      "code": "BG311",
+      "nuts2": "BG31",
+      "name_en": "Vidin",
+      "name_bg": "Видин",
+      "city_code": "BG007C"
+    },
+    {
+      "code": "BG312",
+      "nuts2": "BG31",
+      "name_en": "Montana",
+      "name_bg": "Монтана",
+      "city_code": null
+    },
+    {
+      "code": "BG313",
+      "nuts2": "BG31",
+      "name_en": "Vratsa",
+      "name_bg": "Враца",
+      "city_code": "BG018C"
+    },
+    {
+      "code": "BG314",
+      "nuts2": "BG31",
+      "name_en": "Pleven",
+      "name_bg": "Плевен",
+      "city_code": "BG005C"
+    },
+    {
+      "code": "BG315",
+      "nuts2": "BG31",
+      "name_en": "Lovech",
+      "name_bg": "Ловеч",
+      "city_code": null
+    },
+    {
+      "code": "BG321",
+      "nuts2": "BG32",
+      "name_en": "Veliko Tarnovo",
+      "name_bg": "Велико Търново",
+      "city_code": "BG017C"
+    },
+    {
+      "code": "BG322",
+      "nuts2": "BG32",
+      "name_en": "Gabrovo",
+      "name_bg": "Габрово",
+      "city_code": null
+    },
+    {
+      "code": "BG323",
+      "nuts2": "BG32",
+      "name_en": "Ruse",
+      "name_bg": "Русе",
+      "city_code": "BG006C"
+    },
+    {
+      "code": "BG324",
+      "nuts2": "BG32",
+      "name_en": "Razgrad",
+      "name_bg": "Разград",
+      "city_code": null
+    },
+    {
+      "code": "BG325",
+      "nuts2": "BG32",
+      "name_en": "Silistra",
+      "name_bg": "Силистра",
+      "city_code": null
+    },
+    {
+      "code": "BG331",
+      "nuts2": "BG33",
+      "name_en": "Varna",
+      "name_bg": "Варна",
+      "city_code": "BG003C"
+    },
+    {
+      "code": "BG332",
+      "nuts2": "BG33",
+      "name_en": "Dobrich",
+      "name_bg": "Добрич",
+      "city_code": "BG010C"
+    },
+    {
+      "code": "BG333",
+      "nuts2": "BG33",
+      "name_en": "Shumen",
+      "name_bg": "Шумен",
+      "city_code": "BG011C"
+    },
+    {
+      "code": "BG334",
+      "nuts2": "BG33",
+      "name_en": "Targovishte",
+      "name_bg": "Търговище",
+      "city_code": null
+    },
+    {
+      "code": "BG341",
+      "nuts2": "BG34",
+      "name_en": "Burgas",
+      "name_bg": "Бургас",
+      "city_code": "BG004C"
+    },
+    {
+      "code": "BG342",
+      "nuts2": "BG34",
+      "name_en": "Sliven",
+      "name_bg": "Сливен",
+      "city_code": "BG009C"
+    },
+    {
+      "code": "BG343",
+      "nuts2": "BG34",
+      "name_en": "Yambol",
+      "name_bg": "Ямбол",
+      "city_code": "BG013C"
+    },
+    {
+      "code": "BG344",
+      "nuts2": "BG34",
+      "name_en": "Stara Zagora",
+      "name_bg": "Стара Загора",
+      "city_code": "BG008C"
+    },
+    {
+      "code": "BG411",
+      "nuts2": "BG41",
+      "name_en": "Sofia (stolitsa)",
+      "name_bg": "София (столица)",
+      "city_code": "BG001C"
+    },
+    {
+      "code": "BG412",
+      "nuts2": "BG41",
+      "name_en": "Sofia (oblast)",
+      "name_bg": "Софийска област",
+      "city_code": null
+    },
+    {
+      "code": "BG413",
+      "nuts2": "BG41",
+      "name_en": "Blagoevgrad",
+      "name_bg": "Благоевград",
+      "city_code": "BG016C"
+    },
+    {
+      "code": "BG414",
+      "nuts2": "BG41",
+      "name_en": "Pernik",
+      "name_bg": "Перник",
+      "city_code": "BG012C"
+    },
+    {
+      "code": "BG415",
+      "nuts2": "BG41",
+      "name_en": "Kyustendil",
+      "name_bg": "Кюстендил",
+      "city_code": null
+    },
+    {
+      "code": "BG421",
+      "nuts2": "BG42",
+      "name_en": "Plovdiv",
+      "name_bg": "Пловдив",
+      "city_code": "BG002C"
+    },
+    {
+      "code": "BG422",
+      "nuts2": "BG42",
+      "name_en": "Haskovo",
+      "name_bg": "Хасково",
+      "city_code": "BG014C"
+    },
+    {
+      "code": "BG423",
+      "nuts2": "BG42",
+      "name_en": "Pazardzhik",
+      "name_bg": "Пазарджик",
+      "city_code": "BG015C"
+    },
+    {
+      "code": "BG424",
+      "nuts2": "BG42",
+      "name_en": "Smolyan",
+      "name_bg": "Смолян",
+      "city_code": null
+    },
+    {
+      "code": "BG425",
+      "nuts2": "BG42",
+      "name_en": "Kardzhali",
+      "name_bg": "Кърджали",
+      "city_code": null
+    }
+  ]
+}

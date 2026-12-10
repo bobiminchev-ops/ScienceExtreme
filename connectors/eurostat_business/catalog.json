@@ -1,0 +1,606 @@
+{
+  "schema_version": "1.0",
+  "last_verified": "2026-12-09",
+  "api_base_url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data",
+  "datasets": {
+    "bd_hgnace_r": {
+      "block": "business_demography",
+      "freq": "A",
+      "geo_param": "geo",
+      "doi": "10.2908/bd_hgnace_r",
+      "title_en": "Business demography and high growth enterprises by NACE Rev. 2 activity and NUTS 3 region",
+      "title_bg": "Бизнес демография и бързорастящи предприятия по сектори (NACE Rev. 2) и области NUTS 3"
+    },
+    "bd_size_r": {
+      "block": "business_demography",
+      "freq": "A",
+      "geo_param": "geo",
+      "doi": "10.2908/bd_size_r",
+      "title_en": "Business demography by size class and NUTS 3 region",
+      "title_bg": "Бизнес демография по размер на предприятията и области NUTS 3"
+    },
+    "nama_10r_3gdp": {
+      "block": "macro_nuts3",
+      "freq": "A",
+      "geo_param": "geo",
+      "doi": "10.2908/nama_10r_3gdp",
+      "title_en": "Gross domestic product (GDP) at current market prices by NUTS 3 region",
+      "title_bg": "Брутен вътрешен продукт (БВП) по текущи цени по области NUTS 3"
+    },
+    "nama_10r_3gva": {
+      "block": "macro_nuts3",
+      "freq": "A",
+      "geo_param": "geo",
+      "doi": "10.2908/nama_10r_3gva",
+      "title_en": "Gross value added (GVA) at basic prices by NUTS 3 region and NACE sector",
+      "title_bg": "Брутна добавена стойност (БДС) по области NUTS 3 и икономически сектори"
+    },
+    "nama_10r_3empers": {
+      "block": "macro_nuts3",
+      "freq": "A",
+      "geo_param": "geo",
+      "doi": "10.2908/nama_10r_3empers",
+      "title_en": "Employment (thousand persons) by NUTS 3 region and NACE sector",
+      "title_bg": "Заети лица (хил. души) по области NUTS 3 и икономически сектори"
+    },
+    "urb_cecfi": {
+      "block": "cities",
+      "freq": "A",
+      "geo_param": "cities",
+      "doi": "10.2908/urb_cecfi",
+      "title_en": "Economy and finance — cities and greater cities (Urban Audit)",
+      "title_bg": "Икономика и финанси на градовете (City Statistics)"
+    },
+    "urb_clma": {
+      "block": "cities",
+      "freq": "A",
+      "geo_param": "cities",
+      "doi": "10.2908/urb_clma",
+      "title_en": "Labour market — cities and greater cities (Urban Audit)",
+      "title_bg": "Пазар на труда в градовете (City Statistics)"
+    },
+    "urb_ctour": {
+      "block": "cities",
+      "freq": "A",
+      "geo_param": "cities",
+      "doi": "10.2908/urb_ctour",
+      "title_en": "Culture and tourism — cities and greater cities (Urban Audit)",
+      "title_bg": "Култура и туризъм в градовете — официални нощувки и легла (City Statistics)"
+    },
+    "urb_cpop1": {
+      "block": "cities",
+      "freq": "A",
+      "geo_param": "cities",
+      "doi": "10.2908/urb_cpop1",
+      "title_en": "Population on 1 January by age groups and sex — cities and greater cities",
+      "title_bg": "Население по възрастови групи и пол в градовете (City Statistics)"
+    }
+  },
+  "countries": [
+    {
+      "code": "BG",
+      "name_en": "Bulgaria",
+      "name_bg": "България",
+      "aliases": [
+        "bg",
+        "bulgaria",
+        "българия"
+      ]
+    },
+    {
+      "code": "EU27_2020",
+      "name_en": "EU-27",
+      "name_bg": "ЕС-27",
+      "aliases": [
+        "eu27_2020",
+        "eu27",
+        "eu-27",
+        "ес-27",
+        "ес27",
+        "eu"
+      ]
+    },
+    {
+      "code": "EL",
+      "name_en": "Greece",
+      "name_bg": "Гърция",
+      "aliases": [
+        "el",
+        "gr",
+        "greece",
+        "гърция"
+      ]
+    },
+    {
+      "code": "HR",
+      "name_en": "Croatia",
+      "name_bg": "Хърватия",
+      "aliases": [
+        "hr",
+        "croatia",
+        "хърватия"
+      ]
+    },
+    {
+      "code": "RO",
+      "name_en": "Romania",
+      "name_bg": "Румъния",
+      "aliases": [
+        "ro",
+        "romania",
+        "румъния"
+      ]
+    },
+    {
+      "code": "IT",
+      "name_en": "Italy",
+      "name_bg": "Италия",
+      "aliases": [
+        "it",
+        "italy",
+        "италия"
+      ]
+    },
+    {
+      "code": "ES",
+      "name_en": "Spain",
+      "name_bg": "Испания",
+      "aliases": [
+        "es",
+        "spain",
+        "испания"
+      ]
+    },
+    {
+      "code": "AT",
+      "name_en": "Austria",
+      "name_bg": "Австрия",
+      "aliases": [
+        "at",
+        "austria",
+        "австрия"
+      ]
+    },
+    {
+      "code": "DE",
+      "name_en": "Germany",
+      "name_bg": "Германия",
+      "aliases": [
+        "de",
+        "germany",
+        "германия"
+      ]
+    },
+    {
+      "code": "FR",
+      "name_en": "France",
+      "name_bg": "Франция",
+      "aliases": [
+        "fr",
+        "france",
+        "франция"
+      ]
+    },
+    {
+      "code": "PL",
+      "name_en": "Poland",
+      "name_bg": "Полша",
+      "aliases": [
+        "pl",
+        "poland",
+        "полша"
+      ]
+    },
+    {
+      "code": "CY",
+      "name_en": "Cyprus",
+      "name_bg": "Кипър",
+      "aliases": [
+        "cy",
+        "cyprus",
+        "кипър"
+      ]
+    },
+    {
+      "code": "MT",
+      "name_en": "Malta",
+      "name_bg": "Малта",
+      "aliases": [
+        "mt",
+        "malta",
+        "малта"
+      ]
+    },
+    {
+      "code": "PT",
+      "name_en": "Portugal",
+      "name_bg": "Португалия",
+      "aliases": [
+        "pt",
+        "portugal",
+        "португалия"
+      ]
+    },
+    {
+      "code": "TR",
+      "name_en": "Türkiye",
+      "name_bg": "Турция",
+      "aliases": [
+        "tr",
+        "turkey",
+        "turkiye",
+        "турция"
+      ]
+    }
+  ],
+  "bg_nuts2": [
+    {
+      "code": "BG31",
+      "name_en": "Severozapaden (NW)",
+      "name_bg": "Северозападен район",
+      "aliases": [
+        "bg31",
+        "severozapaden",
+        "северозападен"
+      ]
+    },
+    {
+      "code": "BG32",
+      "name_en": "Severen tsentralen (NC)",
+      "name_bg": "Северен централен район",
+      "aliases": [
+        "bg32",
+        "severen tsentralen",
+        "северен централен"
+      ]
+    },
+    {
+      "code": "BG33",
+      "name_en": "Severoiztochen (NE)",
+      "name_bg": "Североизточен район",
+      "aliases": [
+        "bg33",
+        "severoiztochen",
+        "североизточен"
+      ]
+    },
+    {
+      "code": "BG34",
+      "name_en": "Yugoiztochen (SE)",
+      "name_bg": "Югоизточен район",
+      "aliases": [
+        "bg34",
+        "yugoiztochen",
+        "югоизточен"
+      ]
+    },
+    {
+      "code": "BG41",
+      "name_en": "Yugozapaden (SW)",
+      "name_bg": "Югозападен район",
+      "aliases": [
+        "bg41",
+        "yugozapaden",
+        "югозападен"
+      ]
+    },
+    {
+      "code": "BG42",
+      "name_en": "Yuzhen tsentralen (SC)",
+      "name_bg": "Южен централен район",
+      "aliases": [
+        "bg42",
+        "yuzhen tsentralen",
+        "южен централен"
+      ]
+    }
+  ],
+  "bg_nuts3": [
+    {
+      "code": "BG311",
+      "nuts2": "BG31",
+      "name_en": "Vidin",
+      "name_bg": "Видин",
+      "city_code": "BG007C"
+    },
+    {
+      "code": "BG312",
+      "nuts2": "BG31",
+      "name_en": "Montana",
+      "name_bg": "Монтана",
+      "city_code": null
+    },
+    {
+      "code": "BG313",
+      "nuts2": "BG31",
+      "name_en": "Vratsa",
+      "name_bg": "Враца",
+      "city_code": "BG018C"
+    },
+    {
+      "code": "BG314",
+      "nuts2": "BG31",
+      "name_en": "Pleven",
+      "name_bg": "Плевен",
+      "city_code": "BG005C"
+    },
+    {
+      "code": "BG315",
+      "nuts2": "BG31",
+      "name_en": "Lovech",
+      "name_bg": "Ловеч",
+      "city_code": null
+    },
+    {
+      "code": "BG321",
+      "nuts2": "BG32",
+      "name_en": "Veliko Tarnovo",
+      "name_bg": "Велико Търново",
+      "city_code": "BG017C"
+    },
+    {
+      "code": "BG322",
+      "nuts2": "BG32",
+      "name_en": "Gabrovo",
+      "name_bg": "Габрово",
+      "city_code": null
+    },
+    {
+      "code": "BG323",
+      "nuts2": "BG32",
+      "name_en": "Ruse",
+      "name_bg": "Русе",
+      "city_code": "BG006C"
+    },
+    {
+      "code": "BG324",
+      "nuts2": "BG32",
+      "name_en": "Razgrad",
+      "name_bg": "Разград",
+      "city_code": null
+    },
+    {
+      "code": "BG325",
+      "nuts2": "BG32",
+      "name_en": "Silistra",
+      "name_bg": "Силистра",
+      "city_code": null
+    },
+    {
+      "code": "BG331",
+      "nuts2": "BG33",
+      "name_en": "Varna",
+      "name_bg": "Варна",
+      "city_code": "BG003C"
+    },
+    {
+      "code": "BG332",
+      "nuts2": "BG33",
+      "name_en": "Dobrich",
+      "name_bg": "Добрич",
+      "city_code": "BG010C"
+    },
+    {
+      "code": "BG333",
+      "nuts2": "BG33",
+      "name_en": "Shumen",
+      "name_bg": "Шумен",
+      "city_code": "BG011C"
+    },
+    {
+      "code": "BG334",
+      "nuts2": "BG33",
+      "name_en": "Targovishte",
+      "name_bg": "Търговище",
+      "city_code": null
+    },
+    {
+      "code": "BG341",
+      "nuts2": "BG34",
+      "name_en": "Burgas",
+      "name_bg": "Бургас",
+      "city_code": "BG004C"
+    },
+    {
+      "code": "BG342",
+      "nuts2": "BG34",
+      "name_en": "Sliven",
+      "name_bg": "Сливен",
+      "city_code": "BG009C"
+    },
+    {
+      "code": "BG343",
+      "nuts2": "BG34",
+      "name_en": "Yambol",
+      "name_bg": "Ямбол",
+      "city_code": "BG013C"
+    },
+    {
+      "code": "BG344",
+      "nuts2": "BG34",
+      "name_en": "Stara Zagora",
+      "name_bg": "Стара Загора",
+      "city_code": "BG008C"
+    },
+    {
+      "code": "BG411",
+      "nuts2": "BG41",
+      "name_en": "Sofia (stolitsa)",
+      "name_bg": "София (столица)",
+      "city_code": "BG001C"
+    },
+    {
+      "code": "BG412",
+      "nuts2": "BG41",
+      "name_en": "Sofia (oblast)",
+      "name_bg": "Софийска област",
+      "city_code": null
+    },
+    {
+      "code": "BG413",
+      "nuts2": "BG41",
+      "name_en": "Blagoevgrad",
+      "name_bg": "Благоевград",
+      "city_code": "BG016C"
+    },
+    {
+      "code": "BG414",
+      "nuts2": "BG41",
+      "name_en": "Pernik",
+      "name_bg": "Перник",
+      "city_code": "BG012C"
+    },
+    {
+      "code": "BG415",
+      "nuts2": "BG41",
+      "name_en": "Kyustendil",
+      "name_bg": "Кюстендил",
+      "city_code": null
+    },
+    {
+      "code": "BG421",
+      "nuts2": "BG42",
+      "name_en": "Plovdiv",
+      "name_bg": "Пловдив",
+      "city_code": "BG002C"
+    },
+    {
+      "code": "BG422",
+      "nuts2": "BG42",
+      "name_en": "Haskovo",
+      "name_bg": "Хасково",
+      "city_code": "BG014C"
+    },
+    {
+      "code": "BG423",
+      "nuts2": "BG42",
+      "name_en": "Pazardzhik",
+      "name_bg": "Пазарджик",
+      "city_code": "BG015C"
+    },
+    {
+      "code": "BG424",
+      "nuts2": "BG42",
+      "name_en": "Smolyan",
+      "name_bg": "Смолян",
+      "city_code": null
+    },
+    {
+      "code": "BG425",
+      "nuts2": "BG42",
+      "name_en": "Kardzhali",
+      "name_bg": "Кърджали",
+      "city_code": null
+    }
+  ],
+  "bg_cities": [
+    {
+      "code": "BG001C",
+      "name_en": "Sofia (City)",
+      "name_bg": "София (град)",
+      "nuts3": "BG411"
+    },
+    {
+      "code": "BG002C",
+      "name_en": "Plovdiv (City)",
+      "name_bg": "Пловдив (град)",
+      "nuts3": "BG421"
+    },
+    {
+      "code": "BG003C",
+      "name_en": "Varna (City)",
+      "name_bg": "Варна (град)",
+      "nuts3": "BG331"
+    },
+    {
+      "code": "BG004C",
+      "name_en": "Burgas (City)",
+      "name_bg": "Бургас (град)",
+      "nuts3": "BG341"
+    },
+    {
+      "code": "BG005C",
+      "name_en": "Pleven (City)",
+      "name_bg": "Плевен (град)",
+      "nuts3": "BG314"
+    },
+    {
+      "code": "BG006C",
+      "name_en": "Ruse (City)",
+      "name_bg": "Русе (град)",
+      "nuts3": "BG323"
+    },
+    {
+      "code": "BG007C",
+      "name_en": "Vidin (City)",
+      "name_bg": "Видин (град)",
+      "nuts3": "BG311"
+    },
+    {
+      "code": "BG008C",
+      "name_en": "Stara Zagora (City)",
+      "name_bg": "Стара Загора (град)",
+      "nuts3": "BG344"
+    },
+    {
+      "code": "BG009C",
+      "name_en": "Sliven (City)",
+      "name_bg": "Сливен (град)",
+      "nuts3": "BG342"
+    },
+    {
+      "code": "BG010C",
+      "name_en": "Dobrich (City)",
+      "name_bg": "Добрич (град)",
+      "nuts3": "BG332"
+    },
+    {
+      "code": "BG011C",
+      "name_en": "Shumen (City)",
+      "name_bg": "Шумен (град)",
+      "nuts3": "BG333"
+    },
+    {
+      "code": "BG012C",
+      "name_en": "Pernik (City)",
+      "name_bg": "Перник (град)",
+      "nuts3": "BG414"
+    },
+    {
+      "code": "BG013C",
+      "name_en": "Yambol (City)",
+      "name_bg": "Ямбол (град)",
+      "nuts3": "BG343"
+    },
+    {
+      "code": "BG014C",
+      "name_en": "Haskovo (City)",
+      "name_bg": "Хасково (град)",
+      "nuts3": "BG422"
+    },
+    {
+      "code": "BG015C",
+      "name_en": "Pazardzhik (City)",
+      "name_bg": "Пазарджик (град)",
+      "nuts3": "BG423"
+    },
+    {
+      "code": "BG016C",
+      "name_en": "Blagoevgrad (City)",
+      "name_bg": "Благоевград (град)",
+      "nuts3": "BG413"
+    },
+    {
+      "code": "BG017C",
+      "name_en": "Veliko Tarnovo (City)",
+      "name_bg": "Велико Търново (град)",
+      "nuts3": "BG321"
+    },
+    {
+      "code": "BG018C",
+      "name_en": "Vratsa (City)",
+      "name_bg": "Враца (град)",
+      "nuts3": "BG313"
+    }
+  ]
+}

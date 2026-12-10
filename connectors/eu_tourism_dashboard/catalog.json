@@ -1,0 +1,607 @@
+{
+  "schema_version": "1.0",
+  "last_verified": "2026-12-09",
+  "source_name_bg": "EU Tourism Dashboard — Европейска комисия (JRC / DG MOVE)",
+  "source_name_en": "EU Tourism Dashboard — European Commission (JRC / DG MOVE)",
+  "data_url_template": "https://territorial.ec.europa.eu/api/udp/v2/en/data/{code}?format=csv",
+  "graphql_url": "https://territorial.ec.europa.eu/api/graphql",
+  "indicators": {
+    "TOUR_ECOMM_SALES": {
+      "pillar": "digital",
+      "name_en": "E-commerce sales",
+      "name_bg": "Онлайн продажби (електронна търговия) в туризма"
+    },
+    "TOUR_ENT_ICT_SPEC": {
+      "pillar": "digital",
+      "name_en": "Enterprises seeking ICT specialists",
+      "name_bg": "Предприятия, търсещи ИКТ специалисти"
+    },
+    "TOUR_AIR_TRAVEL_EMIS": {
+      "pillar": "green",
+      "name_en": "Air travel emission intensity",
+      "name_bg": "Интензивност на авиационните емисии"
+    },
+    "TOUR_ENER_INTENSITY": {
+      "pillar": "green",
+      "name_en": "Tourism energy intensity",
+      "name_bg": "Енергийна интензивност на туризма"
+    },
+    "TOUR_INTENSITY": {
+      "pillar": "socio_economic",
+      "name_en": "Tourism intensity",
+      "name_bg": "Туристическа интензивност (нощувки/жител)"
+    },
+    "TOUR_AVERAGE_EXPENDITURE": {
+      "pillar": "socio_economic",
+      "name_en": "Average tourism expenditure",
+      "name_bg": "Средни туристически разходи"
+    },
+    "TOUR_AVG_DURATION_STAY": {
+      "pillar": "descriptors",
+      "name_en": "Average length of stay",
+      "name_bg": "Среден престой (нощувки)"
+    },
+    "TOUR_PRESENCE_BLUE_FLAGS": {
+      "pillar": "green",
+      "name_en": "Presence of Blue flag awarded sites",
+      "name_bg": "Наличие на обекти със „Син флаг“"
+    },
+    "TOUR_NIGHT_SPENT": {
+      "pillar": "descriptors",
+      "name_en": "Nights spent",
+      "name_bg": "Реализирани нощувки"
+    },
+    "TOUR_ENT_SOCIAL_MEDIA": {
+      "pillar": "digital",
+      "name_en": "Enterprise using social media",
+      "name_bg": "Предприятия, използващи социални медии"
+    },
+    "TOUR_SHARE_FOREST_TOURISTS": {
+      "pillar": "descriptors",
+      "name_en": "Share of foreign tourists",
+      "name_bg": "Дял на чуждестранните туристи (%)"
+    },
+    "TOUR_INTERNET_SPEED": {
+      "pillar": "digital",
+      "name_en": "Internet speed at tourism destinations",
+      "name_bg": "Скорост на интернета в туристическите дестинации (Ookla)"
+    },
+    "TOUR_GHG_INTENSITY": {
+      "pillar": "green",
+      "name_en": "Tourism GHG intensity",
+      "name_bg": "Парникови емисии (GHG) в туризма"
+    },
+    "TOUR_SHARE_TRIP_TRAIN": {
+      "pillar": "green",
+      "name_en": "Share of trips by train",
+      "name_bg": "Дял на пътуванията с влак"
+    },
+    "TOUR_BATHING_WATER": {
+      "pillar": "green",
+      "name_en": "Excellent bathing water",
+      "name_bg": "Отлично качество на водите за къпане (%)"
+    },
+    "TOUR_PERS_DIG_SKILLS": {
+      "pillar": "digital",
+      "name_en": "Personnel training on digital skills",
+      "name_bg": "Обучение на персонала за дигитални умения"
+    },
+    "TOUR_DEP_DISTANCE_ORIG": {
+      "pillar": "socio_economic",
+      "name_en": "Dependence on distant origins",
+      "name_bg": "Зависимост от далечни емитивни пазари"
+    },
+    "TOUR_TOP3_COUNTRIES_ORIG": {
+      "pillar": "socio_economic",
+      "name_en": "Dependence on top 3 countries of origin",
+      "name_bg": "Зависимост от топ 3 емитивни пазара"
+    },
+    "TOUR_TYPOLOGY": {
+      "pillar": "descriptors",
+      "name_en": "Dominant tourism typology",
+      "name_bg": "Доминираща туристическа типология"
+    },
+    "TOUR_SHARE_PROTECTED_LAND": {
+      "pillar": "green",
+      "name_en": "Share of protected/designated land",
+      "name_bg": "Дял на защитените територии (%)"
+    },
+    "TOUR_SEASONALITY": {
+      "pillar": "socio_economic",
+      "name_en": "Tourism seasonality",
+      "name_bg": "Туристическа сезонност"
+    },
+    "TOUR_ECOLABEL": {
+      "pillar": "green",
+      "name_en": "Environmental labels and schemes",
+      "name_bg": "Екологични етикети и схеми"
+    },
+    "TOUR_DIRECT_CONTRIB_TO_GDP": {
+      "pillar": "socio_economic",
+      "name_en": "Economic contribution of tourism",
+      "name_bg": "Икономически принос на туризма към БВП"
+    },
+    "TOUR_ARRIVALS": {
+      "pillar": "descriptors",
+      "name_en": "Arrivals",
+      "name_bg": "Пренощували лица (пристигания)"
+    },
+    "TOUR_CAPACITY_BEDS": {
+      "pillar": "descriptors",
+      "name_en": "Tourism capacity",
+      "name_bg": "Туристически капацитет (легла)"
+    },
+    "TOUR_OCCUPANCY": {
+      "pillar": "descriptors",
+      "name_en": "Occupancy rate",
+      "name_bg": "Коефициент на заетост (%)"
+    },
+    "TOUR_SHARE_EMPL": {
+      "pillar": "socio_economic",
+      "name_en": "Share of employment in the tourism ecosystem",
+      "name_bg": "Дял на заетостта в туристическата екосистема"
+    },
+    "TOUR_DENSITY": {
+      "pillar": "descriptors",
+      "name_en": "Tourism density",
+      "name_bg": "Туристическа гъстота (нощувки/кв. км)"
+    },
+    "TOUR_DIVERSITY": {
+      "pillar": "socio_economic",
+      "name_en": "Tourism diversity",
+      "name_bg": "Туристическо разнообразие"
+    },
+    "TOUR_ENT_BY_SIZE": {
+      "pillar": "socio_economic",
+      "name_en": "Tourism enterprises by size",
+      "name_bg": "Туристически предприятия по размер"
+    },
+    "TOUR_CULTURAL_ASSET_INT": {
+      "pillar": "descriptors",
+      "name_en": "Cultural assets density",
+      "name_bg": "Гъстота на културни активи"
+    },
+    "TOUR_HIGH_NATUREBASED_POTENTIAL": {
+      "pillar": "green",
+      "name_en": "Share of accommodations in areas with high-nature value",
+      "name_bg": "Дял на местата за настаняване в зони с висока природна стойност"
+    },
+    "TOUR_SHORT_TERM_RENTALS": {
+      "pillar": "descriptors",
+      "name_en": "Proportion of short-term rentals",
+      "name_bg": "Дял на краткосрочните наеми (Airbnb/Booking)"
+    },
+    "TOUR_OCCUPATION_GENDER": {
+      "pillar": "socio_economic",
+      "name_en": "Women employment in tourism",
+      "name_bg": "Заетост на жените в туризма"
+    },
+    "TOUR_UNESCO_SITES": {
+      "pillar": "descriptors",
+      "name_en": "UNESCO and European heritage sites",
+      "name_bg": "Обекти на ЮНЕСКО и европейско наследство"
+    },
+    "SHARE_WINTER_TOURISM": {
+      "pillar": "descriptors",
+      "name_en": "Share of winter tourism",
+      "name_bg": "Дял на зимния туризъм (%)"
+    }
+  },
+  "countries": [
+    {
+      "code": "BG",
+      "name_en": "Bulgaria",
+      "name_bg": "България",
+      "aliases": [
+        "bg",
+        "bulgaria",
+        "българия"
+      ]
+    },
+    {
+      "code": "EU27_2020",
+      "name_en": "EU-27",
+      "name_bg": "ЕС-27",
+      "aliases": [
+        "eu27_2020",
+        "eu27",
+        "eu-27",
+        "ес-27",
+        "ес27",
+        "eu"
+      ]
+    },
+    {
+      "code": "EL",
+      "name_en": "Greece",
+      "name_bg": "Гърция",
+      "aliases": [
+        "el",
+        "gr",
+        "greece",
+        "гърция"
+      ]
+    },
+    {
+      "code": "HR",
+      "name_en": "Croatia",
+      "name_bg": "Хърватия",
+      "aliases": [
+        "hr",
+        "croatia",
+        "хърватия"
+      ]
+    },
+    {
+      "code": "RO",
+      "name_en": "Romania",
+      "name_bg": "Румъния",
+      "aliases": [
+        "ro",
+        "romania",
+        "румъния"
+      ]
+    },
+    {
+      "code": "IT",
+      "name_en": "Italy",
+      "name_bg": "Италия",
+      "aliases": [
+        "it",
+        "italy",
+        "италия"
+      ]
+    },
+    {
+      "code": "ES",
+      "name_en": "Spain",
+      "name_bg": "Испания",
+      "aliases": [
+        "es",
+        "spain",
+        "испания"
+      ]
+    },
+    {
+      "code": "AT",
+      "name_en": "Austria",
+      "name_bg": "Австрия",
+      "aliases": [
+        "at",
+        "austria",
+        "австрия"
+      ]
+    },
+    {
+      "code": "DE",
+      "name_en": "Germany",
+      "name_bg": "Германия",
+      "aliases": [
+        "de",
+        "germany",
+        "германия"
+      ]
+    },
+    {
+      "code": "FR",
+      "name_en": "France",
+      "name_bg": "Франция",
+      "aliases": [
+        "fr",
+        "france",
+        "франция"
+      ]
+    },
+    {
+      "code": "PL",
+      "name_en": "Poland",
+      "name_bg": "Полша",
+      "aliases": [
+        "pl",
+        "poland",
+        "полша"
+      ]
+    },
+    {
+      "code": "CY",
+      "name_en": "Cyprus",
+      "name_bg": "Кипър",
+      "aliases": [
+        "cy",
+        "cyprus",
+        "кипър"
+      ]
+    },
+    {
+      "code": "MT",
+      "name_en": "Malta",
+      "name_bg": "Малта",
+      "aliases": [
+        "mt",
+        "malta",
+        "малта"
+      ]
+    },
+    {
+      "code": "PT",
+      "name_en": "Portugal",
+      "name_bg": "Португалия",
+      "aliases": [
+        "pt",
+        "portugal",
+        "португалия"
+      ]
+    },
+    {
+      "code": "TR",
+      "name_en": "Türkiye",
+      "name_bg": "Турция",
+      "aliases": [
+        "tr",
+        "turkey",
+        "turkiye",
+        "турция"
+      ]
+    }
+  ],
+  "bg_nuts2": [
+    {
+      "code": "BG31",
+      "name_en": "Severozapaden (NW)",
+      "name_bg": "Северозападен район",
+      "aliases": [
+        "bg31",
+        "severozapaden",
+        "северозападен"
+      ]
+    },
+    {
+      "code": "BG32",
+      "name_en": "Severen tsentralen (NC)",
+      "name_bg": "Северен централен район",
+      "aliases": [
+        "bg32",
+        "severen tsentralen",
+        "северен централен"
+      ]
+    },
+    {
+      "code": "BG33",
+      "name_en": "Severoiztochen (NE)",
+      "name_bg": "Североизточен район",
+      "aliases": [
+        "bg33",
+        "severoiztochen",
+        "североизточен"
+      ]
+    },
+    {
+      "code": "BG34",
+      "name_en": "Yugoiztochen (SE)",
+      "name_bg": "Югоизточен район",
+      "aliases": [
+        "bg34",
+        "yugoiztochen",
+        "югоизточен"
+      ]
+    },
+    {
+      "code": "BG41",
+      "name_en": "Yugozapaden (SW)",
+      "name_bg": "Югозападен район",
+      "aliases": [
+        "bg41",
+        "yugozapaden",
+        "югозападен"
+      ]
+    },
+    {
+      "code": "BG42",
+      "name_en": "Yuzhen tsentralen (SC)",
+      "name_bg": "Южен централен район",
+      "aliases": [
+        "bg42",
+        "yuzhen tsentralen",
+        "южен централен"
+      ]
+    }
+  ],
+  "bg_nuts3": [
+    {
+      "code": "BG311",
+      "nuts2": "BG31",
+      "name_en": "Vidin",
+      "name_bg": "Видин",
+      "city_code": "BG007C"
+    },
+    {
+      "code": "BG312",
+      "nuts2": "BG31",
+      "name_en": "Montana",
+      "name_bg": "Монтана",
+      "city_code": null
+    },
+    {
+      "code": "BG313",
+      "nuts2": "BG31",
+      "name_en": "Vratsa",
+      "name_bg": "Враца",
+      "city_code": "BG018C"
+    },
+    {
+      "code": "BG314",
+      "nuts2": "BG31",
+      "name_en": "Pleven",
+      "name_bg": "Плевен",
+      "city_code": "BG005C"
+    },
+    {
+      "code": "BG315",
+      "nuts2": "BG31",
+      "name_en": "Lovech",
+      "name_bg": "Ловеч",
+      "city_code": null
+    },
+    {
+      "code": "BG321",
+      "nuts2": "BG32",
+      "name_en": "Veliko Tarnovo",
+      "name_bg": "Велико Търново",
+      "city_code": "BG017C"
+    },
+    {
+      "code": "BG322",
+      "nuts2": "BG32",
+      "name_en": "Gabrovo",
+      "name_bg": "Габрово",
+      "city_code": null
+    },
+    {
+      "code": "BG323",
+      "nuts2": "BG32",
+      "name_en": "Ruse",
+      "name_bg": "Русе",
+      "city_code": "BG006C"
+    },
+    {
+      "code": "BG324",
+      "nuts2": "BG32",
+      "name_en": "Razgrad",
+      "name_bg": "Разград",
+      "city_code": null
+    },
+    {
+      "code": "BG325",
+      "nuts2": "BG32",
+      "name_en": "Silistra",
+      "name_bg": "Силистра",
+      "city_code": null
+    },
+    {
+      "code": "BG331",
+      "nuts2": "BG33",
+      "name_en": "Varna",
+      "name_bg": "Варна",
+      "city_code": "BG003C"
+    },
+    {
+      "code": "BG332",
+      "nuts2": "BG33",
+      "name_en": "Dobrich",
+      "name_bg": "Добрич",
+      "city_code": "BG010C"
+    },
+    {
+      "code": "BG333",
+      "nuts2": "BG33",
+      "name_en": "Shumen",
+      "name_bg": "Шумен",
+      "city_code": "BG011C"
+    },
+    {
+      "code": "BG334",
+      "nuts2": "BG33",
+      "name_en": "Targovishte",
+      "name_bg": "Търговище",
+      "city_code": null
+    },
+    {
+      "code": "BG341",
+      "nuts2": "BG34",
+      "name_en": "Burgas",
+      "name_bg": "Бургас",
+      "city_code": "BG004C"
+    },
+    {
+      "code": "BG342",
+      "nuts2": "BG34",
+      "name_en": "Sliven",
+      "name_bg": "Сливен",
+      "city_code": "BG009C"
+    },
+    {
+      "code": "BG343",
+      "nuts2": "BG34",
+      "name_en": "Yambol",
+      "name_bg": "Ямбол",
+      "city_code": "BG013C"
+    },
+    {
+      "code": "BG344",
+      "nuts2": "BG34",
+      "name_en": "Stara Zagora",
+      "name_bg": "Стара Загора",
+      "city_code": "BG008C"
+    },
+    {
+      "code": "BG411",
+      "nuts2": "BG41",
+      "name_en": "Sofia (stolitsa)",
+      "name_bg": "София (столица)",
+      "city_code": "BG001C"
+    },
+    {
+      "code": "BG412",
+      "nuts2": "BG41",
+      "name_en": "Sofia (oblast)",
+      "name_bg": "Софийска област",
+      "city_code": null
+    },
+    {
+      "code": "BG413",
+      "nuts2": "BG41",
+      "name_en": "Blagoevgrad",
+      "name_bg": "Благоевград",
+      "city_code": "BG016C"
+    },
+    {
+      "code": "BG414",
+      "nuts2": "BG41",
+      "name_en": "Pernik",
+      "name_bg": "Перник",
+      "city_code": "BG012C"
+    },
+    {
+      "code": "BG415",
+      "nuts2": "BG41",
+      "name_en": "Kyustendil",
+      "name_bg": "Кюстендил",
+      "city_code": null
+    },
+    {
+      "code": "BG421",
+      "nuts2": "BG42",
+      "name_en": "Plovdiv",
+      "name_bg": "Пловдив",
+      "city_code": "BG002C"
+    },
+    {
+      "code": "BG422",
+      "nuts2": "BG42",
+      "name_en": "Haskovo",
+      "name_bg": "Хасково",
+      "city_code": "BG014C"
+    },
+    {
+      "code": "BG423",
+      "nuts2": "BG42",
+      "name_en": "Pazardzhik",
+      "name_bg": "Пазарджик",
+      "city_code": "BG015C"
+    },
+    {
+      "code": "BG424",
+      "nuts2": "BG42",
+      "name_en": "Smolyan",
+      "name_bg": "Смолян",
+      "city_code": null
+    },
+    {
+      "code": "BG425",
+      "nuts2": "BG42",
+      "name_en": "Kardzhali",
+      "name_bg": "Кърджали",
+      "city_code": null
+    }
+  ]
+}

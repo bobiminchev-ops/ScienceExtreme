@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# PyInstaller build artifacts
+dist/
+*.spec
+build/ScienceExtreme/
+
+# Runtime outputs & personal browser profiles (NEVER commit!)
+outputs/
+chrome_profile/
+google_chrome_profile/
+*.jsonl
+*CONFIDENTIAL*.xlsx
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

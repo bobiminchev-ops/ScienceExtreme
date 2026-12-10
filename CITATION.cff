@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use ScienceExtreme in your research, dissertation, or publication, please cite it as below."
+title: "ScienceExtreme: Open-Source Scientific Research Platform for Hospitality and Tourism Data"
+type: software
+version: "2.0.0"
+date-released: "2026-12-10"
+license: "MIT"
+authors:
+  - family-names: "Minchev"
+    given-names: "Boris G."
+    orcid: "https://orcid.org/0009-0006-5773-6651"
+    affiliation: "Sofia University St. Kliment Ohridski, Faculty of Geology and Geography, Department of Geography of Tourism"
+keywords:
+  - tourism research
+  - hospitality analytics
+  - web scraping
+  - Eurostat API
+  - OECD SDMX
+  - EU Tourism Dashboard
+  - reproducible research
+  - open science
+abstract: >-
+  ScienceExtreme is a bilingual (English/Bulgarian) open-source desktop research platform
+  integrating 9 empirical tourism and hospitality data sources: Booking.com (Supply-Side +
+  ReviewExtreme), Google Maps, Eurostat Aviation, Eurostat Tourism, Eurostat Business & Cities,
+  the Bulgarian National Tourism Register (NTR), the National Statistical Institute of Bulgaria
+  (NSI Open Data), OECD Tourism Statistics (SDMX), and the European Commission EU Tourism
+  Dashboard (JRC UDP v2). It exports SPSS/R/Python-ready Excel and CSV packages with automated
+  codebooks, audit logs, GDPR data minimization, and reproducible methodology summaries.

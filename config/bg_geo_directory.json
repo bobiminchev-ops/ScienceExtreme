@@ -1,0 +1,4847 @@
+{
+  "version": "2.0",
+  "country": {
+    "code": "bg",
+    "en": "Bulgaria",
+    "bg": "България",
+    "aliases": [
+      "bulgaria",
+      "bulgarien",
+      "българия",
+      "bg"
+    ]
+  },
+  "provinces": [
+    {
+      "id": "burgas",
+      "en": "Burgas Province",
+      "bg": "Област Бургас",
+      "query": "Burgas Province",
+      "aliases": [
+        "burgas province",
+        "област бургас",
+        "burgas region"
+      ],
+      "hubs": [
+        "Burgas",
+        "Sunny Beach",
+        "Nesebar",
+        "Sozopol",
+        "Pomorie",
+        "Primorsko",
+        "Obzor",
+        "Sveti Vlas",
+        "Tsarevo",
+        "Lozenets",
+        "Ravda",
+        "Chernomorets",
+        "Kiten",
+        "Ahtopol",
+        "Sinemorets"
+      ]
+    },
+    {
+      "id": "varna",
+      "en": "Varna Province",
+      "bg": "Област Варна",
+      "query": "Varna Province",
+      "aliases": [
+        "varna province",
+        "област варна",
+        "varna region"
+      ],
+      "hubs": [
+        "Varna",
+        "Golden Sands",
+        "St. St. Constantine and Helena",
+        "Byala",
+        "Shkorpilovtsi",
+        "Kamchia"
+      ]
+    },
+    {
+      "id": "sofia_grad",
+      "en": "Sofia-Grad",
+      "bg": "Област София-град",
+      "query": "Sofia",
+      "aliases": [
+        "sofia city",
+        "sofia-grad",
+        "област софия-град",
+        "софия-град"
+      ],
+      "hubs": [
+        "Sofia",
+        "Bankya",
+        "Pancharevo"
+      ]
+    },
+    {
+      "id": "sofia_province",
+      "en": "Sofia Province",
+      "bg": "Софийска област",
+      "query": "Sofia Province",
+      "aliases": [
+        "sofia province",
+        "софийска област",
+        "област софия"
+      ],
+      "hubs": [
+        "Borovets",
+        "Samokov",
+        "Koprivshtitsa",
+        "Botevgrad",
+        "Kostenets",
+        "Pravets",
+        "Etropole"
+      ]
+    },
+    {
+      "id": "plovdiv",
+      "en": "Plovdiv Province",
+      "bg": "Област Пловдив",
+      "query": "Plovdiv Province",
+      "aliases": [
+        "plovdiv province",
+        "област пловдив"
+      ],
+      "hubs": [
+        "Plovdiv",
+        "Hisarya",
+        "Asenovgrad",
+        "Karlovo",
+        "Sopot",
+        "Starosel"
+      ]
+    },
+    {
+      "id": "blagoevgrad",
+      "en": "Blagoevgrad Province",
+      "bg": "Област Благоевград",
+      "query": "Blagoevgrad Province",
+      "aliases": [
+        "blagoevgrad province",
+        "област благоевград"
+      ],
+      "hubs": [
+        "Bansko",
+        "Sandanski",
+        "Blagoevgrad",
+        "Razlog",
+        "Ognyanovo",
+        "Dobrinishte",
+        "Melnik",
+        "Petrich"
+      ]
+    },
+    {
+      "id": "dobrich",
+      "en": "Dobrich Province",
+      "bg": "Област Добрич",
+      "query": "Dobrich Province",
+      "aliases": [
+        "dobrich province",
+        "област добрич"
+      ],
+      "hubs": [
+        "Balchik",
+        "Albena",
+        "Kavarna",
+        "Kranevo",
+        "Dobrich",
+        "Shabla",
+        "Krapets",
+        "Topola"
+      ]
+    },
+    {
+      "id": "veliko_tarnovo",
+      "en": "Veliko Tarnovo Province",
+      "bg": "Област Велико Търново",
+      "query": "Veliko Tarnovo Province",
+      "aliases": [
+        "veliko tarnovo province",
+        "област велико търново"
+      ],
+      "hubs": [
+        "Veliko Tarnovo",
+        "Arbanasi",
+        "Elena",
+        "Svishtov",
+        "Gorna Oryahovitsa"
+      ]
+    },
+    {
+      "id": "stara_zagora",
+      "en": "Stara Zagora Province",
+      "bg": "Област Стара Загора",
+      "query": "Stara Zagora Province",
+      "aliases": [
+        "stara zagora province",
+        "област стара загора"
+      ],
+      "hubs": [
+        "Stara Zagora",
+        "Kazanlak",
+        "Pavel Banya",
+        "Starozagorski Bani"
+      ]
+    },
+    {
+      "id": "smolyan",
+      "en": "Smolyan Province",
+      "bg": "Област Смолян",
+      "query": "Smolyan Province",
+      "aliases": [
+        "smolyan province",
+        "област смолян"
+      ],
+      "hubs": [
+        "Pamporovo",
+        "Smolyan",
+        "Devin",
+        "Chepelare",
+        "Shiroka Laka",
+        "Zlatograd"
+      ]
+    },
+    {
+      "id": "pazardzhik",
+      "en": "Pazardzhik Province",
+      "bg": "Област Пазарджик",
+      "query": "Pazardzhik Province",
+      "aliases": [
+        "pazardzhik province",
+        "област пазарджик"
+      ],
+      "hubs": [
+        "Velingrad",
+        "Pazardzhik",
+        "Batak",
+        "Tsigov Chark",
+        "Panagyurishte",
+        "Strelcha"
+      ]
+    },
+    {
+      "id": "gabrovo",
+      "en": "Gabrovo Province",
+      "bg": "Област Габрово",
+      "query": "Gabrovo Province",
+      "aliases": [
+        "gabrovo province",
+        "област габрово"
+      ],
+      "hubs": [
+        "Tryavna",
+        "Gabrovo",
+        "Dryanovo",
+        "Sevlievo",
+        "Bozhentsi"
+      ]
+    },
+    {
+      "id": "lovech",
+      "en": "Lovech Province",
+      "bg": "Област Ловеч",
+      "query": "Lovech Province",
+      "aliases": [
+        "lovech province",
+        "област ловеч"
+      ],
+      "hubs": [
+        "Troyan",
+        "Apriltsi",
+        "Chiflik",
+        "Teteven",
+        "Ribaritsa",
+        "Lovech"
+      ]
+    },
+    {
+      "id": "ruse",
+      "en": "Ruse Province",
+      "bg": "Област Русе",
+      "query": "Ruse Province",
+      "aliases": [
+        "ruse province",
+        "област русе"
+      ],
+      "hubs": [
+        "Ruse",
+        "Ivanovo",
+        "Byala Ruse"
+      ]
+    },
+    {
+      "id": "pleven",
+      "en": "Pleven Province",
+      "bg": "Област Плевен",
+      "query": "Pleven Province",
+      "aliases": [
+        "pleven province",
+        "област плевен"
+      ],
+      "hubs": [
+        "Pleven",
+        "Belene",
+        "Nikopol"
+      ]
+    },
+    {
+      "id": "sliven",
+      "en": "Sliven Province",
+      "bg": "Област Сливен",
+      "query": "Sliven Province",
+      "aliases": [
+        "sliven province",
+        "област сливен"
+      ],
+      "hubs": [
+        "Sliven",
+        "Zheravna",
+        "Kotel",
+        "Slivenski Mineralni Bani"
+      ]
+    },
+    {
+      "id": "shumen",
+      "en": "Shumen Province",
+      "bg": "Област Шумен",
+      "query": "Shumen Province",
+      "aliases": [
+        "shumen province",
+        "област шумен"
+      ],
+      "hubs": [
+        "Shumen",
+        "Veliki Preslav",
+        "Madara"
+      ]
+    },
+    {
+      "id": "haskovo",
+      "en": "Haskovo Province",
+      "bg": "Област Хасково",
+      "query": "Haskovo Province",
+      "aliases": [
+        "haskovo province",
+        "област хасково"
+      ],
+      "hubs": [
+        "Haskovo",
+        "Svilengrad",
+        "Mineralni Bani",
+        "Dimitrovgrad",
+        "Ivaylovgrad"
+      ]
+    },
+    {
+      "id": "kardzhali",
+      "en": "Kardzhali Province",
+      "bg": "Област Кърджали",
+      "query": "Kardzhali Province",
+      "aliases": [
+        "kardzhali province",
+        "област кърджали"
+      ],
+      "hubs": [
+        "Kardzhali",
+        "Glavatartsi",
+        "Momchilgrad"
+      ]
+    },
+    {
+      "id": "kyustendil",
+      "en": "Kyustendil Province",
+      "bg": "Област Кюстендил",
+      "query": "Kyustendil Province",
+      "aliases": [
+        "kyustendil province",
+        "област кюстендил"
+      ],
+      "hubs": [
+        "Sapareva Banya",
+        "Kyustendil",
+        "Panichishte",
+        "Rila",
+        "Dupnitsa"
+      ]
+    },
+    {
+      "id": "pernik",
+      "en": "Pernik Province",
+      "bg": "Област Перник",
+      "query": "Pernik Province",
+      "aliases": [
+        "pernik province",
+        "област перник"
+      ],
+      "hubs": [
+        "Pernik",
+        "Rudartsi",
+        "Tran",
+        "Radomir"
+      ]
+    },
+    {
+      "id": "vratsa",
+      "en": "Vratsa Province",
+      "bg": "Област Враца",
+      "query": "Vratsa Province",
+      "aliases": [
+        "vratsa province",
+        "област враца"
+      ],
+      "hubs": [
+        "Vratsa",
+        "Kozloduy",
+        "Mezdra"
+      ]
+    },
+    {
+      "id": "montana",
+      "en": "Montana Province",
+      "bg": "Област Монтана",
+      "query": "Montana Province",
+      "aliases": [
+        "montana province",
+        "област монтана"
+      ],
+      "hubs": [
+        "Varshets",
+        "Montana",
+        "Berkovitsa",
+        "Lom"
+      ]
+    },
+    {
+      "id": "vidin",
+      "en": "Vidin Province",
+      "bg": "Област Видин",
+      "query": "Vidin Province",
+      "aliases": [
+        "vidin province",
+        "област видин"
+      ],
+      "hubs": [
+        "Belogradchik",
+        "Vidin"
+      ]
+    },
+    {
+      "id": "yambol",
+      "en": "Yambol Province",
+      "bg": "Област Ямбол",
+      "query": "Yambol Province",
+      "aliases": [
+        "yambol province",
+        "област ямбол"
+      ],
+      "hubs": [
+        "Yambol",
+        "Elhovo"
+      ]
+    },
+    {
+      "id": "targovishte",
+      "en": "Targovishte Province",
+      "bg": "Област Търговище",
+      "query": "Targovishte Province",
+      "aliases": [
+        "targovishte province",
+        "област търговище"
+      ],
+      "hubs": [
+        "Targovishte",
+        "Popovo"
+      ]
+    },
+    {
+      "id": "razgrad",
+      "en": "Razgrad Province",
+      "bg": "Област Разград",
+      "query": "Razgrad Province",
+      "aliases": [
+        "razgrad province",
+        "област разград"
+      ],
+      "hubs": [
+        "Razgrad",
+        "Isperih"
+      ]
+    },
+    {
+      "id": "silistra",
+      "en": "Silistra Province",
+      "bg": "Област Силистра",
+      "query": "Silistra Province",
+      "aliases": [
+        "silistra province",
+        "област силистра"
+      ],
+      "hubs": [
+        "Silistra",
+        "Tutrakan"
+      ]
+    }
+  ],
+  "municipalities": [
+    {
+      "id": "avren_mun",
+      "en": "Avren Municipality",
+      "bg": "Община Аврен",
+      "province_id": "varna",
+      "country_code": "bg",
+      "query_targets": [
+        "Kamchia",
+        "Bliznatsi",
+        "Avren"
+      ],
+      "settlements": [
+        "Avren",
+        "Аврен",
+        "Kamchia",
+        "Камчия",
+        "Bliznatsi",
+        "Близнаци",
+        "Priseltsi",
+        "Приселци"
+      ]
+    },
+    {
+      "id": "aytos_mun",
+      "en": "Aytos Municipality",
+      "bg": "Община Айтос",
+      "province_id": "burgas",
+      "country_code": "bg",
+      "query_targets": [
+        "Aytos"
+      ],
+      "settlements": [
+        "Aytos",
+        "Айтос",
+        "Aitos"
+      ]
+    },
+    {
+      "id": "aksakovo_mun",
+      "en": "Aksakovo Municipality",
+      "bg": "Община Аксаково",
+      "province_id": "varna",
+      "country_code": "bg",
+      "query_targets": [
+        "Aksakovo",
+        "Kichevo"
+      ],
+      "settlements": [
+        "Aksakovo",
+        "Аксаково",
+        "Kichevo",
+        "Кичево",
+        "Osenovo",
+        "Осеново"
+      ]
+    },
+    {
+      "id": "alfatar_mun",
+      "en": "Alfatar Municipality",
+      "bg": "Община Алфатар",
+      "province_id": "silistra",
+      "country_code": "bg",
+      "query_targets": [
+        "Alfatar"
+      ],
+      "settlements": [
+        "Alfatar",
+        "Алфатар"
+      ]
+    },
+    {
+      "id": "anton_mun",
+      "en": "Anton Municipality",
+      "bg": "Община Антон",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Anton"
+      ],
+      "settlements": [
+        "Anton",
+        "Антон"
+      ]
+    },
+    {
+      "id": "antonovo_mun",
+      "en": "Antonovo Municipality",
+      "bg": "Община Антоново",
+      "province_id": "targovishte",
+      "country_code": "bg",
+      "query_targets": [
+        "Antonovo"
+      ],
+      "settlements": [
+        "Antonovo",
+        "Антоново"
+      ]
+    },
+    {
+      "id": "apriltsi_mun",
+      "en": "Apriltsi Municipality",
+      "bg": "Община Априлци",
+      "province_id": "lovech",
+      "country_code": "bg",
+      "query_targets": [
+        "Apriltsi"
+      ],
+      "settlements": [
+        "Apriltsi",
+        "Априлци",
+        "Ostrez",
+        "Острец",
+        "Vidima",
+        "Видима"
+      ]
+    },
+    {
+      "id": "ardino_mun",
+      "en": "Ardino Municipality",
+      "bg": "Община Ардино",
+      "province_id": "kardzhali",
+      "country_code": "bg",
+      "query_targets": [
+        "Ardino",
+        "Beli Brezi"
+      ],
+      "settlements": [
+        "Ardino",
+        "Ардино",
+        "Beli Brezi",
+        "Бели брези"
+      ]
+    },
+    {
+      "id": "asenovgrad_mun",
+      "en": "Asenovgrad Municipality",
+      "bg": "Община Асеновград",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Asenovgrad",
+        "Bachkovo"
+      ],
+      "settlements": [
+        "Asenovgrad",
+        "Асеновград",
+        "Bachkovo",
+        "Бачково",
+        "Narechenski Bani",
+        "Нареченски бани"
+      ]
+    },
+    {
+      "id": "balchik_mun",
+      "en": "Balchik Municipality",
+      "bg": "Община Балчик",
+      "province_id": "dobrich",
+      "country_code": "bg",
+      "query_targets": [
+        "Balchik",
+        "Albena",
+        "Kranevo"
+      ],
+      "settlements": [
+        "Balchik",
+        "Балчик",
+        "Albena",
+        "Албена",
+        "Kranevo",
+        "Кранево",
+        "Obrochishte",
+        "Оброчище",
+        "Rogachevo",
+        "Рогачево",
+        "Topola",
+        "Топола"
+      ]
+    },
+    {
+      "id": "banite_mun",
+      "en": "Banite Municipality",
+      "bg": "Община Баните",
+      "province_id": "smolyan",
+      "country_code": "bg",
+      "query_targets": [
+        "Banite"
+      ],
+      "settlements": [
+        "Banite",
+        "Баните"
+      ]
+    },
+    {
+      "id": "bansko_mun",
+      "en": "Bansko Municipality",
+      "bg": "Община Банско",
+      "province_id": "blagoevgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Bansko",
+        "Dobrinishte"
+      ],
+      "settlements": [
+        "Bansko",
+        "Банско",
+        "Dobrinishte",
+        "Добринище",
+        "Kremen",
+        "Кремен"
+      ]
+    },
+    {
+      "id": "batak_mun",
+      "en": "Batak Municipality",
+      "bg": "Община Батак",
+      "province_id": "pazardzhik",
+      "country_code": "bg",
+      "query_targets": [
+        "Batak",
+        "Tsigov Chark"
+      ],
+      "settlements": [
+        "Batak",
+        "Батак",
+        "Tsigov Chark",
+        "Цигов чарк",
+        "Fotinovo",
+        "Фотиново"
+      ]
+    },
+    {
+      "id": "belene_mun",
+      "en": "Belene Municipality",
+      "bg": "Община Белене",
+      "province_id": "pleven",
+      "country_code": "bg",
+      "query_targets": [
+        "Belene"
+      ],
+      "settlements": [
+        "Belene",
+        "Белене"
+      ]
+    },
+    {
+      "id": "belitsa_mun",
+      "en": "Belitsa Municipality",
+      "bg": "Община Белица",
+      "province_id": "blagoevgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Belitsa",
+        "Semkovo"
+      ],
+      "settlements": [
+        "Belitsa",
+        "Белица",
+        "Semkovo",
+        "Семково"
+      ]
+    },
+    {
+      "id": "belovo_mun",
+      "en": "Belovo Municipality",
+      "bg": "Община Белово",
+      "province_id": "pazardzhik",
+      "country_code": "bg",
+      "query_targets": [
+        "Belovo"
+      ],
+      "settlements": [
+        "Belovo",
+        "Белово"
+      ]
+    },
+    {
+      "id": "belogradchik_mun",
+      "en": "Belogradchik Municipality",
+      "bg": "Община Белоградчик",
+      "province_id": "vidin",
+      "country_code": "bg",
+      "query_targets": [
+        "Belogradchik",
+        "Rabisha"
+      ],
+      "settlements": [
+        "Belogradchik",
+        "Белоградчик",
+        "Rabisha",
+        "Рабиша",
+        "Stakevtsi",
+        "Стакевци"
+      ]
+    },
+    {
+      "id": "beloslav_mun",
+      "en": "Beloslav Municipality",
+      "bg": "Община Белослав",
+      "province_id": "varna",
+      "country_code": "bg",
+      "query_targets": [
+        "Beloslav"
+      ],
+      "settlements": [
+        "Beloslav",
+        "Белослав"
+      ]
+    },
+    {
+      "id": "berkovitsa_mun",
+      "en": "Berkovitsa Municipality",
+      "bg": "Община Берковица",
+      "province_id": "montana",
+      "country_code": "bg",
+      "query_targets": [
+        "Berkovitsa"
+      ],
+      "settlements": [
+        "Berkovitsa",
+        "Берковица",
+        "Barziya",
+        "Бързия"
+      ]
+    },
+    {
+      "id": "blagoevgrad_mun",
+      "en": "Blagoevgrad Municipality",
+      "bg": "Община Благоевград",
+      "province_id": "blagoevgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Blagoevgrad"
+      ],
+      "settlements": [
+        "Blagoevgrad",
+        "Благоевград"
+      ]
+    },
+    {
+      "id": "bobov_dol_mun",
+      "en": "Bobov Dol Municipality",
+      "bg": "Община Бобов дол",
+      "province_id": "kyustendil",
+      "country_code": "bg",
+      "query_targets": [
+        "Bobov Dol"
+      ],
+      "settlements": [
+        "Bobov Dol",
+        "Бобов дол"
+      ]
+    },
+    {
+      "id": "boboshevo_mun",
+      "en": "Boboshevo Municipality",
+      "bg": "Община Бобошево",
+      "province_id": "kyustendil",
+      "country_code": "bg",
+      "query_targets": [
+        "Boboshevo"
+      ],
+      "settlements": [
+        "Boboshevo",
+        "Бобошево"
+      ]
+    },
+    {
+      "id": "bozhurishte_mun",
+      "en": "Bozhurishte Municipality",
+      "bg": "Община Божурище",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Bozhurishte"
+      ],
+      "settlements": [
+        "Bozhurishte",
+        "Божурище"
+      ]
+    },
+    {
+      "id": "boynitsa_mun",
+      "en": "Boynitsa Municipality",
+      "bg": "Община Бойница",
+      "province_id": "vidin",
+      "country_code": "bg",
+      "query_targets": [
+        "Boynitsa"
+      ],
+      "settlements": [
+        "Boynitsa",
+        "Бойница"
+      ]
+    },
+    {
+      "id": "boychinovtsi_mun",
+      "en": "Boychinovtsi Municipality",
+      "bg": "Община Бойчиновци",
+      "province_id": "montana",
+      "country_code": "bg",
+      "query_targets": [
+        "Boychinovtsi"
+      ],
+      "settlements": [
+        "Boychinovtsi",
+        "Бойчиновци"
+      ]
+    },
+    {
+      "id": "bolyarovo_mun",
+      "en": "Bolyarovo Municipality",
+      "bg": "Община Болярово",
+      "province_id": "yambol",
+      "country_code": "bg",
+      "query_targets": [
+        "Bolyarovo"
+      ],
+      "settlements": [
+        "Bolyarovo",
+        "Болярово"
+      ]
+    },
+    {
+      "id": "borino_mun",
+      "en": "Borino Municipality",
+      "bg": "Община Борино",
+      "province_id": "smolyan",
+      "country_code": "bg",
+      "query_targets": [
+        "Borino",
+        "Yagodina"
+      ],
+      "settlements": [
+        "Borino",
+        "Борино",
+        "Yagodina",
+        "Ягодина",
+        "Buynovo",
+        "Буйново"
+      ]
+    },
+    {
+      "id": "borovan_mun",
+      "en": "Borovan Municipality",
+      "bg": "Община Борован",
+      "province_id": "vratsa",
+      "country_code": "bg",
+      "query_targets": [
+        "Borovan"
+      ],
+      "settlements": [
+        "Borovan",
+        "Борован"
+      ]
+    },
+    {
+      "id": "borovo_mun",
+      "en": "Borovo Municipality",
+      "bg": "Община Борово",
+      "province_id": "ruse",
+      "country_code": "bg",
+      "query_targets": [
+        "Borovo"
+      ],
+      "settlements": [
+        "Borovo",
+        "Борово"
+      ]
+    },
+    {
+      "id": "botevgrad_mun",
+      "en": "Botevgrad Municipality",
+      "bg": "Община Ботевград",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Botevgrad"
+      ],
+      "settlements": [
+        "Botevgrad",
+        "Ботевград",
+        "Trudovets",
+        "Трудовец",
+        "Vrachesh",
+        "Врачеш"
+      ]
+    },
+    {
+      "id": "bratya_daskalovi_mun",
+      "en": "Bratya Daskalovi Municipality",
+      "bg": "Община Братя Даскалови",
+      "province_id": "stara_zagora",
+      "country_code": "bg",
+      "query_targets": [
+        "Bratya Daskalovi"
+      ],
+      "settlements": [
+        "Bratya Daskalovi",
+        "Братя Даскалови"
+      ]
+    },
+    {
+      "id": "bratsigovo_mun",
+      "en": "Bratsigovo Municipality",
+      "bg": "Община Брацигово",
+      "province_id": "pazardzhik",
+      "country_code": "bg",
+      "query_targets": [
+        "Bratsigovo"
+      ],
+      "settlements": [
+        "Bratsigovo",
+        "Брацигово"
+      ]
+    },
+    {
+      "id": "bregovo_mun",
+      "en": "Bregovo Municipality",
+      "bg": "Община Брегово",
+      "province_id": "vidin",
+      "country_code": "bg",
+      "query_targets": [
+        "Bregovo"
+      ],
+      "settlements": [
+        "Bregovo",
+        "Брегово"
+      ]
+    },
+    {
+      "id": "breznik_mun",
+      "en": "Breznik Municipality",
+      "bg": "Община Брезник",
+      "province_id": "pernik",
+      "country_code": "bg",
+      "query_targets": [
+        "Breznik"
+      ],
+      "settlements": [
+        "Breznik",
+        "Брезник"
+      ]
+    },
+    {
+      "id": "brezovo_mun",
+      "en": "Brezovo Municipality",
+      "bg": "Община Брезово",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Brezovo"
+      ],
+      "settlements": [
+        "Brezovo",
+        "Брезово"
+      ]
+    },
+    {
+      "id": "brusartsi_mun",
+      "en": "Brusartsi Municipality",
+      "bg": "Община Брусарци",
+      "province_id": "montana",
+      "country_code": "bg",
+      "query_targets": [
+        "Brusartsi"
+      ],
+      "settlements": [
+        "Brusartsi",
+        "Брусарци"
+      ]
+    },
+    {
+      "id": "burgas_mun",
+      "en": "Burgas Municipality",
+      "bg": "Община Бургас",
+      "province_id": "burgas",
+      "country_code": "bg",
+      "query_targets": [
+        "Burgas",
+        "Sarafovo",
+        "Kraymorie",
+        "Vetren Burgas"
+      ],
+      "settlements": [
+        "Burgas",
+        "Bourgas",
+        "Бургас",
+        "Sarafovo",
+        "Сарафово",
+        "Kraymorie",
+        "Kraimorie",
+        "Крайморие",
+        "Vetren",
+        "Ветрен",
+        "Banevo",
+        "Банево",
+        "Burgas Mineral Baths",
+        "Минерални бани",
+        "Rudnik",
+        "Рудник",
+        "Cherno More",
+        "Черно море",
+        "Marinka",
+        "Маринка",
+        "Izvorishte",
+        "Изворище",
+        "Tvarditsa",
+        "Твърдица",
+        "Rosenets",
+        "Росенец",
+        "Otmanli",
+        "Отманли",
+        "Meden Rudnik",
+        "Меден рудник"
+      ]
+    },
+    {
+      "id": "byala_mun",
+      "en": "Byala Municipality (Varna)",
+      "bg": "Община Бяла (Варна)",
+      "province_id": "varna",
+      "country_code": "bg",
+      "query_targets": [
+        "Byala"
+      ],
+      "settlements": [
+        "Byala",
+        "Бяла",
+        "Goritsa",
+        "Горица",
+        "Gospodinovo",
+        "Господиново",
+        "Dyulino",
+        "Дюлино",
+        "Popovich",
+        "Попович"
+      ]
+    },
+    {
+      "id": "byala_ruse_mun",
+      "en": "Byala Municipality (Ruse)",
+      "bg": "Община Бяла (Русе)",
+      "province_id": "ruse",
+      "country_code": "bg",
+      "query_targets": [
+        "Byala Ruse"
+      ],
+      "settlements": [
+        "Byala (Ruse)",
+        "Бяла (Русе)",
+        "Byala",
+        "Бяла"
+      ]
+    },
+    {
+      "id": "byala_slatina_mun",
+      "en": "Byala Slatina Municipality",
+      "bg": "Община Бяла Слатина",
+      "province_id": "vratsa",
+      "country_code": "bg",
+      "query_targets": [
+        "Byala Slatina"
+      ],
+      "settlements": [
+        "Byala Slatina",
+        "Бяла Слатина"
+      ]
+    },
+    {
+      "id": "varna_mun",
+      "en": "Varna Municipality",
+      "bg": "Община Варна",
+      "province_id": "varna",
+      "country_code": "bg",
+      "query_targets": [
+        "Varna",
+        "Golden Sands",
+        "St. St. Constantine and Helena"
+      ],
+      "settlements": [
+        "Varna",
+        "Варна",
+        "Golden Sands",
+        "Zlatni Pyasatsi",
+        "Златни пясъци",
+        "St. St. Constantine and Helena",
+        "Sveti Konstantin i Elena",
+        "Св. св. Константин и Елена",
+        "Chaika",
+        "Чайка",
+        "Asparuhovo",
+        "Аспарухово",
+        "Galata",
+        "Галата",
+        "Vinitsa",
+        "Виница",
+        "Topoli",
+        "Тополи",
+        "Kazashko",
+        "Казашко"
+      ]
+    },
+    {
+      "id": "veliki_preslav_mun",
+      "en": "Veliki Preslav Municipality",
+      "bg": "Община Велики Преслав",
+      "province_id": "shumen",
+      "country_code": "bg",
+      "query_targets": [
+        "Veliki Preslav"
+      ],
+      "settlements": [
+        "Veliki Preslav",
+        "Велики Преслав"
+      ]
+    },
+    {
+      "id": "veliko_tarnovo_mun",
+      "en": "Veliko Tarnovo Municipality",
+      "bg": "Община Велико Търново",
+      "province_id": "veliko_tarnovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Veliko Tarnovo",
+        "Arbanasi"
+      ],
+      "settlements": [
+        "Veliko Tarnovo",
+        "Велико Търново",
+        "Arbanasi",
+        "Арбанаси",
+        "Voneshta Voda",
+        "Вонеща вода"
+      ]
+    },
+    {
+      "id": "velingrad_mun",
+      "en": "Velingrad Municipality",
+      "bg": "Община Велинград",
+      "province_id": "pazardzhik",
+      "country_code": "bg",
+      "query_targets": [
+        "Velingrad"
+      ],
+      "settlements": [
+        "Velingrad",
+        "Велинград",
+        "Draginovo",
+        "Драгиново",
+        "Yundola",
+        "Юндола"
+      ]
+    },
+    {
+      "id": "venets_mun",
+      "en": "Venets Municipality",
+      "bg": "Община Венец",
+      "province_id": "shumen",
+      "country_code": "bg",
+      "query_targets": [
+        "Venets"
+      ],
+      "settlements": [
+        "Venets",
+        "Венец"
+      ]
+    },
+    {
+      "id": "vetovo_mun",
+      "en": "Vetovo Municipality",
+      "bg": "Община Ветово",
+      "province_id": "ruse",
+      "country_code": "bg",
+      "query_targets": [
+        "Vetovo"
+      ],
+      "settlements": [
+        "Vetovo",
+        "Ветово"
+      ]
+    },
+    {
+      "id": "vetrino_mun",
+      "en": "Vetrino Municipality",
+      "bg": "Община Ветрино",
+      "province_id": "varna",
+      "country_code": "bg",
+      "query_targets": [
+        "Vetrino",
+        "Neofit Rilski"
+      ],
+      "settlements": [
+        "Vetrino",
+        "Ветрино",
+        "Neofit Rilski",
+        "Неофит Рилски"
+      ]
+    },
+    {
+      "id": "vidin_mun",
+      "en": "Vidin Municipality",
+      "bg": "Община Видин",
+      "province_id": "vidin",
+      "country_code": "bg",
+      "query_targets": [
+        "Vidin"
+      ],
+      "settlements": [
+        "Vidin",
+        "Видин"
+      ]
+    },
+    {
+      "id": "vratsa_mun",
+      "en": "Vratsa Municipality",
+      "bg": "Община Враца",
+      "province_id": "vratsa",
+      "country_code": "bg",
+      "query_targets": [
+        "Vratsa",
+        "Zgorigrad"
+      ],
+      "settlements": [
+        "Vratsa",
+        "Враца",
+        "Zgorigrad",
+        "Згориград",
+        "Pavolche",
+        "Паволче"
+      ]
+    },
+    {
+      "id": "valchedram_mun",
+      "en": "Valchedram Municipality",
+      "bg": "Община Вълчедръм",
+      "province_id": "montana",
+      "country_code": "bg",
+      "query_targets": [
+        "Valchedram"
+      ],
+      "settlements": [
+        "Valchedram",
+        "Вълчедръм"
+      ]
+    },
+    {
+      "id": "valchi_dol_mun",
+      "en": "Valchi Dol Municipality",
+      "bg": "Община Вълчи дол",
+      "province_id": "varna",
+      "country_code": "bg",
+      "query_targets": [
+        "Valchi Dol"
+      ],
+      "settlements": [
+        "Valchi Dol",
+        "Вълчи дол"
+      ]
+    },
+    {
+      "id": "varbitsa_mun",
+      "en": "Varbitsa Municipality",
+      "bg": "Община Върбица",
+      "province_id": "shumen",
+      "country_code": "bg",
+      "query_targets": [
+        "Varbitsa"
+      ],
+      "settlements": [
+        "Varbitsa",
+        "Върбица"
+      ]
+    },
+    {
+      "id": "varshets_mun",
+      "en": "Varshets Municipality",
+      "bg": "Община Вършец",
+      "province_id": "montana",
+      "country_code": "bg",
+      "query_targets": [
+        "Varshets"
+      ],
+      "settlements": [
+        "Varshets",
+        "Вършец",
+        "Spanchovtsi",
+        "Спанчевци"
+      ]
+    },
+    {
+      "id": "gabrovo_mun",
+      "en": "Gabrovo Municipality",
+      "bg": "Община Габрово",
+      "province_id": "gabrovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Gabrovo",
+        "Bozhentsi",
+        "Uzana"
+      ],
+      "settlements": [
+        "Gabrovo",
+        "Габрово",
+        "Bozhentsi",
+        "Боженци",
+        "Uzana",
+        "Узана",
+        "Etara",
+        "Етъра"
+      ]
+    },
+    {
+      "id": "general_toshevo_mun",
+      "en": "General Toshevo Municipality",
+      "bg": "Община Генерал Тошево",
+      "province_id": "dobrich",
+      "country_code": "bg",
+      "query_targets": [
+        "General Toshevo"
+      ],
+      "settlements": [
+        "General Toshevo",
+        "Генерал Тошево"
+      ]
+    },
+    {
+      "id": "georgi_damyanovo_mun",
+      "en": "Georgi Damyanovo Municipality",
+      "bg": "Община Георги Дамяново",
+      "province_id": "montana",
+      "country_code": "bg",
+      "query_targets": [
+        "Georgi Damyanovo"
+      ],
+      "settlements": [
+        "Georgi Damyanovo",
+        "Георги Дамяново",
+        "Kopilovtsi",
+        "Копиловци"
+      ]
+    },
+    {
+      "id": "glavinitsa_mun",
+      "en": "Glavinitsa Municipality",
+      "bg": "Община Главиница",
+      "province_id": "silistra",
+      "country_code": "bg",
+      "query_targets": [
+        "Glavinitsa"
+      ],
+      "settlements": [
+        "Glavinitsa",
+        "Главиница"
+      ]
+    },
+    {
+      "id": "godech_mun",
+      "en": "Godech Municipality",
+      "bg": "Община Годеч",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Godech"
+      ],
+      "settlements": [
+        "Godech",
+        "Годеч"
+      ]
+    },
+    {
+      "id": "gorna_malina_mun",
+      "en": "Gorna Malina Municipality",
+      "bg": "Община Горна Малина",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Gorna Malina"
+      ],
+      "settlements": [
+        "Gorna Malina",
+        "Горна Малина"
+      ]
+    },
+    {
+      "id": "gorna_oryahovitsa_mun",
+      "en": "Gorna Oryahovitsa Municipality",
+      "bg": "Община Горна Оряховица",
+      "province_id": "veliko_tarnovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Gorna Oryahovitsa"
+      ],
+      "settlements": [
+        "Gorna Oryahovitsa",
+        "Горна Оряховица"
+      ]
+    },
+    {
+      "id": "gotse_delchev_mun",
+      "en": "Gotse Delchev Municipality",
+      "bg": "Община Гоце Делчев",
+      "province_id": "blagoevgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Gotse Delchev",
+        "Delchevo"
+      ],
+      "settlements": [
+        "Gotse Delchev",
+        "Гоце Делчев",
+        "Delchevo",
+        "Делчево"
+      ]
+    },
+    {
+      "id": "gramada_mun",
+      "en": "Gramada Municipality",
+      "bg": "Община Грамада",
+      "province_id": "vidin",
+      "country_code": "bg",
+      "query_targets": [
+        "Gramada"
+      ],
+      "settlements": [
+        "Gramada",
+        "Грамада"
+      ]
+    },
+    {
+      "id": "gulyantsi_mun",
+      "en": "Gulyantsi Municipality",
+      "bg": "Община Гулянци",
+      "province_id": "pleven",
+      "country_code": "bg",
+      "query_targets": [
+        "Gulyantsi"
+      ],
+      "settlements": [
+        "Gulyantsi",
+        "Гулянци"
+      ]
+    },
+    {
+      "id": "gurkovo_mun",
+      "en": "Gurkovo Municipality",
+      "bg": "Община Гурково",
+      "province_id": "stara_zagora",
+      "country_code": "bg",
+      "query_targets": [
+        "Gurkovo"
+      ],
+      "settlements": [
+        "Gurkovo",
+        "Гурково"
+      ]
+    },
+    {
+      "id": "galabovo_mun",
+      "en": "Galabovo Municipality",
+      "bg": "Община Гълъбово",
+      "province_id": "stara_zagora",
+      "country_code": "bg",
+      "query_targets": [
+        "Galabovo"
+      ],
+      "settlements": [
+        "Galabovo",
+        "Гълъбово"
+      ]
+    },
+    {
+      "id": "garmen_mun",
+      "en": "Garmen Municipality",
+      "bg": "Община Гърмен",
+      "province_id": "blagoevgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Ognyanovo",
+        "Leshten",
+        "Kovachevitsa",
+        "Garmen"
+      ],
+      "settlements": [
+        "Garmen",
+        "Гърмен",
+        "Ognyanovo",
+        "Огняново",
+        "Leshten",
+        "Лещен",
+        "Kovachevitsa",
+        "Ковачевица",
+        "Marchevo",
+        "Марчево"
+      ]
+    },
+    {
+      "id": "dve_mogili_mun",
+      "en": "Dve Mogili Municipality",
+      "bg": "Община Две могили",
+      "province_id": "ruse",
+      "country_code": "bg",
+      "query_targets": [
+        "Dve Mogili"
+      ],
+      "settlements": [
+        "Dve Mogili",
+        "Две могили"
+      ]
+    },
+    {
+      "id": "devin_mun",
+      "en": "Devin Municipality",
+      "bg": "Община Девин",
+      "province_id": "smolyan",
+      "country_code": "bg",
+      "query_targets": [
+        "Devin",
+        "Trigrad",
+        "Shiroka Laka",
+        "Beden"
+      ],
+      "settlements": [
+        "Devin",
+        "Девин",
+        "Trigrad",
+        "Триград",
+        "Beden",
+        "Беден",
+        "Nastan",
+        "Настан",
+        "Mihalkovo",
+        "Михалково"
+      ]
+    },
+    {
+      "id": "devnya_mun",
+      "en": "Devnya Municipality",
+      "bg": "Община Девня",
+      "province_id": "varna",
+      "country_code": "bg",
+      "query_targets": [
+        "Devnya"
+      ],
+      "settlements": [
+        "Devnya",
+        "Девня"
+      ]
+    },
+    {
+      "id": "dzhebel_mun",
+      "en": "Dzhebel Municipality",
+      "bg": "Община Джебел",
+      "province_id": "kardzhali",
+      "country_code": "bg",
+      "query_targets": [
+        "Dzhebel"
+      ],
+      "settlements": [
+        "Dzhebel",
+        "Джебел"
+      ]
+    },
+    {
+      "id": "dimitrovgrad_mun",
+      "en": "Dimitrovgrad Municipality",
+      "bg": "Община Димитровград",
+      "province_id": "haskovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Dimitrovgrad"
+      ],
+      "settlements": [
+        "Dimitrovgrad",
+        "Димитровград"
+      ]
+    },
+    {
+      "id": "dimovo_mun",
+      "en": "Dimovo Municipality",
+      "bg": "Община Димово",
+      "province_id": "vidin",
+      "country_code": "bg",
+      "query_targets": [
+        "Dimovo"
+      ],
+      "settlements": [
+        "Dimovo",
+        "Димово"
+      ]
+    },
+    {
+      "id": "dobrich_mun",
+      "en": "Dobrich City Municipality",
+      "bg": "Община Добрич (град)",
+      "province_id": "dobrich",
+      "country_code": "bg",
+      "query_targets": [
+        "Dobrich"
+      ],
+      "settlements": [
+        "Dobrich (City)",
+        "Добрич (град)",
+        "Dobrich",
+        "Добрич"
+      ]
+    },
+    {
+      "id": "dobrichka_mun",
+      "en": "Dobrichka Municipality",
+      "bg": "Община Добричка",
+      "province_id": "dobrich",
+      "country_code": "bg",
+      "query_targets": [
+        "Dobrichka"
+      ],
+      "settlements": [
+        "Dobrichka",
+        "Добричка",
+        "Paskalevo",
+        "Паскалево",
+        "Stefanovo",
+        "Стефаново"
+      ]
+    },
+    {
+      "id": "dolna_banya_mun",
+      "en": "Dolna Banya Municipality",
+      "bg": "Община Долна баня",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Dolna Banya"
+      ],
+      "settlements": [
+        "Dolna Banya",
+        "Долна баня"
+      ]
+    },
+    {
+      "id": "dolna_mitropoliya_mun",
+      "en": "Dolna Mitropoliya Municipality",
+      "bg": "Община Долна Митрополия",
+      "province_id": "pleven",
+      "country_code": "bg",
+      "query_targets": [
+        "Dolna Mitropoliya"
+      ],
+      "settlements": [
+        "Dolna Mitropoliya",
+        "Долна Митрополия"
+      ]
+    },
+    {
+      "id": "dolni_dabnik_mun",
+      "en": "Dolni Dabnik Municipality",
+      "bg": "Община Долни Дъбник",
+      "province_id": "pleven",
+      "country_code": "bg",
+      "query_targets": [
+        "Dolni Dabnik"
+      ],
+      "settlements": [
+        "Dolni Dabnik",
+        "Долни Дъбник"
+      ]
+    },
+    {
+      "id": "dolni_chiflik_mun",
+      "en": "Dolni Chiflik Municipality",
+      "bg": "Община Долни чифлик",
+      "province_id": "varna",
+      "country_code": "bg",
+      "query_targets": [
+        "Shkorpilovtsi",
+        "Dolni Chiflik",
+        "Novo Oryahovo"
+      ],
+      "settlements": [
+        "Dolni Chiflik",
+        "Долни чифлик",
+        "Shkorpilovtsi",
+        "Шкорпиловци",
+        "Novo Oryahovo",
+        "Ново Оряхово",
+        "Staro Oryahovo",
+        "Старо Оряхово"
+      ]
+    },
+    {
+      "id": "dospat_mun",
+      "en": "Dospat Municipality",
+      "bg": "Община Доспат",
+      "province_id": "smolyan",
+      "country_code": "bg",
+      "query_targets": [
+        "Dospat"
+      ],
+      "settlements": [
+        "Dospat",
+        "Доспат",
+        "Barutin",
+        "Барутин"
+      ]
+    },
+    {
+      "id": "dragoman_mun",
+      "en": "Dragoman Municipality",
+      "bg": "Община Драгоман",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Dragoman"
+      ],
+      "settlements": [
+        "Dragoman",
+        "Драгоман"
+      ]
+    },
+    {
+      "id": "dryanovo_mun",
+      "en": "Dryanovo Municipality",
+      "bg": "Община Дряново",
+      "province_id": "gabrovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Dryanovo"
+      ],
+      "settlements": [
+        "Dryanovo",
+        "Дряново",
+        "Tsareva Livada",
+        "Царева ливада"
+      ]
+    },
+    {
+      "id": "dulovo_mun",
+      "en": "Dulovo Municipality",
+      "bg": "Община Дулово",
+      "province_id": "silistra",
+      "country_code": "bg",
+      "query_targets": [
+        "Dulovo"
+      ],
+      "settlements": [
+        "Dulovo",
+        "Дулово"
+      ]
+    },
+    {
+      "id": "dupnitsa_mun",
+      "en": "Dupnitsa Municipality",
+      "bg": "Община Дупница",
+      "province_id": "kyustendil",
+      "country_code": "bg",
+      "query_targets": [
+        "Dupnitsa"
+      ],
+      "settlements": [
+        "Dupnitsa",
+        "Дупница",
+        "Bistritsa",
+        "Бистрица"
+      ]
+    },
+    {
+      "id": "dalgopol_mun",
+      "en": "Dalgopol Municipality",
+      "bg": "Община Дългопол",
+      "province_id": "varna",
+      "country_code": "bg",
+      "query_targets": [
+        "Dalgopol",
+        "Tsonevo"
+      ],
+      "settlements": [
+        "Dalgopol",
+        "Дългопол",
+        "Tsonevo",
+        "Цонево",
+        "Asparuhovo",
+        "Аспарухово"
+      ]
+    },
+    {
+      "id": "elena_mun",
+      "en": "Elena Municipality",
+      "bg": "Община Елена",
+      "province_id": "veliko_tarnovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Elena",
+        "Miykovtsi",
+        "Buhovtsi"
+      ],
+      "settlements": [
+        "Elena",
+        "Елена",
+        "Miykovtsi",
+        "Мийковци",
+        "Yakovtsi",
+        "Яковци",
+        "Buynovtsi",
+        "Буйновци"
+      ]
+    },
+    {
+      "id": "elin_pelin_mun",
+      "en": "Elin Pelin Municipality",
+      "bg": "Община Елин Пелин",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Elin Pelin",
+        "Ravno Pole"
+      ],
+      "settlements": [
+        "Elin Pelin",
+        "Елин Пелин",
+        "Ravno Pole",
+        "Равно поле",
+        "Novi Han",
+        "Нови хан"
+      ]
+    },
+    {
+      "id": "elhovo_mun",
+      "en": "Elhovo Municipality",
+      "bg": "Община Елхово",
+      "province_id": "yambol",
+      "country_code": "bg",
+      "query_targets": [
+        "Elhovo"
+      ],
+      "settlements": [
+        "Elhovo",
+        "Елхово"
+      ]
+    },
+    {
+      "id": "etropole_mun",
+      "en": "Etropole Municipality",
+      "bg": "Община Етрополе",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Etropole"
+      ],
+      "settlements": [
+        "Etropole",
+        "Етрополе"
+      ]
+    },
+    {
+      "id": "zavet_mun",
+      "en": "Zavet Municipality",
+      "bg": "Община Завет",
+      "province_id": "razgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Zavet"
+      ],
+      "settlements": [
+        "Zavet",
+        "Завет"
+      ]
+    },
+    {
+      "id": "zemen_mun",
+      "en": "Zemen Municipality",
+      "bg": "Община Земен",
+      "province_id": "pernik",
+      "country_code": "bg",
+      "query_targets": [
+        "Zemen"
+      ],
+      "settlements": [
+        "Zemen",
+        "Земен"
+      ]
+    },
+    {
+      "id": "zlataritsa_mun",
+      "en": "Zlataritsa Municipality",
+      "bg": "Община Златарица",
+      "province_id": "veliko_tarnovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Zlataritsa"
+      ],
+      "settlements": [
+        "Zlataritsa",
+        "Златарица"
+      ]
+    },
+    {
+      "id": "zlatitsa_mun",
+      "en": "Zlatitsa Municipality",
+      "bg": "Община Златица",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Zlatitsa"
+      ],
+      "settlements": [
+        "Zlatitsa",
+        "Златица"
+      ]
+    },
+    {
+      "id": "zlatograd_mun",
+      "en": "Zlatograd Municipality",
+      "bg": "Община Златоград",
+      "province_id": "smolyan",
+      "country_code": "bg",
+      "query_targets": [
+        "Zlatograd"
+      ],
+      "settlements": [
+        "Zlatograd",
+        "Златоград",
+        "Startsevo",
+        "Старцево"
+      ]
+    },
+    {
+      "id": "ivaylovgrad_mun",
+      "en": "Ivaylovgrad Municipality",
+      "bg": "Община Ивайловград",
+      "province_id": "haskovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Ivaylovgrad"
+      ],
+      "settlements": [
+        "Ivaylovgrad",
+        "Ивайловград"
+      ]
+    },
+    {
+      "id": "ivanovo_mun",
+      "en": "Ivanovo Municipality",
+      "bg": "Община Иваново",
+      "province_id": "ruse",
+      "country_code": "bg",
+      "query_targets": [
+        "Ivanovo Ruse",
+        "Cherven"
+      ],
+      "settlements": [
+        "Ivanovo",
+        "Иваново",
+        "Cherven",
+        "Червен",
+        "Koshov",
+        "Кошов",
+        "Nisovo",
+        "Нисово"
+      ]
+    },
+    {
+      "id": "iskar_mun",
+      "en": "Iskar Municipality",
+      "bg": "Община Искър",
+      "province_id": "pleven",
+      "country_code": "bg",
+      "query_targets": [
+        "Iskar Pleven"
+      ],
+      "settlements": [
+        "Iskar",
+        "Искър"
+      ]
+    },
+    {
+      "id": "isperih_mun",
+      "en": "Isperih Municipality",
+      "bg": "Община Исперих",
+      "province_id": "razgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Isperih"
+      ],
+      "settlements": [
+        "Isperih",
+        "Исперих",
+        "Sveshtari",
+        "Свещари"
+      ]
+    },
+    {
+      "id": "ihtiman_mun",
+      "en": "Ihtiman Municipality",
+      "bg": "Община Ихтиман",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Ihtiman"
+      ],
+      "settlements": [
+        "Ihtiman",
+        "Ихтиман"
+      ]
+    },
+    {
+      "id": "kavarna_mun",
+      "en": "Kavarna Municipality",
+      "bg": "Община Каварна",
+      "province_id": "dobrich",
+      "country_code": "bg",
+      "query_targets": [
+        "Kavarna",
+        "Topola",
+        "Balgarevo"
+      ],
+      "settlements": [
+        "Kavarna",
+        "Каварна",
+        "Topola",
+        "Топола",
+        "Bozhurets",
+        "Божурец",
+        "Balgarevo",
+        "Българево",
+        "Kamen Bryag",
+        "Камен бряг",
+        "Sveti Nikola",
+        "Свети Никола"
+      ]
+    },
+    {
+      "id": "kazanlak_mun",
+      "en": "Kazanlak Municipality",
+      "bg": "Община Казанлък",
+      "province_id": "stara_zagora",
+      "country_code": "bg",
+      "query_targets": [
+        "Kazanlak",
+        "Shipka",
+        "Enina",
+        "Koprinka"
+      ],
+      "settlements": [
+        "Kazanlak",
+        "Казанлък",
+        "Shipka",
+        "Шипка",
+        "Enina",
+        "Енина",
+        "Koprinka",
+        "Копринка",
+        "Kran",
+        "Крън"
+      ]
+    },
+    {
+      "id": "kaynardzha_mun",
+      "en": "Kaynardzha Municipality",
+      "bg": "Община Кайнарджа",
+      "province_id": "silistra",
+      "country_code": "bg",
+      "query_targets": [
+        "Kaynardzha"
+      ],
+      "settlements": [
+        "Kaynardzha",
+        "Кайнарджа"
+      ]
+    },
+    {
+      "id": "kaloyanovo_mun",
+      "en": "Kaloyanovo Municipality",
+      "bg": "Община Калояново",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Kaloyanovo"
+      ],
+      "settlements": [
+        "Kaloyanovo",
+        "Калояново"
+      ]
+    },
+    {
+      "id": "kameno_mun",
+      "en": "Kameno Municipality",
+      "bg": "Община Камено",
+      "province_id": "burgas",
+      "country_code": "bg",
+      "query_targets": [
+        "Kameno"
+      ],
+      "settlements": [
+        "Kameno",
+        "Камено"
+      ]
+    },
+    {
+      "id": "kaolinovo_mun",
+      "en": "Kaolinovo Municipality",
+      "bg": "Община Каолиново",
+      "province_id": "shumen",
+      "country_code": "bg",
+      "query_targets": [
+        "Kaolinovo"
+      ],
+      "settlements": [
+        "Kaolinovo",
+        "Каолиново"
+      ]
+    },
+    {
+      "id": "karlovo_mun",
+      "en": "Karlovo Municipality",
+      "bg": "Община Карлово",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Karlovo",
+        "Kalofer",
+        "Banya Karlovo"
+      ],
+      "settlements": [
+        "Karlovo",
+        "Карлово",
+        "Kalofer",
+        "Калофер",
+        "Banya",
+        "Баня",
+        "Klisura",
+        "Клисура"
+      ]
+    },
+    {
+      "id": "karnobat_mun",
+      "en": "Karnobat Municipality",
+      "bg": "Община Карнобат",
+      "province_id": "burgas",
+      "country_code": "bg",
+      "query_targets": [
+        "Karnobat"
+      ],
+      "settlements": [
+        "Karnobat",
+        "Карнобат"
+      ]
+    },
+    {
+      "id": "kaspichan_mun",
+      "en": "Kaspichan Municipality",
+      "bg": "Община Каспичан",
+      "province_id": "shumen",
+      "country_code": "bg",
+      "query_targets": [
+        "Kaspichan",
+        "Pliska"
+      ],
+      "settlements": [
+        "Kaspichan",
+        "Каспичан",
+        "Pliska",
+        "Плиска"
+      ]
+    },
+    {
+      "id": "kirkovo_mun",
+      "en": "Kirkovo Municipality",
+      "bg": "Община Кирково",
+      "province_id": "kardzhali",
+      "country_code": "bg",
+      "query_targets": [
+        "Kirkovo"
+      ],
+      "settlements": [
+        "Kirkovo",
+        "Кирково",
+        "Benkovski",
+        "Бенковски"
+      ]
+    },
+    {
+      "id": "knezha_mun",
+      "en": "Knezha Municipality",
+      "bg": "Община Кнежа",
+      "province_id": "pleven",
+      "country_code": "bg",
+      "query_targets": [
+        "Knezha"
+      ],
+      "settlements": [
+        "Knezha",
+        "Кнежа"
+      ]
+    },
+    {
+      "id": "kovachevtsi_mun",
+      "en": "Kovachevtsi Municipality",
+      "bg": "Община Ковачевци",
+      "province_id": "pernik",
+      "country_code": "bg",
+      "query_targets": [
+        "Kovachevtsi"
+      ],
+      "settlements": [
+        "Kovachevtsi",
+        "Ковачевци"
+      ]
+    },
+    {
+      "id": "kozloduy_mun",
+      "en": "Kozloduy Municipality",
+      "bg": "Община Козлодуй",
+      "province_id": "vratsa",
+      "country_code": "bg",
+      "query_targets": [
+        "Kozloduy"
+      ],
+      "settlements": [
+        "Kozloduy",
+        "Козлодуй"
+      ]
+    },
+    {
+      "id": "koprivshtitsa_mun",
+      "en": "Koprivshtitsa Municipality",
+      "bg": "Община Копривщица",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Koprivshtitsa"
+      ],
+      "settlements": [
+        "Koprivshtitsa",
+        "Копривщица"
+      ]
+    },
+    {
+      "id": "kostenets_mun",
+      "en": "Kostenets Municipality",
+      "bg": "Община Костенец",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Kostenets",
+        "Momin Prohod",
+        "Pchelin"
+      ],
+      "settlements": [
+        "Kostenets",
+        "Костенец",
+        "Momin Prohod",
+        "Момин проход",
+        "Pchelin",
+        "Пчелин"
+      ]
+    },
+    {
+      "id": "kostinbrod_mun",
+      "en": "Kostinbrod Municipality",
+      "bg": "Община Костинброд",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Kostinbrod"
+      ],
+      "settlements": [
+        "Kostinbrod",
+        "Костинброд"
+      ]
+    },
+    {
+      "id": "kotel_mun",
+      "en": "Kotel Municipality",
+      "bg": "Община Котел",
+      "province_id": "sliven",
+      "country_code": "bg",
+      "query_targets": [
+        "Kotel",
+        "Zheravna",
+        "Medven"
+      ],
+      "settlements": [
+        "Kotel",
+        "Котел",
+        "Zheravna",
+        "Жеравна",
+        "Medven",
+        "Медвен",
+        "Katunishte",
+        "Катунище"
+      ]
+    },
+    {
+      "id": "kocherinovo_mun",
+      "en": "Kocherinovo Municipality",
+      "bg": "Община Кочериново",
+      "province_id": "kyustendil",
+      "country_code": "bg",
+      "query_targets": [
+        "Kocherinovo",
+        "Stob"
+      ],
+      "settlements": [
+        "Kocherinovo",
+        "Кочериново",
+        "Stob",
+        "Стоб"
+      ]
+    },
+    {
+      "id": "kresna_mun",
+      "en": "Kresna Municipality",
+      "bg": "Община Кресна",
+      "province_id": "blagoevgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Kresna"
+      ],
+      "settlements": [
+        "Kresna",
+        "Кресна"
+      ]
+    },
+    {
+      "id": "krivodol_mun",
+      "en": "Krivodol Municipality",
+      "bg": "Община Криводол",
+      "province_id": "vratsa",
+      "country_code": "bg",
+      "query_targets": [
+        "Krivodol"
+      ],
+      "settlements": [
+        "Krivodol",
+        "Криводол"
+      ]
+    },
+    {
+      "id": "krichim_mun",
+      "en": "Krichim Municipality",
+      "bg": "Община Кричим",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Krichim"
+      ],
+      "settlements": [
+        "Krichim",
+        "Кричим"
+      ]
+    },
+    {
+      "id": "krumovgrad_mun",
+      "en": "Krumovgrad Municipality",
+      "bg": "Община Крумовград",
+      "province_id": "kardzhali",
+      "country_code": "bg",
+      "query_targets": [
+        "Krumovgrad"
+      ],
+      "settlements": [
+        "Krumovgrad",
+        "Крумовград"
+      ]
+    },
+    {
+      "id": "krushari_mun",
+      "en": "Krushari Municipality",
+      "bg": "Община Крушари",
+      "province_id": "dobrich",
+      "country_code": "bg",
+      "query_targets": [
+        "Krushari"
+      ],
+      "settlements": [
+        "Krushari",
+        "Крушари"
+      ]
+    },
+    {
+      "id": "kubrat_mun",
+      "en": "Kubrat Municipality",
+      "bg": "Община Кубрат",
+      "province_id": "razgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Kubrat"
+      ],
+      "settlements": [
+        "Kubrat",
+        "Кубрат"
+      ]
+    },
+    {
+      "id": "kuklen_mun",
+      "en": "Kuklen Municipality",
+      "bg": "Община Куклен",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Kuklen"
+      ],
+      "settlements": [
+        "Kuklen",
+        "Куклен"
+      ]
+    },
+    {
+      "id": "kula_mun",
+      "en": "Kula Municipality",
+      "bg": "Община Кула",
+      "province_id": "vidin",
+      "country_code": "bg",
+      "query_targets": [
+        "Kula"
+      ],
+      "settlements": [
+        "Kula",
+        "Кула"
+      ]
+    },
+    {
+      "id": "kardzhali_mun",
+      "en": "Kardzhali Municipality",
+      "bg": "Община Кърджали",
+      "province_id": "kardzhali",
+      "country_code": "bg",
+      "query_targets": [
+        "Kardzhali",
+        "Glavatartsi"
+      ],
+      "settlements": [
+        "Kardzhali",
+        "Кърджали",
+        "Glavatartsi",
+        "Главатарци",
+        "Enchets",
+        "Енчец"
+      ]
+    },
+    {
+      "id": "kyustendil_mun",
+      "en": "Kyustendil Municipality",
+      "bg": "Община Кюстендил",
+      "province_id": "kyustendil",
+      "country_code": "bg",
+      "query_targets": [
+        "Kyustendil"
+      ],
+      "settlements": [
+        "Kyustendil",
+        "Кюстендил",
+        "Slokoshtitsa",
+        "Слокощица",
+        "Zhilentsi",
+        "Жиленци"
+      ]
+    },
+    {
+      "id": "levski_mun",
+      "en": "Levski Municipality",
+      "bg": "Община Левски",
+      "province_id": "pleven",
+      "country_code": "bg",
+      "query_targets": [
+        "Levski"
+      ],
+      "settlements": [
+        "Levski",
+        "Левски"
+      ]
+    },
+    {
+      "id": "lesichovo_mun",
+      "en": "Lesichovo Municipality",
+      "bg": "Община Лесичово",
+      "province_id": "pazardzhik",
+      "country_code": "bg",
+      "query_targets": [
+        "Lesichovo"
+      ],
+      "settlements": [
+        "Lesichovo",
+        "Лесичово"
+      ]
+    },
+    {
+      "id": "letnitsa_mun",
+      "en": "Letnitsa Municipality",
+      "bg": "Община Летница",
+      "province_id": "lovech",
+      "country_code": "bg",
+      "query_targets": [
+        "Letnitsa",
+        "Krushuna"
+      ],
+      "settlements": [
+        "Letnitsa",
+        "Летница",
+        "Krushuna",
+        "Крушуна"
+      ]
+    },
+    {
+      "id": "lovech_mun",
+      "en": "Lovech Municipality",
+      "bg": "Община Ловеч",
+      "province_id": "lovech",
+      "country_code": "bg",
+      "query_targets": [
+        "Lovech"
+      ],
+      "settlements": [
+        "Lovech",
+        "Ловеч",
+        "Devetaki",
+        "Деветаки",
+        "Stefanovo",
+        "Стефаново"
+      ]
+    },
+    {
+      "id": "loznitsa_mun",
+      "en": "Loznitsa Municipality",
+      "bg": "Община Лозница",
+      "province_id": "razgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Loznitsa"
+      ],
+      "settlements": [
+        "Loznitsa",
+        "Лозница"
+      ]
+    },
+    {
+      "id": "lom_mun",
+      "en": "Lom Municipality",
+      "bg": "Община Лом",
+      "province_id": "montana",
+      "country_code": "bg",
+      "query_targets": [
+        "Lom"
+      ],
+      "settlements": [
+        "Lom",
+        "Лом"
+      ]
+    },
+    {
+      "id": "lukovit_mun",
+      "en": "Lukovit Municipality",
+      "bg": "Община Луковит",
+      "province_id": "lovech",
+      "country_code": "bg",
+      "query_targets": [
+        "Lukovit",
+        "Karlukovo"
+      ],
+      "settlements": [
+        "Lukovit",
+        "Луковит",
+        "Karlukovo",
+        "Карлуково"
+      ]
+    },
+    {
+      "id": "laki_mun",
+      "en": "Laki Municipality",
+      "bg": "Община Лъки",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Laki"
+      ],
+      "settlements": [
+        "Laki",
+        "Лъки",
+        "Belitsa",
+        "Белица"
+      ]
+    },
+    {
+      "id": "lyubimets_mun",
+      "en": "Lyubimets Municipality",
+      "bg": "Община Любимец",
+      "province_id": "haskovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Lyubimets"
+      ],
+      "settlements": [
+        "Lyubimets",
+        "Любимец"
+      ]
+    },
+    {
+      "id": "lyaskovets_mun",
+      "en": "Lyaskovets Municipality",
+      "bg": "Община Лясковец",
+      "province_id": "veliko_tarnovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Lyaskovets"
+      ],
+      "settlements": [
+        "Lyaskovets",
+        "Лясковец"
+      ]
+    },
+    {
+      "id": "madan_mun",
+      "en": "Madan Municipality",
+      "bg": "Община Мадан",
+      "province_id": "smolyan",
+      "country_code": "bg",
+      "query_targets": [
+        "Madan"
+      ],
+      "settlements": [
+        "Madan",
+        "Мадан"
+      ]
+    },
+    {
+      "id": "madzharovo_mun",
+      "en": "Madzharovo Municipality",
+      "bg": "Община Маджарово",
+      "province_id": "haskovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Madzharovo"
+      ],
+      "settlements": [
+        "Madzharovo",
+        "Маджарово"
+      ]
+    },
+    {
+      "id": "makresh_mun",
+      "en": "Makresh Municipality",
+      "bg": "Община Макреш",
+      "province_id": "vidin",
+      "country_code": "bg",
+      "query_targets": [
+        "Makresh"
+      ],
+      "settlements": [
+        "Makresh",
+        "Макреш"
+      ]
+    },
+    {
+      "id": "malko_tarnovo_mun",
+      "en": "Malko Tarnovo Municipality",
+      "bg": "Община Малко Търново",
+      "province_id": "burgas",
+      "country_code": "bg",
+      "query_targets": [
+        "Malko Tarnovo",
+        "Brashlyan"
+      ],
+      "settlements": [
+        "Malko Tarnovo",
+        "Малко Търново",
+        "Brashlyan",
+        "Бръшлян",
+        "Gramatikovo",
+        "Граматиково",
+        "Stoilovo",
+        "Стоилово"
+      ]
+    },
+    {
+      "id": "maritsa_mun",
+      "en": "Maritsa Municipality",
+      "bg": "Община Марица",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Trud",
+        "Voyvodinovo",
+        "Tsaratsovo"
+      ],
+      "settlements": [
+        "Maritsa",
+        "Марица",
+        "Trud",
+        "Труд",
+        "Voyvodinovo",
+        "Войводиново",
+        "Tsaratsovo",
+        "Царацово"
+      ]
+    },
+    {
+      "id": "medkovets_mun",
+      "en": "Medkovets Municipality",
+      "bg": "Община Медковец",
+      "province_id": "montana",
+      "country_code": "bg",
+      "query_targets": [
+        "Medkovets"
+      ],
+      "settlements": [
+        "Medkovets",
+        "Медковец"
+      ]
+    },
+    {
+      "id": "mezdra_mun",
+      "en": "Mezdra Municipality",
+      "bg": "Община Мездра",
+      "province_id": "vratsa",
+      "country_code": "bg",
+      "query_targets": [
+        "Mezdra",
+        "Lyutibrod"
+      ],
+      "settlements": [
+        "Mezdra",
+        "Мездра",
+        "Lyutibrod",
+        "Лютиброд"
+      ]
+    },
+    {
+      "id": "mizia_mun",
+      "en": "Mizia Municipality",
+      "bg": "Община Мизия",
+      "province_id": "vratsa",
+      "country_code": "bg",
+      "query_targets": [
+        "Mizia"
+      ],
+      "settlements": [
+        "Mizia",
+        "Мизия",
+        "Miziya"
+      ]
+    },
+    {
+      "id": "mineralni_bani_mun",
+      "en": "Mineralni Bani Municipality",
+      "bg": "Община Минерални бани",
+      "province_id": "haskovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Mineralni Bani"
+      ],
+      "settlements": [
+        "Mineralni Bani",
+        "Минерални бани",
+        "Haskovski Mineralni Bani",
+        "Хасковски минерални бани"
+      ]
+    },
+    {
+      "id": "mirkovo_mun",
+      "en": "Mirkovo Municipality",
+      "bg": "Община Мирково",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Mirkovo"
+      ],
+      "settlements": [
+        "Mirkovo",
+        "Мирково"
+      ]
+    },
+    {
+      "id": "momchilgrad_mun",
+      "en": "Momchilgrad Municipality",
+      "bg": "Община Момчилград",
+      "province_id": "kardzhali",
+      "country_code": "bg",
+      "query_targets": [
+        "Momchilgrad"
+      ],
+      "settlements": [
+        "Momchilgrad",
+        "Момчилград"
+      ]
+    },
+    {
+      "id": "montana_mun",
+      "en": "Montana Municipality",
+      "bg": "Община Монтана",
+      "province_id": "montana",
+      "country_code": "bg",
+      "query_targets": [
+        "Montana"
+      ],
+      "settlements": [
+        "Montana",
+        "Монтана"
+      ]
+    },
+    {
+      "id": "maglizh_mun",
+      "en": "Maglizh Municipality",
+      "bg": "Община Мъглиж",
+      "province_id": "stara_zagora",
+      "country_code": "bg",
+      "query_targets": [
+        "Maglizh",
+        "Yagoda"
+      ],
+      "settlements": [
+        "Maglizh",
+        "Мъглиж",
+        "Yagoda",
+        "Ягода"
+      ]
+    },
+    {
+      "id": "nevestino_mun",
+      "en": "Nevestino Municipality",
+      "bg": "Община Невестино",
+      "province_id": "kyustendil",
+      "country_code": "bg",
+      "query_targets": [
+        "Nevestino"
+      ],
+      "settlements": [
+        "Nevestino",
+        "Невестино"
+      ]
+    },
+    {
+      "id": "nedelino_mun",
+      "en": "Nedelino Municipality",
+      "bg": "Община Неделино",
+      "province_id": "smolyan",
+      "country_code": "bg",
+      "query_targets": [
+        "Nedelino"
+      ],
+      "settlements": [
+        "Nedelino",
+        "Неделино"
+      ]
+    },
+    {
+      "id": "nesebar_mun",
+      "en": "Nesebar Municipality",
+      "bg": "Община Несебър",
+      "province_id": "burgas",
+      "country_code": "bg",
+      "query_targets": [
+        "Nesebar",
+        "Sunny Beach",
+        "Sveti Vlas",
+        "Ravda",
+        "Obzor",
+        "Elenite"
+      ],
+      "settlements": [
+        "Nesebar",
+        "Nessebar",
+        "Несебър",
+        "Sunny Beach",
+        "Slanchev Bryag",
+        "Слънчев бряг",
+        "Sveti Vlas",
+        "Saint Vlas",
+        "Свети Влас",
+        "Ravda",
+        "Равда",
+        "Obzor",
+        "Обзор",
+        "Elenite",
+        "Елените",
+        "Kosharitsa",
+        "Кошарица",
+        "Tankovo",
+        "Тънково",
+        "Orizare",
+        "Оризаре",
+        "Gyulyovtsa",
+        "Гюльовца",
+        "Banya",
+        "Баня",
+        "Priseltsi",
+        "Приселци"
+      ]
+    },
+    {
+      "id": "nikola_kozlevo_mun",
+      "en": "Nikola Kozlevo Municipality",
+      "bg": "Община Никола Козлево",
+      "province_id": "shumen",
+      "country_code": "bg",
+      "query_targets": [
+        "Nikola Kozlevo"
+      ],
+      "settlements": [
+        "Nikola Kozlevo",
+        "Никола Козлево"
+      ]
+    },
+    {
+      "id": "nikolaevo_mun",
+      "en": "Nikolaevo Municipality",
+      "bg": "Община Николаево",
+      "province_id": "stara_zagora",
+      "country_code": "bg",
+      "query_targets": [
+        "Nikolaevo"
+      ],
+      "settlements": [
+        "Nikolaevo",
+        "Николаево"
+      ]
+    },
+    {
+      "id": "nikopol_mun",
+      "en": "Nikopol Municipality",
+      "bg": "Община Никопол",
+      "province_id": "pleven",
+      "country_code": "bg",
+      "query_targets": [
+        "Nikopol"
+      ],
+      "settlements": [
+        "Nikopol",
+        "Никопол"
+      ]
+    },
+    {
+      "id": "nova_zagora_mun",
+      "en": "Nova Zagora Municipality",
+      "bg": "Община Нова Загора",
+      "province_id": "sliven",
+      "country_code": "bg",
+      "query_targets": [
+        "Nova Zagora",
+        "Korten"
+      ],
+      "settlements": [
+        "Nova Zagora",
+        "Нова Загора",
+        "Korten",
+        "Кортен",
+        "Banya",
+        "Баня"
+      ]
+    },
+    {
+      "id": "novi_pazar_mun",
+      "en": "Novi Pazar Municipality",
+      "bg": "Община Нови пазар",
+      "province_id": "shumen",
+      "country_code": "bg",
+      "query_targets": [
+        "Novi Pazar"
+      ],
+      "settlements": [
+        "Novi Pazar",
+        "Нови пазар"
+      ]
+    },
+    {
+      "id": "novo_selo_mun",
+      "en": "Novo Selo Municipality",
+      "bg": "Община Ново село",
+      "province_id": "vidin",
+      "country_code": "bg",
+      "query_targets": [
+        "Novo Selo Vidin"
+      ],
+      "settlements": [
+        "Novo Selo",
+        "Ново село"
+      ]
+    },
+    {
+      "id": "sofia_mun",
+      "en": "Sofia Municipality",
+      "bg": "Столична община",
+      "province_id": "sofia_grad",
+      "country_code": "bg",
+      "query_targets": [
+        "Sofia",
+        "Bankya",
+        "Pancharevo"
+      ],
+      "settlements": [
+        "Sofia",
+        "София",
+        "Bankya",
+        "Банкя",
+        "Pancharevo",
+        "Панчарево",
+        "Bistritsa",
+        "Бистрица",
+        "Dragalevtsi",
+        "Драгалевци",
+        "Simeonovo",
+        "Симеоново",
+        "Boyana",
+        "Бояна",
+        "Vladaya",
+        "Владая",
+        "Lozen",
+        "Лозен",
+        "German",
+        "Герман"
+      ]
+    },
+    {
+      "id": "omurtag_mun",
+      "en": "Omurtag Municipality",
+      "bg": "Община Омуртаг",
+      "province_id": "targovishte",
+      "country_code": "bg",
+      "query_targets": [
+        "Omurtag"
+      ],
+      "settlements": [
+        "Omurtag",
+        "Омуртаг"
+      ]
+    },
+    {
+      "id": "opaka_mun",
+      "en": "Opaka Municipality",
+      "bg": "Община Опака",
+      "province_id": "targovishte",
+      "country_code": "bg",
+      "query_targets": [
+        "Opaka"
+      ],
+      "settlements": [
+        "Opaka",
+        "Опака"
+      ]
+    },
+    {
+      "id": "opan_mun",
+      "en": "Opan Municipality",
+      "bg": "Община Опан",
+      "province_id": "stara_zagora",
+      "country_code": "bg",
+      "query_targets": [
+        "Opan"
+      ],
+      "settlements": [
+        "Opan",
+        "Опан"
+      ]
+    },
+    {
+      "id": "oryahovo_mun",
+      "en": "Oryahovo Municipality",
+      "bg": "Община Оряхово",
+      "province_id": "vratsa",
+      "country_code": "bg",
+      "query_targets": [
+        "Oryahovo"
+      ],
+      "settlements": [
+        "Oryahovo",
+        "Оряхово"
+      ]
+    },
+    {
+      "id": "pavel_banya_mun",
+      "en": "Pavel Banya Municipality",
+      "bg": "Община Павел баня",
+      "province_id": "stara_zagora",
+      "country_code": "bg",
+      "query_targets": [
+        "Pavel Banya"
+      ],
+      "settlements": [
+        "Pavel Banya",
+        "Павел баня",
+        "Turiya",
+        "Турия",
+        "Tarnicheni",
+        "Търничени"
+      ]
+    },
+    {
+      "id": "pavlikeni_mun",
+      "en": "Pavlikeni Municipality",
+      "bg": "Община Павликени",
+      "province_id": "veliko_tarnovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Pavlikeni"
+      ],
+      "settlements": [
+        "Pavlikeni",
+        "Павликени"
+      ]
+    },
+    {
+      "id": "pazardzhik_mun",
+      "en": "Pazardzhik Municipality",
+      "bg": "Община Пазарджик",
+      "province_id": "pazardzhik",
+      "country_code": "bg",
+      "query_targets": [
+        "Pazardzhik"
+      ],
+      "settlements": [
+        "Pazardzhik",
+        "Пазарджик"
+      ]
+    },
+    {
+      "id": "panagyurishte_mun",
+      "en": "Panagyurishte Municipality",
+      "bg": "Община Панагюрище",
+      "province_id": "pazardzhik",
+      "country_code": "bg",
+      "query_targets": [
+        "Panagyurishte",
+        "Banya Panagyurishte"
+      ],
+      "settlements": [
+        "Panagyurishte",
+        "Панагюрище",
+        "Banya",
+        "Баня"
+      ]
+    },
+    {
+      "id": "pernik_mun",
+      "en": "Pernik Municipality",
+      "bg": "Община Перник",
+      "province_id": "pernik",
+      "country_code": "bg",
+      "query_targets": [
+        "Pernik"
+      ],
+      "settlements": [
+        "Pernik",
+        "Перник",
+        "Rudartsi",
+        "Рударци",
+        "Kladnitsa",
+        "Кладница"
+      ]
+    },
+    {
+      "id": "perushtitsa_mun",
+      "en": "Perushtitsa Municipality",
+      "bg": "Община Перущица",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Perushtitsa"
+      ],
+      "settlements": [
+        "Perushtitsa",
+        "Перущица"
+      ]
+    },
+    {
+      "id": "petrich_mun",
+      "en": "Petrich Municipality",
+      "bg": "Община Петрич",
+      "province_id": "blagoevgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Petrich",
+        "Rupite"
+      ],
+      "settlements": [
+        "Petrich",
+        "Петрич",
+        "Rupite",
+        "Рупите",
+        "Kolarovo",
+        "Коларово",
+        "Marikostinovo",
+        "Марикостиново"
+      ]
+    },
+    {
+      "id": "peshtera_mun",
+      "en": "Peshtera Municipality",
+      "bg": "Община Пещера",
+      "province_id": "pazardzhik",
+      "country_code": "bg",
+      "query_targets": [
+        "Peshtera"
+      ],
+      "settlements": [
+        "Peshtera",
+        "Пещера",
+        "Sveti Konstantin",
+        "Свети Константин"
+      ]
+    },
+    {
+      "id": "pirdop_mun",
+      "en": "Pirdop Municipality",
+      "bg": "Община Пирдоп",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Pirdop"
+      ],
+      "settlements": [
+        "Pirdop",
+        "Пирдоп"
+      ]
+    },
+    {
+      "id": "pleven_mun",
+      "en": "Pleven Municipality",
+      "bg": "Община Плевен",
+      "province_id": "pleven",
+      "country_code": "bg",
+      "query_targets": [
+        "Pleven"
+      ],
+      "settlements": [
+        "Pleven",
+        "Плевен"
+      ]
+    },
+    {
+      "id": "plovdiv_mun",
+      "en": "Plovdiv Municipality",
+      "bg": "Община Пловдив",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Plovdiv"
+      ],
+      "settlements": [
+        "Plovdiv",
+        "Пловдив"
+      ]
+    },
+    {
+      "id": "polski_trambesh_mun",
+      "en": "Polski Trambesh Municipality",
+      "bg": "Община Полски Тръмбеш",
+      "province_id": "veliko_tarnovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Polski Trambesh"
+      ],
+      "settlements": [
+        "Polski Trambesh",
+        "Полски Тръмбеш"
+      ]
+    },
+    {
+      "id": "pomorie_mun",
+      "en": "Pomorie Municipality",
+      "bg": "Община Поморие",
+      "province_id": "burgas",
+      "country_code": "bg",
+      "query_targets": [
+        "Pomorie",
+        "Aheloy",
+        "Kableshkovo"
+      ],
+      "settlements": [
+        "Pomorie",
+        "Поморие",
+        "Aheloy",
+        "Aheloi",
+        "Ахелой",
+        "Kableshkovo",
+        "Каблешково",
+        "Kamenar",
+        "Каменар",
+        "Laka",
+        "Лъка",
+        "Medovo",
+        "Медово",
+        "Poroy",
+        "Порой"
+      ]
+    },
+    {
+      "id": "popovo_mun",
+      "en": "Popovo Municipality",
+      "bg": "Община Попово",
+      "province_id": "targovishte",
+      "country_code": "bg",
+      "query_targets": [
+        "Popovo"
+      ],
+      "settlements": [
+        "Popovo",
+        "Попово"
+      ]
+    },
+    {
+      "id": "pordim_mun",
+      "en": "Pordim Municipality",
+      "bg": "Община Пордим",
+      "province_id": "pleven",
+      "country_code": "bg",
+      "query_targets": [
+        "Pordim"
+      ],
+      "settlements": [
+        "Pordim",
+        "Пордим"
+      ]
+    },
+    {
+      "id": "pravets_mun",
+      "en": "Pravets Municipality",
+      "bg": "Община Правец",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Pravets"
+      ],
+      "settlements": [
+        "Pravets",
+        "Правец"
+      ]
+    },
+    {
+      "id": "primorsko_mun",
+      "en": "Primorsko Municipality",
+      "bg": "Община Приморско",
+      "province_id": "burgas",
+      "country_code": "bg",
+      "query_targets": [
+        "Primorsko",
+        "Kiten"
+      ],
+      "settlements": [
+        "Primorsko",
+        "Приморско",
+        "Kiten",
+        "Китен",
+        "Yasna Polyana",
+        "Ясна поляна",
+        "Pismenovo",
+        "Писменово",
+        "Veselie",
+        "Веселие"
+      ]
+    },
+    {
+      "id": "provadia_mun",
+      "en": "Provadia Municipality",
+      "bg": "Община Провадия",
+      "province_id": "varna",
+      "country_code": "bg",
+      "query_targets": [
+        "Provadia"
+      ],
+      "settlements": [
+        "Provadia",
+        "Провадия",
+        "Provadiya"
+      ]
+    },
+    {
+      "id": "parvomay_mun",
+      "en": "Parvomay Municipality",
+      "bg": "Община Първомай",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Parvomay"
+      ],
+      "settlements": [
+        "Parvomay",
+        "Първомай"
+      ]
+    },
+    {
+      "id": "radnevo_mun",
+      "en": "Radnevo Municipality",
+      "bg": "Община Раднево",
+      "province_id": "stara_zagora",
+      "country_code": "bg",
+      "query_targets": [
+        "Radnevo"
+      ],
+      "settlements": [
+        "Radnevo",
+        "Раднево"
+      ]
+    },
+    {
+      "id": "radomir_mun",
+      "en": "Radomir Municipality",
+      "bg": "Община Радомир",
+      "province_id": "pernik",
+      "country_code": "bg",
+      "query_targets": [
+        "Radomir"
+      ],
+      "settlements": [
+        "Radomir",
+        "Радомир"
+      ]
+    },
+    {
+      "id": "razgrad_mun",
+      "en": "Razgrad Municipality",
+      "bg": "Община Разград",
+      "province_id": "razgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Razgrad"
+      ],
+      "settlements": [
+        "Razgrad",
+        "Разград"
+      ]
+    },
+    {
+      "id": "razlog_mun",
+      "en": "Razlog Municipality",
+      "bg": "Община Разлог",
+      "province_id": "blagoevgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Razlog",
+        "Banya Razlog",
+        "Dobarsko"
+      ],
+      "settlements": [
+        "Razlog",
+        "Разлог",
+        "Banya",
+        "Баня",
+        "Dobarsko",
+        "Добърско",
+        "Eleshnitsa",
+        "Елешница",
+        "Godlevo",
+        "Годлево"
+      ]
+    },
+    {
+      "id": "rakitovo_mun",
+      "en": "Rakitovo Municipality",
+      "bg": "Община Ракитово",
+      "province_id": "pazardzhik",
+      "country_code": "bg",
+      "query_targets": [
+        "Rakitovo",
+        "Kostandovo"
+      ],
+      "settlements": [
+        "Rakitovo",
+        "Ракитово",
+        "Kostandovo",
+        "Костандово",
+        "Dorkovo",
+        "Дорково"
+      ]
+    },
+    {
+      "id": "rakovski_mun",
+      "en": "Rakovski Municipality",
+      "bg": "Община Раковски",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Rakovski"
+      ],
+      "settlements": [
+        "Rakovski",
+        "Раковски"
+      ]
+    },
+    {
+      "id": "rila_mun",
+      "en": "Rila Municipality",
+      "bg": "Община Рила",
+      "province_id": "kyustendil",
+      "country_code": "bg",
+      "query_targets": [
+        "Rila",
+        "Rila Monastery"
+      ],
+      "settlements": [
+        "Rila",
+        "Рила",
+        "Rila Monastery",
+        "Рилски манастир",
+        "Pastra",
+        "Пастра"
+      ]
+    },
+    {
+      "id": "rodopi_mun",
+      "en": "Rodopi Municipality",
+      "bg": "Община Родопи",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Markovo",
+        "Belashtitsa",
+        "Brestovitsa",
+        "Hrabrino"
+      ],
+      "settlements": [
+        "Rodopi",
+        "Родопи",
+        "Markovo",
+        "Марково",
+        "Belashtitsa",
+        "Белащица",
+        "Brestovitsa",
+        "Брестовица",
+        "Hrabrino",
+        "Храбрино",
+        "Parvenets",
+        "Първенец"
+      ]
+    },
+    {
+      "id": "roman_mun",
+      "en": "Roman Municipality",
+      "bg": "Община Роман",
+      "province_id": "vratsa",
+      "country_code": "bg",
+      "query_targets": [
+        "Roman"
+      ],
+      "settlements": [
+        "Roman",
+        "Роман"
+      ]
+    },
+    {
+      "id": "rudozem_mun",
+      "en": "Rudozem Municipality",
+      "bg": "Община Рудозем",
+      "province_id": "smolyan",
+      "country_code": "bg",
+      "query_targets": [
+        "Rudozem"
+      ],
+      "settlements": [
+        "Rudozem",
+        "Рудозем"
+      ]
+    },
+    {
+      "id": "ruen_mun",
+      "en": "Ruen Municipality",
+      "bg": "Община Руен",
+      "province_id": "burgas",
+      "country_code": "bg",
+      "query_targets": [
+        "Ruen"
+      ],
+      "settlements": [
+        "Ruen",
+        "Руен"
+      ]
+    },
+    {
+      "id": "ruzhintsi_mun",
+      "en": "Ruzhintsi Municipality",
+      "bg": "Община Ружинци",
+      "province_id": "vidin",
+      "country_code": "bg",
+      "query_targets": [
+        "Ruzhintsi"
+      ],
+      "settlements": [
+        "Ruzhintsi",
+        "Ружинци"
+      ]
+    },
+    {
+      "id": "ruse_mun",
+      "en": "Ruse Municipality",
+      "bg": "Община Русе",
+      "province_id": "ruse",
+      "country_code": "bg",
+      "query_targets": [
+        "Ruse"
+      ],
+      "settlements": [
+        "Ruse",
+        "Rousse",
+        "Русе",
+        "Nikolovo",
+        "Николово",
+        "Basarbovo",
+        "Басарбово"
+      ]
+    },
+    {
+      "id": "sadovo_mun",
+      "en": "Sadovo Municipality",
+      "bg": "Община Садово",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Sadovo"
+      ],
+      "settlements": [
+        "Sadovo",
+        "Садово"
+      ]
+    },
+    {
+      "id": "samokov_mun",
+      "en": "Samokov Municipality",
+      "bg": "Община Самоков",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Borovets",
+        "Samokov",
+        "Beli Iskar",
+        "Govedartsi"
+      ],
+      "settlements": [
+        "Samokov",
+        "Самоков",
+        "Borovets",
+        "Боровец",
+        "Beli Iskar",
+        "Бели Искър",
+        "Govedartsi",
+        "Говедарци",
+        "Madzhare",
+        "Маджаре",
+        "Belchin",
+        "Белчин"
+      ]
+    },
+    {
+      "id": "samuil_mun",
+      "en": "Samuil Municipality",
+      "bg": "Община Самуил",
+      "province_id": "razgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Samuil"
+      ],
+      "settlements": [
+        "Samuil",
+        "Самуил"
+      ]
+    },
+    {
+      "id": "sandanski_mun",
+      "en": "Sandanski Municipality",
+      "bg": "Община Сандански",
+      "province_id": "blagoevgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Sandanski",
+        "Melnik"
+      ],
+      "settlements": [
+        "Sandanski",
+        "Сандански",
+        "Melnik",
+        "Мелник",
+        "Rozhen",
+        "Рожен",
+        "Damyanitsa",
+        "Дамяница"
+      ]
+    },
+    {
+      "id": "sapareva_banya_mun",
+      "en": "Sapareva Banya Municipality",
+      "bg": "Община Сапарева баня",
+      "province_id": "kyustendil",
+      "country_code": "bg",
+      "query_targets": [
+        "Sapareva Banya",
+        "Panichishte"
+      ],
+      "settlements": [
+        "Sapareva Banya",
+        "Сапарева баня",
+        "Panichishte",
+        "Паничище",
+        "Resilovo",
+        "Ресилово",
+        "Ovchartsi",
+        "Овчарци"
+      ]
+    },
+    {
+      "id": "satovcha_mun",
+      "en": "Satovcha Municipality",
+      "bg": "Община Сатовча",
+      "province_id": "blagoevgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Satovcha"
+      ],
+      "settlements": [
+        "Satovcha",
+        "Сатовча",
+        "Dolen",
+        "Долен"
+      ]
+    },
+    {
+      "id": "svilengrad_mun",
+      "en": "Svilengrad Municipality",
+      "bg": "Община Свиленград",
+      "province_id": "haskovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Svilengrad",
+        "Mezek"
+      ],
+      "settlements": [
+        "Svilengrad",
+        "Свиленград",
+        "Mezek",
+        "Мезек"
+      ]
+    },
+    {
+      "id": "svishtov_mun",
+      "en": "Svishtov Municipality",
+      "bg": "Община Свищов",
+      "province_id": "veliko_tarnovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Svishtov"
+      ],
+      "settlements": [
+        "Svishtov",
+        "Свищов"
+      ]
+    },
+    {
+      "id": "svoge_mun",
+      "en": "Svoge Municipality",
+      "bg": "Община Своге",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Svoge",
+        "Iskrets",
+        "Lakatnik"
+      ],
+      "settlements": [
+        "Svoge",
+        "Своге",
+        "Iskrets",
+        "Искрец",
+        "Lakatnik",
+        "Лакатник"
+      ]
+    },
+    {
+      "id": "sevlievo_mun",
+      "en": "Sevlievo Municipality",
+      "bg": "Община Севлиево",
+      "province_id": "gabrovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Sevlievo"
+      ],
+      "settlements": [
+        "Sevlievo",
+        "Севлиево",
+        "Kramolin",
+        "Крамолин"
+      ]
+    },
+    {
+      "id": "septemvri_mun",
+      "en": "Septemvri Municipality",
+      "bg": "Община Септември",
+      "province_id": "pazardzhik",
+      "country_code": "bg",
+      "query_targets": [
+        "Septemvri",
+        "Varvara Pazardzhik"
+      ],
+      "settlements": [
+        "Septemvri",
+        "Септември",
+        "Varvara",
+        "Варвара",
+        "Vetren",
+        "Ветрен"
+      ]
+    },
+    {
+      "id": "silistra_mun",
+      "en": "Silistra Municipality",
+      "bg": "Община Силистра",
+      "province_id": "silistra",
+      "country_code": "bg",
+      "query_targets": [
+        "Silistra",
+        "Srebarna"
+      ],
+      "settlements": [
+        "Silistra",
+        "Силистра",
+        "Srebarna",
+        "Сребърна"
+      ]
+    },
+    {
+      "id": "simeonovgrad_mun",
+      "en": "Simeonovgrad Municipality",
+      "bg": "Община Симеоновград",
+      "province_id": "haskovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Simeonovgrad"
+      ],
+      "settlements": [
+        "Simeonovgrad",
+        "Симеоновград"
+      ]
+    },
+    {
+      "id": "simitli_mun",
+      "en": "Simitli Municipality",
+      "bg": "Община Симитли",
+      "province_id": "blagoevgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Simitli"
+      ],
+      "settlements": [
+        "Simitli",
+        "Симитли"
+      ]
+    },
+    {
+      "id": "sitovo_mun",
+      "en": "Sitovo Municipality",
+      "bg": "Община Ситово",
+      "province_id": "silistra",
+      "country_code": "bg",
+      "query_targets": [
+        "Sitovo"
+      ],
+      "settlements": [
+        "Sitovo",
+        "Ситово"
+      ]
+    },
+    {
+      "id": "sliven_mun",
+      "en": "Sliven Municipality",
+      "bg": "Община Сливен",
+      "province_id": "sliven",
+      "country_code": "bg",
+      "query_targets": [
+        "Sliven",
+        "Slivenski Mineralni Bani"
+      ],
+      "settlements": [
+        "Sliven",
+        "Сливен",
+        "Slivenski Mineralni Bani",
+        "Сливенски минерални бани",
+        "Ichera",
+        "Ичера"
+      ]
+    },
+    {
+      "id": "slivnitsa_mun",
+      "en": "Slivnitsa Municipality",
+      "bg": "Община Сливница",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Slivnitsa"
+      ],
+      "settlements": [
+        "Slivnitsa",
+        "Сливница"
+      ]
+    },
+    {
+      "id": "slivo_pole_mun",
+      "en": "Slivo Pole Municipality",
+      "bg": "Община Сливо поле",
+      "province_id": "ruse",
+      "country_code": "bg",
+      "query_targets": [
+        "Slivo Pole"
+      ],
+      "settlements": [
+        "Slivo Pole",
+        "Сливо поле"
+      ]
+    },
+    {
+      "id": "smolyan_mun",
+      "en": "Smolyan Municipality",
+      "bg": "Община Смолян",
+      "province_id": "smolyan",
+      "country_code": "bg",
+      "query_targets": [
+        "Smolyan",
+        "Pamporovo",
+        "Shiroka Laka",
+        "Momchilovtsi",
+        "Smilyan"
+      ],
+      "settlements": [
+        "Smolyan",
+        "Смолян",
+        "Pamporovo",
+        "Пампорово",
+        "Shiroka Laka",
+        "Широка лъка",
+        "Momchilovtsi",
+        "Момчиловци",
+        "Smilyan",
+        "Смилян",
+        "Stoykite",
+        "Стойките",
+        "Gela",
+        "Гела"
+      ]
+    },
+    {
+      "id": "smyadovo_mun",
+      "en": "Smyadovo Municipality",
+      "bg": "Община Смядово",
+      "province_id": "shumen",
+      "country_code": "bg",
+      "query_targets": [
+        "Smyadovo"
+      ],
+      "settlements": [
+        "Smyadovo",
+        "Смядово"
+      ]
+    },
+    {
+      "id": "sozopol_mun",
+      "en": "Sozopol Municipality",
+      "bg": "Община Созопол",
+      "province_id": "burgas",
+      "country_code": "bg",
+      "query_targets": [
+        "Sozopol",
+        "Chernomorets",
+        "Duni"
+      ],
+      "settlements": [
+        "Sozopol",
+        "Созопол",
+        "Chernomorets",
+        "Черноморец",
+        "Ravadinovo",
+        "Равадиново",
+        "Duni",
+        "Dyuni",
+        "Дюни",
+        "Kavatsi",
+        "Каваци",
+        "Gradina",
+        "Градина",
+        "Atia",
+        "Атия",
+        "Rosen",
+        "Росен"
+      ]
+    },
+    {
+      "id": "sopot_mun",
+      "en": "Sopot Municipality",
+      "bg": "Община Сопот",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Sopot"
+      ],
+      "settlements": [
+        "Sopot",
+        "Сопот",
+        "Anevo",
+        "Анево"
+      ]
+    },
+    {
+      "id": "sredets_mun",
+      "en": "Sredets Municipality",
+      "bg": "Община Средец",
+      "province_id": "burgas",
+      "country_code": "bg",
+      "query_targets": [
+        "Sredets"
+      ],
+      "settlements": [
+        "Sredets",
+        "Средец"
+      ]
+    },
+    {
+      "id": "stamboliyski_mun",
+      "en": "Stamboliyski Municipality",
+      "bg": "Община Стамболийски",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Stamboliyski"
+      ],
+      "settlements": [
+        "Stamboliyski",
+        "Стамболийски"
+      ]
+    },
+    {
+      "id": "stambolovo_mun",
+      "en": "Stambolovo Municipality",
+      "bg": "Община Стамболово",
+      "province_id": "haskovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Stambolovo"
+      ],
+      "settlements": [
+        "Stambolovo",
+        "Стамболово"
+      ]
+    },
+    {
+      "id": "stara_zagora_mun",
+      "en": "Stara Zagora Municipality",
+      "bg": "Община Стара Загора",
+      "province_id": "stara_zagora",
+      "country_code": "bg",
+      "query_targets": [
+        "Stara Zagora",
+        "Starozagorski Bani"
+      ],
+      "settlements": [
+        "Stara Zagora",
+        "Стара Загора",
+        "Starozagorski Bani",
+        "Старозагорски бани"
+      ]
+    },
+    {
+      "id": "strazhitsa_mun",
+      "en": "Strazhitsa Municipality",
+      "bg": "Община Стражица",
+      "province_id": "veliko_tarnovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Strazhitsa"
+      ],
+      "settlements": [
+        "Strazhitsa",
+        "Стражица"
+      ]
+    },
+    {
+      "id": "straldzha_mun",
+      "en": "Straldzha Municipality",
+      "bg": "Община Стралджа",
+      "province_id": "yambol",
+      "country_code": "bg",
+      "query_targets": [
+        "Straldzha"
+      ],
+      "settlements": [
+        "Straldzha",
+        "Стралджа"
+      ]
+    },
+    {
+      "id": "strelcha_mun",
+      "en": "Strelcha Municipality",
+      "bg": "Община Стрелча",
+      "province_id": "pazardzhik",
+      "country_code": "bg",
+      "query_targets": [
+        "Strelcha"
+      ],
+      "settlements": [
+        "Strelcha",
+        "Стрелча"
+      ]
+    },
+    {
+      "id": "strumyani_mun",
+      "en": "Strumyani Municipality",
+      "bg": "Община Струмяни",
+      "province_id": "blagoevgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Strumyani"
+      ],
+      "settlements": [
+        "Strumyani",
+        "Струмяни",
+        "Ilindentsi",
+        "Илинденци"
+      ]
+    },
+    {
+      "id": "suvorovo_mun",
+      "en": "Suvorovo Municipality",
+      "bg": "Община Суворово",
+      "province_id": "varna",
+      "country_code": "bg",
+      "query_targets": [
+        "Suvorovo"
+      ],
+      "settlements": [
+        "Suvorovo",
+        "Суворово"
+      ]
+    },
+    {
+      "id": "sungurlare_mun",
+      "en": "Sungurlare Municipality",
+      "bg": "Община Сунгурларе",
+      "province_id": "burgas",
+      "country_code": "bg",
+      "query_targets": [
+        "Sungurlare"
+      ],
+      "settlements": [
+        "Sungurlare",
+        "Сунгурларе"
+      ]
+    },
+    {
+      "id": "suhindol_mun",
+      "en": "Suhindol Municipality",
+      "bg": "Община Сухиндол",
+      "province_id": "veliko_tarnovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Suhindol"
+      ],
+      "settlements": [
+        "Suhindol",
+        "Сухиндол"
+      ]
+    },
+    {
+      "id": "saedinenie_mun",
+      "en": "Saedinenie Municipality",
+      "bg": "Община Съединение",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Saedinenie"
+      ],
+      "settlements": [
+        "Saedinenie",
+        "Съединение"
+      ]
+    },
+    {
+      "id": "sarnitsa_mun",
+      "en": "Sarnitsa Municipality",
+      "bg": "Община Сърница",
+      "province_id": "pazardzhik",
+      "country_code": "bg",
+      "query_targets": [
+        "Sarnitsa"
+      ],
+      "settlements": [
+        "Sarnitsa",
+        "Сърница",
+        "Pobit Kamak",
+        "Побит камък"
+      ]
+    },
+    {
+      "id": "tvarditsa_mun",
+      "en": "Tvarditsa Municipality",
+      "bg": "Община Твърдица",
+      "province_id": "sliven",
+      "country_code": "bg",
+      "query_targets": [
+        "Tvarditsa"
+      ],
+      "settlements": [
+        "Tvarditsa",
+        "Твърдица"
+      ]
+    },
+    {
+      "id": "tervel_mun",
+      "en": "Tervel Municipality",
+      "bg": "Община Тервел",
+      "province_id": "dobrich",
+      "country_code": "bg",
+      "query_targets": [
+        "Tervel"
+      ],
+      "settlements": [
+        "Tervel",
+        "Тервел"
+      ]
+    },
+    {
+      "id": "teteven_mun",
+      "en": "Teteven Municipality",
+      "bg": "Община Тетевен",
+      "province_id": "lovech",
+      "country_code": "bg",
+      "query_targets": [
+        "Teteven",
+        "Ribaritsa"
+      ],
+      "settlements": [
+        "Teteven",
+        "Тетевен",
+        "Ribaritsa",
+        "Рибарица",
+        "Glozhene",
+        "Гложене"
+      ]
+    },
+    {
+      "id": "topolovgrad_mun",
+      "en": "Topolovgrad Municipality",
+      "bg": "Община Тополовград",
+      "province_id": "haskovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Topolovgrad"
+      ],
+      "settlements": [
+        "Topolovgrad",
+        "Тополовград"
+      ]
+    },
+    {
+      "id": "treklyano_mun",
+      "en": "Treklyano Municipality",
+      "bg": "Община Трекляно",
+      "province_id": "kyustendil",
+      "country_code": "bg",
+      "query_targets": [
+        "Treklyano"
+      ],
+      "settlements": [
+        "Treklyano",
+        "Трекляно"
+      ]
+    },
+    {
+      "id": "troyan_mun",
+      "en": "Troyan Municipality",
+      "bg": "Община Троян",
+      "province_id": "lovech",
+      "country_code": "bg",
+      "query_targets": [
+        "Troyan",
+        "Chiflik",
+        "Shipkovo",
+        "Oreshak",
+        "Balkanets"
+      ],
+      "settlements": [
+        "Troyan",
+        "Троян",
+        "Chiflik",
+        "Чифлик",
+        "Shipkovo",
+        "Шипково",
+        "Oreshak",
+        "Орешак",
+        "Cherni Osam",
+        "Черни Осъм",
+        "Balkanets",
+        "Балканец",
+        "Belish",
+        "Белиш"
+      ]
+    },
+    {
+      "id": "tran_mun",
+      "en": "Tran Municipality",
+      "bg": "Община Трън",
+      "province_id": "pernik",
+      "country_code": "bg",
+      "query_targets": [
+        "Tran"
+      ],
+      "settlements": [
+        "Tran",
+        "Трън"
+      ]
+    },
+    {
+      "id": "tryavna_mun",
+      "en": "Tryavna Municipality",
+      "bg": "Община Трявна",
+      "province_id": "gabrovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Tryavna",
+        "Plachkovtsi"
+      ],
+      "settlements": [
+        "Tryavna",
+        "Трявна",
+        "Plachkovtsi",
+        "Плачковци",
+        "Belitsa",
+        "Белица"
+      ]
+    },
+    {
+      "id": "tundzha_mun",
+      "en": "Tundzha Municipality",
+      "bg": "Община Тунджа",
+      "province_id": "yambol",
+      "country_code": "bg",
+      "query_targets": [
+        "Tundzha",
+        "Yambol"
+      ],
+      "settlements": [
+        "Tundzha",
+        "Тунджа",
+        "Bezmer",
+        "Безмер",
+        "Kabile",
+        "Кабиле"
+      ]
+    },
+    {
+      "id": "tutrakan_mun",
+      "en": "Tutrakan Municipality",
+      "bg": "Община Тутракан",
+      "province_id": "silistra",
+      "country_code": "bg",
+      "query_targets": [
+        "Tutrakan"
+      ],
+      "settlements": [
+        "Tutrakan",
+        "Тутракан"
+      ]
+    },
+    {
+      "id": "targovishte_mun",
+      "en": "Targovishte Municipality",
+      "bg": "Община Търговище",
+      "province_id": "targovishte",
+      "country_code": "bg",
+      "query_targets": [
+        "Targovishte"
+      ],
+      "settlements": [
+        "Targovishte",
+        "Търговище"
+      ]
+    },
+    {
+      "id": "ugarchin_mun",
+      "en": "Ugarchin Municipality",
+      "bg": "Община Угърчин",
+      "province_id": "lovech",
+      "country_code": "bg",
+      "query_targets": [
+        "Ugarchin"
+      ],
+      "settlements": [
+        "Ugarchin",
+        "Угърчин"
+      ]
+    },
+    {
+      "id": "hadzhidimovo_mun",
+      "en": "Hadzhidimovo Municipality",
+      "bg": "Община Хаджидимово",
+      "province_id": "blagoevgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Hadzhidimovo"
+      ],
+      "settlements": [
+        "Hadzhidimovo",
+        "Хаджидимово"
+      ]
+    },
+    {
+      "id": "hayredin_mun",
+      "en": "Hayredin Municipality",
+      "bg": "Община Хайредин",
+      "province_id": "vratsa",
+      "country_code": "bg",
+      "query_targets": [
+        "Hayredin"
+      ],
+      "settlements": [
+        "Hayredin",
+        "Хайредин"
+      ]
+    },
+    {
+      "id": "harmanli_mun",
+      "en": "Harmanli Municipality",
+      "bg": "Община Харманли",
+      "province_id": "haskovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Harmanli"
+      ],
+      "settlements": [
+        "Harmanli",
+        "Харманли"
+      ]
+    },
+    {
+      "id": "haskovo_mun",
+      "en": "Haskovo Municipality",
+      "bg": "Община Хасково",
+      "province_id": "haskovo",
+      "country_code": "bg",
+      "query_targets": [
+        "Haskovo"
+      ],
+      "settlements": [
+        "Haskovo",
+        "Хасково"
+      ]
+    },
+    {
+      "id": "hisarya_mun",
+      "en": "Hisarya Municipality",
+      "bg": "Община Хисаря",
+      "province_id": "plovdiv",
+      "country_code": "bg",
+      "query_targets": [
+        "Hisarya",
+        "Starosel"
+      ],
+      "settlements": [
+        "Hisarya",
+        "Хисаря",
+        "Hissarya",
+        "Starosel",
+        "Старосел",
+        "Krasnovo",
+        "Красново"
+      ]
+    },
+    {
+      "id": "hitrino_mun",
+      "en": "Hitrino Municipality",
+      "bg": "Община Хитрино",
+      "province_id": "shumen",
+      "country_code": "bg",
+      "query_targets": [
+        "Hitrino"
+      ],
+      "settlements": [
+        "Hitrino",
+        "Хитрино"
+      ]
+    },
+    {
+      "id": "tsar_kaloyan_mun",
+      "en": "Tsar Kaloyan Municipality",
+      "bg": "Община Цар Калоян",
+      "province_id": "razgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Tsar Kaloyan"
+      ],
+      "settlements": [
+        "Tsar Kaloyan",
+        "Цар Калоян"
+      ]
+    },
+    {
+      "id": "tsarevo_mun",
+      "en": "Tsarevo Municipality",
+      "bg": "Община Царево",
+      "province_id": "burgas",
+      "country_code": "bg",
+      "query_targets": [
+        "Tsarevo",
+        "Lozenets",
+        "Ahtopol",
+        "Sinemorets",
+        "Varvara"
+      ],
+      "settlements": [
+        "Tsarevo",
+        "Царево",
+        "Lozenets",
+        "Лозенец",
+        "Ahtopol",
+        "Ахтопол",
+        "Sinemorets",
+        "Синеморец",
+        "Varvara",
+        "Варвара",
+        "Rezovo",
+        "Резово",
+        "Velika",
+        "Велика",
+        "Brodilovo",
+        "Бродилово",
+        "Kosti",
+        "Кости"
+      ]
+    },
+    {
+      "id": "tsenovo_mun",
+      "en": "Tsenovo Municipality",
+      "bg": "Община Ценово",
+      "province_id": "ruse",
+      "country_code": "bg",
+      "query_targets": [
+        "Tsenovo"
+      ],
+      "settlements": [
+        "Tsenovo",
+        "Ценово"
+      ]
+    },
+    {
+      "id": "chavdar_mun",
+      "en": "Chavdar Municipality",
+      "bg": "Община Чавдар",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Chavdar"
+      ],
+      "settlements": [
+        "Chavdar",
+        "Чавдар"
+      ]
+    },
+    {
+      "id": "chelopech_mun",
+      "en": "Chelopech Municipality",
+      "bg": "Община Челопеч",
+      "province_id": "sofia_province",
+      "country_code": "bg",
+      "query_targets": [
+        "Chelopech"
+      ],
+      "settlements": [
+        "Chelopech",
+        "Челопеч"
+      ]
+    },
+    {
+      "id": "chepelare_mun",
+      "en": "Chepelare Municipality",
+      "bg": "Община Чепеларе",
+      "province_id": "smolyan",
+      "country_code": "bg",
+      "query_targets": [
+        "Chepelare",
+        "Pamporovo"
+      ],
+      "settlements": [
+        "Chepelare",
+        "Чепеларе",
+        "Pamporovo",
+        "Пампорово",
+        "Progled",
+        "Проглед",
+        "Pavelsko",
+        "Павелско",
+        "Hvoyna",
+        "Хвойна"
+      ]
+    },
+    {
+      "id": "cherven_bryag_mun",
+      "en": "Cherven Bryag Municipality",
+      "bg": "Община Червен бряг",
+      "province_id": "pleven",
+      "country_code": "bg",
+      "query_targets": [
+        "Cherven Bryag"
+      ],
+      "settlements": [
+        "Cherven Bryag",
+        "Червен бряг"
+      ]
+    },
+    {
+      "id": "chernoochene_mun",
+      "en": "Chernoochene Municipality",
+      "bg": "Община Черноочене",
+      "province_id": "kardzhali",
+      "country_code": "bg",
+      "query_targets": [
+        "Chernoochene"
+      ],
+      "settlements": [
+        "Chernoochene",
+        "Черноочене"
+      ]
+    },
+    {
+      "id": "chiprovtsi_mun",
+      "en": "Chiprovtsi Municipality",
+      "bg": "Община Чипровци",
+      "province_id": "montana",
+      "country_code": "bg",
+      "query_targets": [
+        "Chiprovtsi"
+      ],
+      "settlements": [
+        "Chiprovtsi",
+        "Чипровци"
+      ]
+    },
+    {
+      "id": "chirpan_mun",
+      "en": "Chirpan Municipality",
+      "bg": "Община Чирпан",
+      "province_id": "stara_zagora",
+      "country_code": "bg",
+      "query_targets": [
+        "Chirpan"
+      ],
+      "settlements": [
+        "Chirpan",
+        "Чирпан"
+      ]
+    },
+    {
+      "id": "chuprene_mun",
+      "en": "Chuprene Municipality",
+      "bg": "Община Чупрене",
+      "province_id": "vidin",
+      "country_code": "bg",
+      "query_targets": [
+        "Chuprene"
+      ],
+      "settlements": [
+        "Chuprene",
+        "Чупрене"
+      ]
+    },
+    {
+      "id": "shabla_mun",
+      "en": "Shabla Municipality",
+      "bg": "Община Шабла",
+      "province_id": "dobrich",
+      "country_code": "bg",
+      "query_targets": [
+        "Shabla",
+        "Krapets",
+        "Tyulenovo",
+        "Durankulak"
+      ],
+      "settlements": [
+        "Shabla",
+        "Шабла",
+        "Krapets",
+        "Крапец",
+        "Tyulenovo",
+        "Тюленово",
+        "Durankulak",
+        "Дуранкулак",
+        "Ezerets",
+        "Езерец"
+      ]
+    },
+    {
+      "id": "shumen_mun",
+      "en": "Shumen Municipality",
+      "bg": "Община Шумен",
+      "province_id": "shumen",
+      "country_code": "bg",
+      "query_targets": [
+        "Shumen",
+        "Madara"
+      ],
+      "settlements": [
+        "Shumen",
+        "Шумен",
+        "Madara",
+        "Мадара"
+      ]
+    },
+    {
+      "id": "yablanitsa_mun",
+      "en": "Yablanitsa Municipality",
+      "bg": "Община Ябланица",
+      "province_id": "lovech",
+      "country_code": "bg",
+      "query_targets": [
+        "Yablanitsa"
+      ],
+      "settlements": [
+        "Yablanitsa",
+        "Ябланица",
+        "Brestnitsa",
+        "Брестница"
+      ]
+    },
+    {
+      "id": "yakimovo_mun",
+      "en": "Yakimovo Municipality",
+      "bg": "Община Якимово",
+      "province_id": "montana",
+      "country_code": "bg",
+      "query_targets": [
+        "Yakimovo"
+      ],
+      "settlements": [
+        "Yakimovo",
+        "Якимово"
+      ]
+    },
+    {
+      "id": "yakoruda_mun",
+      "en": "Yakoruda Municipality",
+      "bg": "Община Якоруда",
+      "province_id": "blagoevgrad",
+      "country_code": "bg",
+      "query_targets": [
+        "Yakoruda"
+      ],
+      "settlements": [
+        "Yakoruda",
+        "Якоруда",
+        "Treshtenik",
+        "Трещеник"
+      ]
+    },
+    {
+      "id": "yambol_mun",
+      "en": "Yambol Municipality",
+      "bg": "Община Ямбол",
+      "province_id": "yambol",
+      "country_code": "bg",
+      "query_targets": [
+        "Yambol"
+      ],
+      "settlements": [
+        "Yambol",
+        "Ямбол"
+      ]
+    }
+  ]
+}
