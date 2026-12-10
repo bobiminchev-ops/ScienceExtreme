@@ -1,5 +1,7 @@
 # ScienceExtreme v2.0.0 — Научна платформа за изследвания в туризма и хотелиерството
 
+[![DOI](https://zenodo.org/badge/github/1490930952.svg)](https://doi.org/10.5281/zenodo.25038094) [![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **ScienceExtreme** е двуезична (**Български / Английски**) десктоп научна платформа с отворен код (MIT лиценз), разработена от **Борис Г. Минчев (Boris G. Minchev)** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). Обединява **9 емпирични източника на данни** за туризма и хотелиерството и експортира готови за SPSS / R / Python пакети (`.xlsx` + `UTF-8-SIG .csv`), придружени от автоматичен `Codebook`, `Audit_Log` и методологично резюме.
 
 ## Вградени 9 платформи
@@ -22,4 +24,9 @@
 
 ## Лиценз и цитиране
 
-Софтуерът се разпространява под **MIT лиценз** (`LICENSE`). При използване в дисертации и научни публикации цитирайте чрез `CITATION.cff` или бутона **„Цитирай / Cite“** в приложението.
+Софтуерът се разпространява под **MIT лиценз** (`LICENSE`). При използване в дисертации и научни публикации цитирайте чрез `CITATION.cff`, бутона **„Цитирай / Cite“** в приложението или:
+
+> Minchev, B. G. (2026). *ScienceExtreme (Version 2.0.0)* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25038095
+
+* **DOI за версия 2.0.0:** `10.5281/zenodo.25038095`
+* **Концептуален DOI (всички версии):** `10.5281/zenodo.25038094`

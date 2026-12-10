@@ -1,5 +1,7 @@
 # ScienceExtreme v2.0.0 — Scientific Research Platform for Hospitality & Tourism
 
+[![DOI](https://zenodo.org/badge/github/1490930952.svg)](https://doi.org/10.5281/zenodo.25038094) [![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **ScienceExtreme** is an open-source, bilingual (**English / Bulgarian**) desktop research platform developed by **Boris G. Minchev** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). Built on Python, Playwright, and CustomTkinter, it unifies **9 empirical tourism and hospitality data sources** into standardized, SPSS/R/Python-ready Excel (`.xlsx`) and CSV (`UTF-8-SIG`) research packages with automated Codebooks, Audit Logs, and reproducible Methodology Summaries.
 
 ---
@@ -56,7 +58,10 @@ The portable executable is generated at `dist/ScienceExtreme.exe` (~55–65 MB; 
 
 If you use **ScienceExtreme** in academic research, dissertations, or publications, please cite it using `CITATION.cff` or:
 
-> Minchev, B. G. (2026). *ScienceExtreme (Version 2.0.0)* [Computer software]. Open-Source Scientific Research Platform for Hospitality and Tourism Data. ORCID: https://orcid.org/0009-0006-5773-6651
+> Minchev, B. G. (2026). *ScienceExtreme (Version 2.0.0)* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25038095
+
+* **Version 2.0.0 DOI:** `10.5281/zenodo.25038095`
+* **Concept DOI (all versions):** `10.5281/zenodo.25038094`
 
 ## License
 

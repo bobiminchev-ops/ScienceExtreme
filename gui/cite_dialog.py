@@ -5,17 +5,19 @@ import customtkinter as ctk
 
 APA7_TEXT = (
     "Minchev, B. G. (2026). ScienceExtreme (Version 2.0.0) [Computer software]. "
-    "Open-Source Scientific Research Platform for Hospitality and Tourism Data. "
-    "ORCID: https://orcid.org/0009-0006-5773-6651"
+    "Zenodo. https://doi.org/10.5281/zenodo.25038095"
 )
 
 BIBTEX_TEXT = """@software{minchev_2026_scienceextreme,
   author       = {Minchev, Boris G.},
   title        = {{ScienceExtreme: Open-Source Scientific Research Platform for Hospitality and Tourism Data}},
+  month        = dec,
   year         = 2026,
+  publisher    = {Zenodo},
   version      = {2.0.0},
-  license      = {MIT},
-  note         = {ORCID: 0009-0006-5773-6651}
+  doi          = {10.5281/zenodo.25038095},
+  url          = {https://doi.org/10.5281/zenodo.25038095},
+  license      = {MIT}
 }"""
 
 
