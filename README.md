@@ -4,6 +4,14 @@
 
 **ScienceExtreme** is an open-source, bilingual (**English / Bulgarian**) desktop research platform developed by **Boris G. Minchev** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). Built on Python, Playwright, and CustomTkinter, it unifies **9 empirical tourism and hospitality data sources** into standardized, SPSS/R/Python-ready Excel (`.xlsx`) and CSV (`UTF-8-SIG`) research packages with automated Codebooks, Audit Logs, and reproducible Methodology Summaries.
 
+## Official Demo Video
+
+Watch the 2.5-minute demonstration of **ScienceExtreme v2.0.0**, featuring a live **Eurostat Tourism** extraction across all 6 Bulgarian NUTS 2 regions (2016–2026): **10/10 API requests completed in 25 seconds, yielding 5,403 observations with 0 errors** and an analysis-ready Excel/CSV export.
+
+[![ScienceExtreme v2.0.0 Official Demo](https://img.youtube.com/vi/70firjZpxfo/hqdefault.jpg)](https://youtu.be/70firjZpxfo)
+
+▶️ **Watch on YouTube:** https://youtu.be/70firjZpxfo
+
 ---
 
 ## Integrated Data Sources (9 Platforms)
