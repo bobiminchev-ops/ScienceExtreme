@@ -1,5 +1,7 @@
 # ScienceExtreme v2.0.0 — Scientific Research Platform for Hospitality & Tourism
 
+[![Download Latest](https://img.shields.io/badge/DOWNLOAD_LATEST-v2.0.0_WINDOWS_.EXE-2ea44f?style=for-the-badge&logo=github&logoColor=white&labelColor=238636)](https://github.com/bobiminchev-ops/ScienceExtreme/releases/latest)
+
 [![DOI](https://zenodo.org/badge/github/1490930952.svg)](https://doi.org/10.5281/zenodo.25038094) [![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **ScienceExtreme** is an open-source, bilingual (**English / Bulgarian**) desktop research platform developed by **Boris G. Minchev** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). Built on Python, Playwright, and CustomTkinter, it unifies **9 empirical tourism and hospitality data sources** into standardized, SPSS/R/Python-ready Excel (`.xlsx`) and CSV (`UTF-8-SIG`) research packages with automated Codebooks, Audit Logs, and reproducible Methodology Summaries.
