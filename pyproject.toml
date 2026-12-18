@@ -1,0 +1,77 @@
+[build-system]
+requires = ["setuptools>=77.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scienceextreme"
+version = "2.1.0.dev0"
+description = "Open-source scientific research platform for hospitality and tourism data integration"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+    {name = "Boris G. Minchev", email = "bgminchev@uni-sofia.bg"}
+]
+keywords = [
+    "tourism",
+    "hospitality",
+    "eurostat",
+    "oecd",
+    "web-scraping",
+    "open-science",
+    "reproducible-research",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "pandas>=2.2.0",
+    "openpyxl>=3.1.2",
+    "certifi>=2024.0.0",
+]
+
+[project.optional-dependencies]
+gui = [
+    "customtkinter>=5.2.2",
+    "Pillow>=10.0.0",
+]
+browser = [
+    "playwright>=1.45.0",
+    "beautifulsoup4>=4.12.0",
+]
+all = [
+    "customtkinter>=5.2.2",
+    "Pillow>=10.0.0",
+    "playwright>=1.45.0",
+    "beautifulsoup4>=4.12.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "build>=1.2.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/bobiminchev-ops/ScienceExtreme"
+Repository = "https://github.com/bobiminchev-ops/ScienceExtreme"
+Issues = "https://github.com/bobiminchev-ops/ScienceExtreme/issues"
+DOI = "https://doi.org/10.5281/zenodo.25038094"
+
+[project.scripts]
+scienceextreme = "scienceextreme.cli:main"
+scienceextreme-gui = "scienceextreme.cli:launch_gui_entry"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["scienceextreme*", "core*", "connectors*", "gui*"]
+exclude = ["tests*", "build*", "dist*", "outputs*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.json"]
