@@ -4,6 +4,14 @@ Public Python package entry point for programmatic access and CLI/GUI launching.
 """
 
 from connectors.registry import CONNECTOR_REGISTRY, get_connector, list_connectors
+from scienceextreme.api import (
+    async_export_package,
+    async_fetch,
+    build_session_config,
+    describe_connector,
+    export_package,
+    fetch,
+)
 
 __version__ = "2.1.0.dev0"
 __doi__ = "10.5281/zenodo.25038095"
@@ -24,5 +32,11 @@ __all__ = [
     "CONNECTOR_REGISTRY",
     "list_connectors",
     "get_connector",
+    "describe_connector",
+    "build_session_config",
+    "fetch",
+    "async_fetch",
+    "export_package",
+    "async_export_package",
     "launch_gui",
 ]

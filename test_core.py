@@ -8,6 +8,16 @@ Usage:
 import argparse
 import asyncio
 import json
+import sys
+
+for _stream in (sys.stdout, sys.stderr):
+    _reconf = getattr(_stream, "reconfigure", None)
+    if callable(_reconf):
+        try:
+            _reconf(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
 from datetime import date, timedelta
 from pathlib import Path
 

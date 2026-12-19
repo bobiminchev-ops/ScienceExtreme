@@ -28,20 +28,24 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install package via pip (editable, headless)
+      - name: Install package via pip (editable, headless + dev)
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[all]"
+          pip install -e ".[all,dev]"
 
       - name: Verify CLI & Public Package Import
         run: |
           scienceextreme --version
           scienceextreme list
-          python -c "import scienceextreme; assert len(scienceextreme.list_connectors()) == 9; print('API import OK')"
+          scienceextreme info eurostat_tourism
+          python -c "import scienceextreme as se; assert len(se.list_connectors()) == 9; assert hasattr(se, 'fetch'); print('API import OK')"
 
       - name: Syntax & JSON Integrity Check
         run: |
-          python -c "import ast, json, pathlib; [ast.parse(p.read_text(encoding='utf-8')) for p in pathlib.Path('.').rglob('*.py')]; [json.loads(p.read_text(encoding='utf-8')) for p in pathlib.Path('.').rglob('*.json')]; print('AST & JSON OK')"
+          python -c "import ast, json, pathlib; [ast.parse(p.read_text(encoding='utf-8')) for p in pathlib.Path('.').rglob('*.py') if '.git' not in p.parts]; [json.loads(p.read_text(encoding='utf-8')) for p in pathlib.Path('.').rglob('*.json') if '.git' not in p.parts]; print('AST & JSON OK')"
+
+      - name: Run Public Python API Test Suite (pytest)
+        run: pytest -v tests/
 
       - name: Run ScienceExtreme Offline Test Suite
         run: python test_core.py --dry-run

@@ -413,7 +413,7 @@ class BookingConnector(BaseConnector):
     ) -> List[Dict[str, Any]]:
         """Extract all currently rendered search result property cards from the DOM."""
         card_items = await page.locator(card_union).evaluate_all(
-            """(cards, sels) => {
+            r"""(cards, sels) => {
                 const firstMatch = (root, list) => {
                     for (const s of list) {
                         const el = root.querySelector(s);
