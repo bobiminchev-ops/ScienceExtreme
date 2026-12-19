@@ -1,10 +1,12 @@
-# ScienceExtreme v2.0.0 — Научна платформа за изследвания в туризма и хотелиерството
+# ScienceExtreme — Научна платформа за изследвания в туризма и хотелиерството
 
 [![Изтегли последна версия](https://img.shields.io/badge/ИЗТЕГЛИ_ПОСЛЕДНА_ВЕРСИЯ-v2.0.0_WINDOWS_.EXE-2ea44f?style=for-the-badge&logo=github&logoColor=white&labelColor=238636)](https://github.com/bobiminchev-ops/ScienceExtreme/releases/latest)
 
 [![DOI](https://zenodo.org/badge/github/1490930952.svg)](https://doi.org/10.5281/zenodo.25038094) [![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**ScienceExtreme** е двуезична (**Български / Английски**) десктоп научна платформа с отворен код (MIT лиценз), разработена от **Борис Г. Минчев (Boris G. Minchev)** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). Обединява **9 емпирични източника на данни** за туризма и хотелиерството и експортира готови за SPSS / R / Python пакети (`.xlsx` + `UTF-8-SIG .csv`), придружени от автоматичен `Codebook`, `Audit_Log` и методологично резюме.
+*English documentation:* [`README.md`](README.md)
+
+**ScienceExtreme** е двуезичен (**Български / Английски**) Python научен пакет, команден интерфейс (CLI) и десктоп платформа с отворен код (MIT лиценз), разработен от **Борис Г. Минчев (Boris G. Minchev)** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). Обединява **9 емпирични източника на данни** за туризма и хотелиерството и експортира готови за SPSS / R / Python таблици (`pandas.DataFrame`, `.xlsx` и `UTF-8-SIG .csv`), придружени от автоматичен `Codebook`, `Audit_Log` и методологично резюме.
 
 ## Официално демо видео
 
@@ -14,24 +16,82 @@
 
 ▶️ **Гледайте в YouTube:** https://youtu.be/70firjZpxfo
 
+---
 
 ## Вградени 9 платформи
 
-1. **Booking.com (+ ReviewExtreme)** — характеристики на обектите, цени (`ADR_EUR`), 7 подоценки, RegEx класификатори (Виртуална рецепция и Градски vs. Ваканционен индекс `SR`), пълна история на отзиви и отговори на мениджмънта.
-2. **Google Maps (+ ReviewExtreme)** — профили, GPS координати, уебсайтове, отзиви, хотелски подоценки (*Стаи / Услуга / Местоположение*) и отговори на собственика.
-3. **Eurostat Aviation** *(директен REST API, без браузър)* — месечен и годишен летищен трафик (`avia_tf_apal`, `avia_paoa`), карго, редовни/чартърни полети и сезонни индекси `SCI_summer` / `SCI_winter`.
-4. **Eurostat Tourism** *(директен REST API, без браузър)* — месечни нощувки, пристигания, `ALOS`, заетост на стаи/легла, 28 области `NUTS 3` и триангулация с онлайн платформи (`Airbnb / Booking / Expedia`).
-5. **Eurostat Business & Cities** *(директен REST API, без браузър)* — бизнес демография по сектори (`bd_hgnace_r`, `bd_size_r`), БВП/БДС/заетост по области (`nama_10r_3*`) и статистика на 18 български града (`urb_*`).
-6. **НТР България (Национален туристически регистър)** *(директен JSON API, без браузър)* — официална генерална съвкупност (~42 000 обекта), стаи, легла, собственик/стопанисващ, ЕИК, УИК и индикатор `Owner_Equals_Operator`.
-7. **НСИ България (Отворени данни / Инфостат)** *(директен CSV, без браузър)* — месечни и годишни данни по 28 области (`ID=1363`, вкл. приходи в `BGN` и `EUR` @ `1,95583`), заплати, предприятия, ДМА и население по всички 265 общини (`ID=1169`).
-8. **OECD Tourism (ОИСР)** *(директен SDMX API, без браузър)* — всички 7 официални масива на `OECD.CFE.TOU` (входящ/вътрешен/изходящ туризъм, сателитни сметки TSA, приходи, потребление, предприятия).
-9. **EU Tourism Dashboard (ЕК / JRC)** *(директен UDP v2 API, без браузър)* — всички 36 официални индикатора по 4 стълба (*Зелен*, *Дигитален*, *Социално-икономически*, *Основни дескриптори*) за `NUTS 0`, `NUTS 2` и `NUTS 3`.
+1. **Booking.com (`booking`, + ReviewExtreme)** — характеристики на обектите, цени (`ADR_EUR`), 7 подоценки, RegEx класификатори (Виртуална рецепция и Градски vs. Ваканционен индекс `SR`), пълна история на отзиви и отговори на мениджмънта.
+2. **Google Maps (`google_maps`, + ReviewExtreme)** — профили, GPS координати, уебсайтове, отзиви, хотелски подоценки (*Стаи / Услуга / Местоположение*) и отговори на собственика.
+3. **Eurostat Aviation (`eurostat_aviation`)** *(директен REST API, без браузър)* — месечен и годишен летищен трафик (`avia_tf_apal`, `avia_paoa`), карго, редовни/чартърни полети и сезонни индекси `SCI_summer` / `SCI_winter`.
+4. **Eurostat Tourism (`eurostat_tourism`)** *(директен REST API, без браузър)* — месечни нощувки, пристигания, `ALOS`, заетост на стаи/легла, 28 области `NUTS 3` и триангулация с онлайн платформи (`Airbnb / Booking / Expedia`).
+5. **Eurostat Business & Cities (`eurostat_business`)** *(директен REST API, без браузър)* — бизнес демография по сектори (`bd_hgnace_r`, `bd_size_r`), БВП/БДС/заетост по области (`nama_10r_3*`) и статистика на 18 български града (`urb_*`).
+6. **НТР България (`ntr_bulgaria`)** *(директен JSON API, без браузър)* — официална генерална съвкупност (~42 000 обекта), стаи, легла, собственик/стопанисващ, ЕИК, УИК и индикатор `Owner_Equals_Operator`.
+7. **НСИ България (`nsi_bulgaria`)** *(директен CSV, без браузър)* — месечни и годишни данни по 28 области (`ID=1363`, вкл. приходи в `BGN` и `EUR` @ `1,95583`), заплати, предприятия, ДМА и население по всички 265 общини (`ID=1169`).
+8. **OECD Tourism (`oecd_tourism`)** *(директен SDMX API, без браузър)* — всички 7 официални масива на `OECD.CFE.TOU` (входящ/вътрешен/изходящ туризъм, сателитни сметки TSA, приходи, потребление, предприятия).
+9. **EU Tourism Dashboard (`eu_tourism_dashboard`)** *(директен UDP v2 API, без браузър)* — всички 36 официални индикатора по 4 стълба (*Зелен*, *Дигитален*, *Социално-икономически*, *Основни дескриптори*) за `NUTS 0`, `NUTS 2` и `NUTS 3`.
 
-## Бърз старт
+---
 
-* **От Python:** `pip install -r requirements.txt` → `python main.py`
-* **Офлайн самотест:** `python test_core.py --dry-run`
+## Инсталация и бърз старт (Linux и Windows)
+
+Изисква **Python 3.10–3.12**.
+
+```bash
+git clone https://github.com/bobiminchev-ops/ScienceExtreme.git
+cd ScienceExtreme
+
+pip install -e .               # Минимална headless инсталация (7-те API конектора)
+pip install -e ".[all,dev]"    # Пълна инсталация (Playwright, GUI и pytest)
+```
+
+### 1. Публичен Python API (скриптове и Jupyter Notebooks)
+
+```python
+import scienceextreme as se
+
+# Преглед на конекторите и поддържаните масиви
+print(se.list_connectors())
+info = se.describe_connector("eurostat_tourism")
+
+# Директно извличане като pandas DataFrame (без браузър)
+df = se.fetch(
+    "eurostat_tourism",
+    destinations=["BG", "BG341"],
+    start_year=2022,
+    end_year=2025,
+)
+
+# Експорт на пълния научен пакет (.xlsx, UTF-8-SIG .csv, Methodology_Summary.txt)
+exported = se.export_package(
+    "nsi_bulgaria",
+    destinations=["BG", "BG341"],
+    output_dir="outputs",
+    start_year=2022,
+    end_year=2025,
+    language="bg",
+)
+```
+
+Готов пример за изпълнение (офлайн или с реални данни):
+```bash
+python examples/quickstart_api.py --offline
+python examples/quickstart_api.py --live eurostat_tourism
+```
+
+### 2. Команден интерфейс (CLI), GUI и тестове
+
+* **CLI справка:** `scienceextreme --version`, `scienceextreme list`, `scienceextreme info eurostat_tourism`
+* **Графичен интерфейс (GUI):** `scienceextreme-gui` или `python main.py`
+* **Офлайн тестове:** `pytest -v tests/` и `python test_core.py --dry-run`
 * **Компилиране на самостоятелен Windows `.exe`:** стартирайте `build_exe.bat` (резултатът е в `dist/ScienceExtreme.exe`).
+
+---
+
+## Общност и документация за сътрудници
+
+* **Ръководство за сътрудници:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
+* **Етичен кодекс (Code of Conduct):** [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+* **История на промените:** [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Лиценз и цитиране
 

@@ -1,4 +1,4 @@
-# ScienceExtreme v2.0.0 — Scientific Research Platform for Hospitality & Tourism
+# ScienceExtreme — Scientific Research Platform for Hospitality & Tourism
 
 [![GitHub Downloads](https://img.shields.io/github/downloads/bobiminchev-ops/ScienceExtreme/total?style=for-the-badge&logo=github&logoColor=white&label=DOWNLOADS&color=2ea44f)](https://github.com/bobiminchev-ops/ScienceExtreme/releases/latest)
 ----------------------------------------------------
@@ -7,7 +7,9 @@
 
 [![DOI](https://zenodo.org/badge/github/1490930952.svg)](https://doi.org/10.5281/zenodo.25038094) [![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**ScienceExtreme** is an open-source, bilingual (**English / Bulgarian**) desktop research platform developed by **Boris G. Minchev** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). Built on Python, Playwright, and CustomTkinter, it unifies **9 empirical tourism and hospitality data sources** into standardized, SPSS/R/Python-ready Excel (`.xlsx`) and CSV (`UTF-8-SIG`) research packages with automated Codebooks, Audit Logs, and reproducible Methodology Summaries.
+*Българска версия / Bulgarian README:* [`README_BG.md`](README_BG.md)
+
+**ScienceExtreme** is an open-source, bilingual (**English / Bulgarian**) Python research package, CLI, and desktop platform developed by **Boris G. Minchev** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). It unifies **9 empirical tourism and hospitality data sources**—combining direct official statistical APIs with Playwright-based OTA extraction—into standardized, SPSS/R/Python-ready `pandas.DataFrame` objects, multi-sheet Excel (`.xlsx`), and CSV (`UTF-8-SIG`) research packages with automated Codebooks, Audit Logs, and reproducible Methodology Summaries.
 
 ## Official Demo Video
 
@@ -21,17 +23,113 @@ Watch the 2.5-minute demonstration of **ScienceExtreme v2.0.0**, featuring a liv
 
 ## Integrated Data Sources (9 Platforms)
 
-| # | Platform | Access Mode | Core Research Data |
+| # | Platform (`connector_id`) | Access Mode | Core Research Data |
 |---|---|---|---|
-| 1 | **Booking.com** (+ *ReviewExtreme*) | Playwright (Clean-Room) | Property supply attributes, ADR (EUR), guest subscores, RegEx classifiers (Virtual Reception & Urban/Vacation SR), full-history guest reviews & hotel replies |
-| 2 | **Google Maps** (+ *ReviewExtreme*) | Playwright (Dedicated Chrome Profile) | Place profiles, WGS84 GPS coordinates, official websites, guest reviews, hotel subscores (Rooms/Service/Location) & owner replies |
-| 3 | **Eurostat Aviation** | Direct REST API (JSON-stat 2.0) | Monthly & annual airport traffic (`avia_tf_apal`, `avia_paoa`), cargo, charter/scheduled split, `SCI_summer` & `SCI_winter` |
-| 4 | **Eurostat Tourism** | Direct REST API (JSON-stat 2.0) | Monthly nights, arrivals, ALOS, bed/bedroom occupancy (`tour_occ_*`), NUTS 3/2 regional panels & online platforms triangulation (`tour_ce_*`: Airbnb/Booking/Expedia) |
-| 5 | **Eurostat Business & Cities** | Direct REST API (JSON-stat 2.0) | NUTS 3 business demography (`bd_hgnace_r`, `bd_size_r`), regional GDP/GVA/employment (`nama_10r_3*`) & City Statistics (`urb_*`) |
-| 6 | **NTR Bulgaria (НТР)** | Direct JSON API + Detail Cards | Official Bulgarian National Tourism Register census (~42,000 properties), rooms, beds, Owner/Operator EIK, `Owner_Equals_Operator` principal-agent indicator |
-| 7 | **NSI Bulgaria (НСИ)** | Direct Open Data CSV (`cp1251`) | Monthly & annual accommodation activity across 28 NUTS 3 provinces (`ID=1363`, incl. revenues in BGN & EUR @ 1.95583), wages, enterprises, fixed assets & 265-municipality population |
-| 8 | **OECD Tourism (ОИСР)** | Direct SDMX REST API | All 7 `OECD.CFE.TOU` dataflows: Inbound, Domestic, Outbound, TSA GDP/GVA/Employment shares, Receipts, Internal Expenditure & Enterprises |
-| 9 | **EU Tourism Dashboard (EC / JRC)** | Direct UDP v2 CSV API | All 36 official indicators across 4 EU policy pillars (*Green*, *Digital*, *Socio-Economic Resilience*, *Basic Descriptors*) at NUTS 0, NUTS 2 & NUTS 3 |
+| 1 | **Booking.com** (`booking`, + *ReviewExtreme*) | Playwright (Clean-Room) | Property supply attributes, ADR (EUR), guest subscores, RegEx classifiers (Virtual Reception & Urban/Vacation SR), full-history guest reviews & hotel replies |
+| 2 | **Google Maps** (`google_maps`, + *ReviewExtreme*) | Playwright (Dedicated Chrome Profile) | Place profiles, WGS84 GPS coordinates, official websites, guest reviews, hotel subscores (Rooms/Service/Location) & owner replies |
+| 3 | **Eurostat Aviation** (`eurostat_aviation`) | Direct REST API (JSON-stat 2.0, zero-browser) | Monthly & annual airport traffic (`avia_tf_apal`, `avia_paoa`), cargo, charter/scheduled split, `SCI_summer` & `SCI_winter` |
+| 4 | **Eurostat Tourism** (`eurostat_tourism`) | Direct REST API (JSON-stat 2.0, zero-browser) | Monthly nights, arrivals, ALOS, bed/bedroom occupancy (`tour_occ_*`), NUTS 3/2 regional panels & online platforms triangulation (`tour_ce_*`: Airbnb/Booking/Expedia) |
+| 5 | **Eurostat Business & Cities** (`eurostat_business`) | Direct REST API (JSON-stat 2.0, zero-browser) | NUTS 3 business demography (`bd_hgnace_r`, `bd_size_r`), regional GDP/GVA/employment (`nama_10r_3*`) & City Statistics (`urb_*`) |
+| 6 | **NTR Bulgaria** (`ntr_bulgaria`) | Direct JSON API + Detail Cards (zero-browser) | Official Bulgarian National Tourism Register census (~42,000 properties), rooms, beds, Owner/Operator EIK, `Owner_Equals_Operator` principal-agent indicator |
+| 7 | **NSI Bulgaria** (`nsi_bulgaria`) | Direct Open Data CSV (`cp1251`, zero-browser) | Monthly & annual accommodation activity across 28 NUTS 3 provinces (`ID=1363`, incl. revenues in BGN & EUR @ 1.95583), wages, enterprises, fixed assets & 265-municipality population |
+| 8 | **OECD Tourism** (`oecd_tourism`) | Direct SDMX REST API (zero-browser) | All 7 `OECD.CFE.TOU` dataflows: Inbound, Domestic, Outbound, TSA GDP/GVA/Employment shares, Receipts, Internal Expenditure & Enterprises |
+| 9 | **EU Tourism Dashboard** (`eu_tourism_dashboard`) | Direct UDP v2 CSV API (zero-browser) | All 36 official indicators across 4 EU policy pillars (*Green*, *Digital*, *Socio-Economic Resilience*, *Basic Descriptors*) at NUTS 0, NUTS 2 & NUTS 3 |
+
+---
+
+## Installation (`pip` — Linux & Windows)
+
+Requires **Python 3.10–3.12**.
+
+```bash
+# Headless installation (all 7 zero-browser statistical APIs + pandas/openpyxl)
+pip install git+https://github.com/bobiminchev-ops/ScienceExtreme.git
+
+# Or from a local clone with optional extras:
+git clone https://github.com/bobiminchev-ops/ScienceExtreme.git
+cd ScienceExtreme
+
+pip install -e .               # Headless API core only
+pip install -e ".[browser]"    # + Playwright & BeautifulSoup4 (Booking.com / Google Maps)
+pip install -e ".[gui]"        # + CustomTkinter desktop GUI
+pip install -e ".[all,dev]"    # Full installation + pytest
+```
+
+---
+
+## Quick Start
+
+### 1. Public Python API (Scripts & Jupyter Notebooks)
+
+```python
+import scienceextreme as se
+
+# Inspect all 9 registered connectors and platform capabilities
+print(se.list_connectors())
+info = se.describe_connector("eurostat_tourism")
+print(info["datasets"], info["tables"])
+
+# Fetch directly as a pandas DataFrame (zero browser required)
+df = se.fetch(
+    "eurostat_tourism",
+    destinations=["BG", "BG341"],
+    start_year=2022,
+    end_year=2025,
+)
+
+# Retrieve all generated tables (monthly, regional, sci) as a dict of DataFrames
+tables = se.fetch(
+    "eurostat_tourism",
+    destinations=["BG", "BG341"],
+    start_year=2022,
+    end_year=2025,
+    return_all_tables=True,
+)
+
+# Export the complete scientific research package (.xlsx, UTF-8-SIG .csv, Methodology_Summary.txt)
+exported = se.export_package(
+    "eurostat_aviation",
+    destinations=["BG_LBBG", "BG_LBWN"],
+    output_dir="outputs",
+    start_year=2020,
+    end_year=2025,
+    language="en",
+)
+```
+
+Run the self-contained example script (offline or live):
+```bash
+python examples/quickstart_api.py --offline
+python examples/quickstart_api.py --live eurostat_tourism
+```
+
+### 2. Command-Line Interface (CLI) & Desktop GUI
+
+```bash
+scienceextreme --version
+scienceextreme list
+scienceextreme info eurostat_tourism
+
+# Launch the bilingual CustomTkinter desktop GUI (requires `.[gui]`)
+scienceextreme-gui
+# or: python main.py
+```
+
+### 3. Run Offline Verification Tests
+
+```bash
+pytest -v tests/
+python test_core.py --dry-run
+```
+
+### 4. Build Standalone Windows `.exe`
+
+Double-click `build_exe.bat` or run:
+```bash
+pip install pyinstaller
+python build/build_exe.py
+```
+The portable executable is generated at `dist/ScienceExtreme.exe` (~55–85 MB; uses native Windows Chrome or Edge without bundling a 300 MB browser).
 
 ---
 
@@ -44,26 +142,11 @@ Watch the 2.5-minute demonstration of **ScienceExtreme v2.0.0**, featuring a liv
 
 ---
 
-## Quick Start
+## Community, Contributing & Changelog
 
-### 1. Run from Python Source
-```bash
-pip install -r requirements.txt
-python main.py
-```
-
-### 2. Run Offline Verification Tests
-```bash
-python test_core.py --dry-run
-```
-
-### 3. Build Standalone Windows `.exe`
-Double-click `build_exe.bat` or run:
-```bash
-pip install pyinstaller
-python build/build_exe.py
-```
-The portable executable is generated at `dist/ScienceExtreme.exe` (~55–65 MB; uses native Windows Chrome or Edge without bundling a 300 MB browser).
+* **Contributing Guide:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
+* **Code of Conduct:** [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+* **Changelog:** [`CHANGELOG.md`](CHANGELOG.md)
 
 ---
 
