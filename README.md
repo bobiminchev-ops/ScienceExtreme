@@ -5,9 +5,9 @@
 
 [![Download Latest](https://img.shields.io/badge/DOWNLOAD_LATEST-v2.0.0_WINDOWS_.EXE-2ea44f?style=for-the-badge&logo=github&logoColor=white&labelColor=238636)](https://github.com/bobiminchev-ops/ScienceExtreme/releases/latest)
 
-[![DOI](https://zenodo.org/badge/github/1490930952.svg)](https://doi.org/10.5281/zenodo.25038094) [![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/github/1490930952.svg)](https://doi.org/10.5281/zenodo.25038094) [![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml) [![Docs](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/docs.yml/badge.svg)](https://bobiminchev-ops.github.io/ScienceExtreme/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-*Българска версия / Bulgarian README:* [`README_BG.md`](README_BG.md)
+*Българска версия / Bulgarian README:* [`README_BG.md`](README_BG.md) | *Online Documentation:* [`bobiminchev-ops.github.io/ScienceExtreme`](https://bobiminchev-ops.github.io/ScienceExtreme/)
 
 **ScienceExtreme** is an open-source, bilingual (**English / Bulgarian**) Python research package, CLI, and desktop platform developed by **Boris G. Minchev** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). It unifies **9 empirical tourism and hospitality data sources**—combining direct official statistical APIs with Playwright-based OTA extraction—into standardized, SPSS/R/Python-ready `pandas.DataFrame` objects, multi-sheet Excel (`.xlsx`), and CSV (`UTF-8-SIG`) research packages with automated Codebooks, Audit Logs, and reproducible Methodology Summaries.
 
@@ -52,7 +52,8 @@ cd ScienceExtreme
 pip install -e .               # Headless API core only
 pip install -e ".[browser]"    # + Playwright & BeautifulSoup4 (Booking.com / Google Maps)
 pip install -e ".[gui]"        # + CustomTkinter desktop GUI
-pip install -e ".[all,dev]"    # Full installation + pytest
+pip install -e ".[docs]"       # + MkDocs Material documentation tools
+pip install -e ".[all,dev]"    # Full installation + pytest & coverage
 ```
 
 ---
@@ -118,7 +119,7 @@ scienceextreme-gui
 ### 3. Run Offline Verification Tests
 
 ```bash
-pytest -v tests/
+pytest -v --cov=scienceextreme --cov-report=term-missing tests/
 python test_core.py --dry-run
 ```
 

@@ -2,9 +2,9 @@
 
 [![Изтегли последна версия](https://img.shields.io/badge/ИЗТЕГЛИ_ПОСЛЕДНА_ВЕРСИЯ-v2.0.0_WINDOWS_.EXE-2ea44f?style=for-the-badge&logo=github&logoColor=white&labelColor=238636)](https://github.com/bobiminchev-ops/ScienceExtreme/releases/latest)
 
-[![DOI](https://zenodo.org/badge/github/1490930952.svg)](https://doi.org/10.5281/zenodo.25038094) [![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/github/1490930952.svg)](https://doi.org/10.5281/zenodo.25038094) [![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml) [![Docs](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/docs.yml/badge.svg)](https://bobiminchev-ops.github.io/ScienceExtreme/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-*English documentation:* [`README.md`](README.md)
+*English documentation:* [`README.md`](README.md) | *Онлайн документация:* [`bobiminchev-ops.github.io/ScienceExtreme`](https://bobiminchev-ops.github.io/ScienceExtreme/)
 
 **ScienceExtreme** е двуезичен (**Български / Английски**) Python научен пакет, команден интерфейс (CLI) и десктоп платформа с отворен код (MIT лиценз), разработен от **Борис Г. Минчев (Boris G. Minchev)** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). Обединява **9 емпирични източника на данни** за туризма и хотелиерството и експортира готови за SPSS / R / Python таблици (`pandas.DataFrame`, `.xlsx` и `UTF-8-SIG .csv`), придружени от автоматичен `Codebook`, `Audit_Log` и методологично резюме.
 
@@ -41,7 +41,8 @@ git clone https://github.com/bobiminchev-ops/ScienceExtreme.git
 cd ScienceExtreme
 
 pip install -e .               # Минимална headless инсталация (7-те API конектора)
-pip install -e ".[all,dev]"    # Пълна инсталация (Playwright, GUI и pytest)
+pip install -e ".[docs]"       # Инструменти за MkDocs документация
+pip install -e ".[all,dev]"    # Пълна инсталация (Playwright, GUI, pytest и coverage)
 ```
 
 ### 1. Публичен Python API (скриптове и Jupyter Notebooks)
@@ -82,7 +83,7 @@ python examples/quickstart_api.py --live eurostat_tourism
 
 * **CLI справка:** `scienceextreme --version`, `scienceextreme list`, `scienceextreme info eurostat_tourism`
 * **Графичен интерфейс (GUI):** `scienceextreme-gui` или `python main.py`
-* **Офлайн тестове:** `pytest -v tests/` и `python test_core.py --dry-run`
+* **Офлайн тестове:** `pytest -v --cov=scienceextreme --cov-report=term-missing tests/` и `python test_core.py --dry-run`
 * **Компилиране на самостоятелен Windows `.exe`:** стартирайте `build_exe.bat` (резултатът е в `dist/ScienceExtreme.exe`).
 
 ---

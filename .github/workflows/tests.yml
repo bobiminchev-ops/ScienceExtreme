@@ -44,8 +44,16 @@ jobs:
         run: |
           python -c "import ast, json, pathlib; [ast.parse(p.read_text(encoding='utf-8')) for p in pathlib.Path('.').rglob('*.py') if '.git' not in p.parts]; [json.loads(p.read_text(encoding='utf-8')) for p in pathlib.Path('.').rglob('*.json') if '.git' not in p.parts]; print('AST & JSON OK')"
 
-      - name: Run Public Python API Test Suite (pytest)
-        run: pytest -v tests/
+      - name: Run Public Python API Test Suite (pytest + coverage)
+        run: pytest -v --cov=scienceextreme --cov-report=term-missing --cov-report=xml tests/
+
+      - name: Upload Coverage Report Artifact
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
+          retention-days: 30
 
       - name: Run ScienceExtreme Offline Test Suite
         run: python test_core.py --dry-run
