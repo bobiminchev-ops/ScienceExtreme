@@ -1,0 +1,68 @@
+site_name: ScienceExtreme
+site_description: >-
+  Open-source bilingual (EN/BG) scientific research platform unifying 9 tourism
+  and hospitality data sources into reproducible analysis-ready packages.
+site_author: Boris G. Minchev
+site_url: https://bobiminchev-ops.github.io/ScienceExtreme/
+repo_url: https://github.com/bobiminchev-ops/ScienceExtreme
+repo_name: bobiminchev-ops/ScienceExtreme
+copyright: "Copyright &copy; 2026 Boris G. Minchev (GTBM LABS) - MIT License"
+
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths:
+            - .
+          options:
+            show_root_heading: true
+            heading_level: 2
+            show_source: false
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - Data Platforms: platforms.md
+  - Python API & CLI: api.md
+  - Methodology & GDPR: methodology.md
+  - Community & Citation: community.md
