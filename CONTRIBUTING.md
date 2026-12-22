@@ -26,7 +26,8 @@ pip install -e ".[all,dev]"
 ```
 
 Optional extras:
-* `pip install -e ".[dev]"` — minimal headless install (direct API connectors + `pytest`)
+* `pip install -e ".[dev]"` — minimal headless install (direct API connectors + `pytest` and `pytest-cov`)
+* `pip install -e ".[docs]"` — adds MkDocs Material and `mkdocstrings` for building documentation locally
 * `pip install -e ".[browser]"` — adds Playwright & BeautifulSoup4 for Booking.com and Google Maps
 * `pip install -e ".[gui]"` — adds CustomTkinter & Pillow for the desktop GUI
 * `pip install -e ".[all,dev]"` — installs all runtime and test dependencies
@@ -38,8 +39,8 @@ Optional extras:
 All pull requests must pass both offline test suites with zero failures and zero `SyntaxWarning`s:
 
 ```bash
-# 1. Public Python API & CLI unit tests (pytest)
-pytest -v tests/
+# 1. Public Python API & CLI unit tests with coverage (pytest)
+pytest -v --cov=scienceextreme --cov-report=term-missing tests/
 
 # 2. Core regression & connector offline self-test suite
 python test_core.py --dry-run
@@ -99,3 +100,14 @@ Please open a [GitHub Issue](https://github.com/bobiminchev-ops/ScienceExtreme/i
 * Operating system and Python version (`python --version`)
 * ScienceExtreme version (`scienceextreme --version`)
 * Target connector and minimal reproducible steps (or anonymized error traceback)
+
+---
+
+## 7. Use of Generative AI Tools
+
+ScienceExtreme welcomes responsible, transparent use of generative AI tools (LLMs) while upholding human accountability and scientific software quality (aligned with the [pyOpenSci](https://www.pyopensci.org/) and [JOSS](https://joss.theoj.org/) policies):
+
+* **Human review is mandatory:** Any code, tests, or documentation drafted with the assistance of generative AI must be carefully reviewed, understood, and tested locally by a human contributor before opening a pull request. Unreviewed machine-generated submissions will not be accepted.
+* **Transparency and disclosure:** Pull requests containing substantial AI-assisted code, tests, or documentation should briefly disclose which parts were AI-assisted, the approximate scope, and how the contributor verified correctness.
+* **Human-written communication:** Issue discussions and pull request reviews should be written directly by a human. Using LLMs strictly for translation or grammar checking is welcome, as honest and clear human communication is valued over polished phrasing.
+* **Maintainer accountability:** Maintainers retain full responsibility for architectural decisions, scientific validity, GDPR/TDM compliance, and long-term maintenance of the package.

@@ -7,6 +7,16 @@ __pycache__/
 venv/
 env/
 
+# Testing & coverage
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Documentation build (MkDocs)
+site/
+
 # PyInstaller build artifacts
 dist/
 *.spec
@@ -18,6 +28,9 @@ chrome_profile/
 google_chrome_profile/
 *.jsonl
 *CONFIDENTIAL*.xlsx
+
+# Local release/backup archives
+*.zip
 
 # OS & IDE
 .DS_Store

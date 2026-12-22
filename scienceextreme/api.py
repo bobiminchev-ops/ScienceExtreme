@@ -4,16 +4,19 @@ Provides a clean, researcher-friendly interface for querying all 9 integrated
 tourism and hospitality data platforms directly from Python scripts and Jupyter
 Notebooks without launching the desktop GUI.
 
-Example:
-    >>> import scienceextreme as se
-    >>> se.list_connectors()
-    >>> info = se.describe_connector("eurostat_tourism")
-    >>> df = se.fetch(
-    ...     "eurostat_tourism",
-    ...     destinations=["BG", "BG341"],
-    ...     start_year=2022,
-    ...     end_year=2025,
-    ... )
+Examples:
+    ```python
+    import scienceextreme as se
+
+    se.list_connectors()
+    info = se.describe_connector("eurostat_tourism")
+    df = se.fetch(
+        "eurostat_tourism",
+        destinations=["BG", "BG341"],
+        start_year=2022,
+        end_year=2025,
+    )
+    ```
 """
 
 from __future__ import annotations
@@ -290,15 +293,13 @@ def describe_connector(connector_id: str) -> Dict[str, Any]:
     """Return structured metadata, capabilities, datasets, and options for a connector.
 
     Args:
-        connector_id: Registered connector identifier (see :func:`list_connectors`).
+        connector_id: Registered connector identifier (see `list_connectors()`).
 
     Returns:
-        Dictionary containing platform metadata, whether a browser is required,
-        available dataset/dataflow/indicator codes, exported table names, and
-        supported session option defaults.
+        Dictionary containing platform metadata, browser requirement, available dataset/dataflow/indicator codes, exported table names, and supported session option defaults.
 
     Raises:
-        ValueError: If ``connector_id`` is not registered.
+        ValueError: If `connector_id` is not registered.
     """
     cid = _normalize_connector_id(connector_id)
     conn = get_connector(cid)
@@ -341,33 +342,25 @@ def build_session_config(
     resume_dir: Optional[Union[str, Path]] = None,
     **options: Any,
 ) -> Dict[str, Any]:
-    """Build a validated :class:`core.engine.ScienceExtremeEngine` session configuration.
+    """Build a validated `ScienceExtremeEngine` session configuration.
 
     Args:
-        connector_id: Registered connector identifier (e.g., ``"eurostat_tourism"``,
-            ``"nsi_bulgaria"``, ``"ntr_bulgaria"``, ``"oecd_tourism"``,
-            ``"eu_tourism_dashboard"``, ``"eurostat_aviation"``, ``"eurostat_business"``,
-            ``"booking"``, or ``"google_maps"``).
-        destinations: Single location/code string, sequence of strings, or list of
-            destination dicts. Optional for national/EU-wide connectors such as
-            ``ntr_bulgaria``, ``nsi_bulgaria``, ``oecd_tourism``, and ``eu_tourism_dashboard``.
+        connector_id: Registered connector identifier (e.g., `"eurostat_tourism"`, `"nsi_bulgaria"`, `"ntr_bulgaria"`, `"oecd_tourism"`, `"eu_tourism_dashboard"`, `"eurostat_aviation"`, `"eurostat_business"`, `"booking"`, or `"google_maps"`).
+        destinations: Single location/code string, sequence of strings, or list of destination dicts. Optional for national/EU-wide connectors such as `ntr_bulgaria`, `nsi_bulgaria`, `oecd_tourism`, and `eu_tourism_dashboard`.
         start_year: Start year for time-series API connectors.
         end_year: End year for time-series API connectors.
         output_dir: Base output directory for exported session folders.
         export_xlsx: Whether to generate the multi-sheet Excel workbook.
         export_csv: Whether to generate UTF-8-SIG CSV tables.
-        language: Language for ``Methodology_Summary_*.txt`` (``"en"`` or ``"bg"``).
+        language: Language for `Methodology_Summary_*.txt` (`"en"` or `"bg"`).
         resume_dir: Optional existing session folder to resume from checkpoints.
-        **options: Connector-specific keyword arguments (see ``describe_connector(cid)["default_options"]``).
-            For browser connectors (``booking``, ``google_maps``), also accepts
-            ``selected_fields``, ``review_extreme``, ``classifiers``, ``compliance``,
-            and flat compliance/classifier flags such as ``headless=True`` or ``anonymize=True``.
+        **options: Connector-specific keyword arguments (see `describe_connector(cid)["default_options"]`). For browser connectors (`booking`, `google_maps`), also accepts `selected_fields`, `review_extreme`, `classifiers`, `compliance`, and flat compliance/classifier flags such as `headless=True` or `anonymize=True`.
 
     Returns:
-        Configuration dictionary accepted directly by ``ScienceExtremeEngine.run_session``.
+        Configuration dictionary accepted directly by `ScienceExtremeEngine.run_session`.
 
     Raises:
-        ValueError: If ``connector_id`` is unknown or an unrecognized option is passed.
+        ValueError: If `connector_id` is unknown or an unrecognized option is passed.
     """
     cid = _normalize_connector_id(connector_id)
     spec = _CONNECTOR_SPECS[cid]
@@ -490,7 +483,7 @@ async def async_export_package(
     """Asynchronously execute a session and export the complete scientific output package.
 
     Generates the standardized multi-sheet Excel workbook (with Codebook and
-    Audit_Log), UTF-8-SIG CSV files, and ``Methodology_Summary_*.txt``.
+    Audit_Log), UTF-8-SIG CSV files, and `Methodology_Summary_*.txt`.
 
     Args:
         connector_id: Registered connector identifier.
@@ -498,17 +491,15 @@ async def async_export_package(
         output_dir: Directory where the timestamped session folder will be created.
         start_year: Optional start year for time-series API connectors.
         end_year: Optional end year for time-series API connectors.
-        export_xlsx: Whether to export ``Dataset_Unified_*.xlsx``.
+        export_xlsx: Whether to export `Dataset_Unified_*.xlsx`.
         export_csv: Whether to export UTF-8-SIG CSV files.
-        language: Methodology summary language (``"en"`` or ``"bg"``).
+        language: Methodology summary language (`"en"` or `"bg"`).
         resume_dir: Optional existing session folder to resume from.
-        log_callback: Optional callback receiving progress log lines.
-            Defaults to a silent no-op for clean programmatic usage.
+        log_callback: Optional callback receiving progress log lines. Defaults to a silent no-op for clean programmatic usage.
         **options: Additional connector-specific options.
 
     Returns:
-        Dictionary mapping artifact keys (``"xlsx"``, ``"csv"``, ``"methodology"``,
-        ``"session_dir"``, and connector-specific CSV keys) to :class:`pathlib.Path`.
+        Dictionary mapping artifact keys (`"xlsx"`, `"csv"`, `"methodology"`, `"session_dir"`, and connector-specific CSV keys) to `pathlib.Path`.
     """
     cid = _normalize_connector_id(connector_id)
     config = build_session_config(
@@ -547,7 +538,7 @@ def export_package(
     """Execute a session synchronously and export the complete scientific output package.
 
     Safe to call from both standard Python scripts and Jupyter Notebooks.
-    See :func:`async_export_package` for full parameter documentation.
+    See `async_export_package()` for full parameter documentation.
     """
     return _run_coro(
         async_export_package(
@@ -585,25 +576,19 @@ async def async_fetch(
     CSV tables) and cleans up temporary files after loading them into memory.
 
     Args:
-        connector_id: Registered connector identifier (e.g. ``"eurostat_tourism"``).
+        connector_id: Registered connector identifier (e.g., `"eurostat_tourism"`).
         destinations: Target destinations, NUTS codes, airports, countries, or URLs.
         start_year: Optional start year for time-series API connectors.
         end_year: Optional end year for time-series API connectors.
-        return_all_tables: If ``False`` (default), returns the primary
-            :class:`pandas.DataFrame` (falling back to the first non-empty table
-            when a user disables the primary block). If ``True``, returns a
-            dictionary mapping logical table names (see
-            ``describe_connector(connector_id)["tables"]``) to DataFrames.
-        keep_files: If ``True`` (or if ``output_dir`` is provided), persists the
-            full scientific output package on disk instead of deleting temp files.
+        return_all_tables: If `False` (default), returns the primary `pandas.DataFrame` (falling back to the first non-empty table when the primary block is disabled). If `True`, returns a dictionary mapping logical table names (see `describe_connector(connector_id)["tables"]`) to DataFrames.
+        keep_files: If `True` (or if `output_dir` is provided), persists the full scientific output package on disk instead of deleting temp files.
         output_dir: Optional destination directory when persisting exported files.
-        language: Language for ``Methodology_Summary_*.txt`` when files are kept.
+        language: Language for `Methodology_Summary_*.txt` when files are kept.
         log_callback: Optional callback receiving progress log messages.
         **options: Connector-specific keyword arguments.
 
     Returns:
-        A single :class:`pandas.DataFrame` when ``return_all_tables=False``, or
-        a ``dict[str, pandas.DataFrame]`` when ``return_all_tables=True``.
+        A single `pandas.DataFrame` when `return_all_tables=False`, or a `dict[str, pandas.DataFrame]` when `return_all_tables=True`.
     """
     cid = _normalize_connector_id(connector_id)
     table_map = _CONNECTOR_SPECS[cid]["table_map"]
@@ -674,7 +659,7 @@ def fetch(
     """Fetch data synchronously from any integrated connector directly into pandas.
 
     Safe to call from both standard Python scripts and Jupyter Notebooks.
-    See :func:`async_fetch` for full parameter documentation.
+    See `async_fetch()` for full parameter documentation.
     """
     return _run_coro(
         async_fetch(
