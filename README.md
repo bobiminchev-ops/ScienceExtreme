@@ -1,15 +1,14 @@
 # ScienceExtreme — Scientific Research Platform for Hospitality & Tourism
 
 [![GitHub Downloads](https://img.shields.io/github/downloads/bobiminchev-ops/ScienceExtreme/total?style=for-the-badge&logo=github&logoColor=white&label=DOWNLOADS&color=2ea44f)](https://github.com/bobiminchev-ops/ScienceExtreme/releases/latest)
-----------------------------------------------------
 
 [![Download Latest](https://img.shields.io/badge/DOWNLOAD_LATEST-v2.0.0_WINDOWS_.EXE-2ea44f?style=for-the-badge&logo=github&logoColor=white&labelColor=238636)](https://github.com/bobiminchev-ops/ScienceExtreme/releases/latest)
 
-[![DOI](https://zenodo.org/badge/github/1490930952.svg)](https://doi.org/10.5281/zenodo.25038094) [![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml) [![Docs](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/docs.yml/badge.svg)](https://bobiminchev-ops.github.io/ScienceExtreme/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25038094-blue)](https://doi.org/10.5281/zenodo.25038094) [![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml) [![Docs](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/docs.yml/badge.svg)](https://bobiminchev-ops.github.io/ScienceExtreme/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 *Българска версия / Bulgarian README:* [`README_BG.md`](README_BG.md) | *Online Documentation:* [`bobiminchev-ops.github.io/ScienceExtreme`](https://bobiminchev-ops.github.io/ScienceExtreme/)
 
-**ScienceExtreme** is an open-source, bilingual (**English / Bulgarian**) Python research package, CLI, and desktop platform developed by **Boris G. Minchev** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). It unifies **9 empirical tourism and hospitality data sources**—combining direct official statistical APIs with Playwright-based OTA extraction—into standardized, SPSS/R/Python-ready `pandas.DataFrame` objects, multi-sheet Excel (`.xlsx`), and CSV (`UTF-8-SIG`) research packages with automated Codebooks, Audit Logs, and reproducible Methodology Summaries.
+**ScienceExtreme** is an open-source, bilingual (**English / Bulgarian**) Python research package, CLI, and desktop GUI developed by **Boris G. Minchev** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). It unifies **9 empirical tourism and hospitality data sources**—combining direct official statistical APIs with Playwright-based OTA extraction—into standardized, SPSS/R/Python-ready `pandas.DataFrame` objects, multi-sheet Excel (`.xlsx`), and CSV (`UTF-8-SIG`) research packages with automated Codebooks, Audit Logs, and reproducible Methodology Summaries.
 
 ## Official Demo Video
 
@@ -23,14 +22,14 @@ Watch the 2.5-minute demonstration of **ScienceExtreme v2.0.0**, featuring a liv
 
 ## Integrated Data Sources (9 Platforms)
 
-| # | Platform (`connector_id`) | Access Mode | Core Research Data |
-|---|---|---|---|
+| \# | Platform (`connector_id`) | Access Mode | Core Research Data |
+| --- | --- | --- | --- |
 | 1 | **Booking.com** (`booking`, + *ReviewExtreme*) | Playwright (Clean-Room) | Property supply attributes, ADR (EUR), guest subscores, RegEx classifiers (Virtual Reception & Urban/Vacation SR), full-history guest reviews & hotel replies |
 | 2 | **Google Maps** (`google_maps`, + *ReviewExtreme*) | Playwright (Dedicated Chrome Profile) | Place profiles, WGS84 GPS coordinates, official websites, guest reviews, hotel subscores (Rooms/Service/Location) & owner replies |
 | 3 | **Eurostat Aviation** (`eurostat_aviation`) | Direct REST API (JSON-stat 2.0, zero-browser) | Monthly & annual airport traffic (`avia_tf_apal`, `avia_paoa`), cargo, charter/scheduled split, `SCI_summer` & `SCI_winter` |
 | 4 | **Eurostat Tourism** (`eurostat_tourism`) | Direct REST API (JSON-stat 2.0, zero-browser) | Monthly nights, arrivals, ALOS, bed/bedroom occupancy (`tour_occ_*`), NUTS 3/2 regional panels & online platforms triangulation (`tour_ce_*`: Airbnb/Booking/Expedia) |
 | 5 | **Eurostat Business & Cities** (`eurostat_business`) | Direct REST API (JSON-stat 2.0, zero-browser) | NUTS 3 business demography (`bd_hgnace_r`, `bd_size_r`), regional GDP/GVA/employment (`nama_10r_3*`) & City Statistics (`urb_*`) |
-| 6 | **NTR Bulgaria** (`ntr_bulgaria`) | Direct JSON API + Detail Cards (zero-browser) | Official Bulgarian National Tourism Register census (~42,000 properties), rooms, beds, Owner/Operator EIK, `Owner_Equals_Operator` principal-agent indicator |
+| 6 | **NTR Bulgaria** (`ntr_bulgaria`) | Direct JSON API + Detail Cards (zero-browser) | Official Bulgarian National Tourism Register census (\~42,000 properties), rooms, beds, Owner/Operator EIK, `Owner_Equals_Operator` principal-agent indicator |
 | 7 | **NSI Bulgaria** (`nsi_bulgaria`) | Direct Open Data CSV (`cp1251`, zero-browser) | Monthly & annual accommodation activity across 28 NUTS 3 provinces (`ID=1363`, incl. revenues in BGN & EUR @ 1.95583), wages, enterprises, fixed assets & 265-municipality population |
 | 8 | **OECD Tourism** (`oecd_tourism`) | Direct SDMX REST API (zero-browser) | All 7 `OECD.CFE.TOU` dataflows: Inbound, Domestic, Outbound, TSA GDP/GVA/Employment shares, Receipts, Internal Expenditure & Enterprises |
 | 9 | **EU Tourism Dashboard** (`eu_tourism_dashboard`) | Direct UDP v2 CSV API (zero-browser) | All 36 official indicators across 4 EU policy pillars (*Green*, *Digital*, *Socio-Economic Resilience*, *Basic Descriptors*) at NUTS 0, NUTS 2 & NUTS 3 |
@@ -99,6 +98,7 @@ exported = se.export_package(
 ```
 
 Run the self-contained example script (offline or live):
+
 ```bash
 python examples/quickstart_api.py --offline
 python examples/quickstart_api.py --live eurostat_tourism
@@ -126,11 +126,13 @@ python test_core.py --dry-run
 ### 4. Build Standalone Windows `.exe`
 
 Double-click `build_exe.bat` or run:
+
 ```bash
 pip install pyinstaller
 python build/build_exe.py
 ```
-The portable executable is generated at `dist/ScienceExtreme.exe` (~55–85 MB; uses native Windows Chrome or Edge without bundling a 300 MB browser).
+
+The portable executable is generated at `dist/ScienceExtreme.exe` (\~55–85 MB; uses native Windows Chrome or Edge without bundling a 300 MB browser).
 
 ---
 
@@ -155,7 +157,7 @@ The portable executable is generated at `dist/ScienceExtreme.exe` (~55–85 MB; 
 
 If you use **ScienceExtreme** in academic research, dissertations, or publications, please cite it using `CITATION.cff` or:
 
-> Minchev, B. G. (2026). *ScienceExtreme (Version 2.0.0)* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25038095
+> Minchev, B. G. (2026). *ScienceExtreme (Version 2.0.0)* \[Computer software\]. Zenodo. https://doi.org/10.5281/zenodo.25038095
 
 * **Version 2.0.0 DOI:** `10.5281/zenodo.25038095`
 * **Concept DOI (all versions):** `10.5281/zenodo.25038094`
