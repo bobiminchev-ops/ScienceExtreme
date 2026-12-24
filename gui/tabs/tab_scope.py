@@ -10,7 +10,7 @@ from typing import Any, Dict, List
 import customtkinter as ctk
 
 from core.geo_scope import GEO_SCOPE_MODES, load_bg_geo_directory, parse_destination_line
-from gui.widgets import PlatformBadgeWidget
+from gui.widgets import PlatformBadgeWidget, reset_scroll_position
 from connectors.ntr_bulgaria.connector import NTRBulgariaConnector
 
 
@@ -966,6 +966,7 @@ class ScopeTab(ctk.CTkScrollableFrame):
                 self.dest_text.insert("1.0", "Burgas;Големи градски центрове;bg\nStara Zagora;Големи градски центрове;bg")
         self.platform_badge.update_badge(self._platform_id, self._theme_name)
         self.refresh_texts()
+        reset_scroll_position(self)
 
     def set_theme(self, theme_name: str):
         self._theme_name = theme_name

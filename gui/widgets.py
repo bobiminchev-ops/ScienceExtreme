@@ -875,3 +875,95 @@ class PlatformBadgeWidget(ctk.CTkFrame):
                 pass
 
         self._lbl.configure(image=None, text=self._platform_id.upper(), font=ctk.CTkFont(size=12, weight="bold"))
+def reset_scroll_position(scrollable_widget) -> None:
+    """Safely reset a CTkScrollableFrame's vertical scroll position to the top."""
+    canvas = getattr(scrollable_widget, "_parent_canvas", None)
+    if canvas is not None:
+        try:
+            canvas.yview_moveto(0.0)
+        except Exception:
+            pass
+
+
+def enable_tab_mousewheel_scrolling(root, scrollable_tabs) -> None:
+    """Enable reliable cross-platform mousewheel scrolling for CTkScrollableFrame tabs.
+
+    - Supports Windows/macOS (<MouseWheel>) and Linux (<Button-4>/<Button-5>).
+    - Preserves native scrolling inside multiline tk.Text / CTkTextbox widgets when
+      they have scrollable content in the requested direction.
+    - Prevents double-scrolling by returning "break" once handled.
+    """
+    valid_tabs = [t for t in scrollable_tabs if hasattr(t, "_parent_canvas")]
+    if not valid_tabs:
+        return
+
+    def _find_target_tab(widget):
+        cur = widget
+        while cur is not None:
+            for tab in valid_tabs:
+                if cur is tab:
+                    return tab
+            cur = getattr(cur, "master", None)
+        return None
+
+    def _text_widget_can_scroll(widget, direction: int) -> bool:
+        if not isinstance(widget, tk.Text):
+            return False
+        try:
+            first, last = widget.yview()
+        except Exception:
+            return False
+        if direction < 0 and first > 0.0:
+            return True
+        if direction > 0 and last < 1.0:
+            return True
+        return False
+
+    def _on_mousewheel(event, linux_direction: int = 0):
+        widget = getattr(event, "widget", None)
+        if widget is None:
+            return None
+
+        tab = _find_target_tab(widget)
+        if tab is None:
+            return None
+        try:
+            if not tab.winfo_ismapped():
+                return None
+        except Exception:
+            return None
+
+        if linux_direction != 0:
+            direction = linux_direction
+            units = linux_direction * 3
+        else:
+            delta = getattr(event, "delta", 0)
+            if not delta:
+                return None
+            if sys.platform == "darwin":
+                direction = -1 if delta > 0 else 1
+                units = -int(delta)
+            else:
+                direction = -1 if delta > 0 else 1
+                step = max(1, abs(int(delta)) // 120)
+                units = direction * step * 3
+
+        # Let multiline text boxes scroll themselves if they still have room
+        if _text_widget_can_scroll(widget, direction):
+            return None
+
+        canvas = getattr(tab, "_parent_canvas", None)
+        if canvas is None:
+            return None
+        try:
+            first, last = canvas.yview()
+            if first <= 0.0 and last >= 1.0:
+                return None
+            canvas.yview_scroll(units, "units")
+            return "break"
+        except Exception:
+            return None
+
+    root.bind_all("<MouseWheel>", _on_mousewheel, add="+")
+    root.bind_all("<Button-4>", lambda e: _on_mousewheel(e, linux_direction=-1), add="+")
+    root.bind_all("<Button-5>", lambda e: _on_mousewheel(e, linux_direction=1), add="+")

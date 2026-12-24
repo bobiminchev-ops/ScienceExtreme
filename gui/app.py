@@ -22,7 +22,13 @@ from gui.tabs.tab_compliance import ComplianceTab
 from gui.tabs.tab_fields import FieldsTab
 from gui.tabs.tab_run import RunTab
 from gui.tabs.tab_scope import ScopeTab
-from gui.widgets import GTBMSidebar, THEME_PALETTES, apply_theme_to_tab, resolve_asset_path
+from gui.widgets import (
+    GTBMSidebar,
+    THEME_PALETTES,
+    apply_theme_to_tab,
+    enable_tab_mousewheel_scrolling,
+    resolve_asset_path,
+)
 
 
 class ScienceExtremeApp(ctk.CTk):
@@ -46,6 +52,10 @@ class ScienceExtremeApp(ctk.CTk):
 
         self._build_layout()
         enable_clipboard_for_app(self, self.tr)
+        enable_tab_mousewheel_scrolling(
+            self,
+            [self.tab_scope, self.tab_fields, self.tab_classifiers, self.tab_compliance],
+        )
         self._apply_theme(self.theme_name)
         self._apply_translations()
         self._sync_google_controls()
