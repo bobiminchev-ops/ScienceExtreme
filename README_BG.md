@@ -1,3 +1,5 @@
+![ScienceExtreme — Научна платформа за изследвания в туризма и хотелиерството](assets/banner.jpg)
+
 # ScienceExtreme — Научна платформа за изследвания в туризма и хотелиерството
 
 [![Изтегли последна версия](https://img.shields.io/badge/%D0%98%D0%97%D0%A2%D0%95%D0%93%D0%9B%D0%98_%D0%9F%D0%9E%D0%A1%D0%9B%D0%95%D0%94%D0%9D%D0%90_%D0%92%D0%95%D0%A0%D0%A1%D0%98%D0%AF-v2.0.0_WINDOWS_.EXE-2ea44f?style=for-the-badge&logo=github&logoColor=white&labelColor=238636)](https://github.com/bobiminchev-ops/ScienceExtreme/releases/latest)

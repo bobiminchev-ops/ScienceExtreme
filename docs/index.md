@@ -1,16 +1,14 @@
+![ScienceExtreme — Scientific Research Platform for Hospitality & Tourism](https://raw.githubusercontent.com/bobiminchev-ops/ScienceExtreme/main/assets/banner.jpg)
+
 # ScienceExtreme
 
-[![DOI](https://zenodo.org/badge/github/1490930952.svg)](https://doi.org/10.5281/zenodo.25038094)
-[![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/blob/main/LICENSE)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25038094-blue)](https://doi.org/10.5281/zenodo.25038094) [![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/blob/main/LICENSE)
 
-**ScienceExtreme** is an open-source, bilingual (**English / Bulgarian**) Python research package, command-line interface (CLI), and desktop platform developed by **Boris G. Minchev** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)).
+**ScienceExtreme** is an open-source, bilingual (**English / Bulgarian**) Python research package, command-line interface (CLI), and desktop GUI developed by **Boris G. Minchev** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)).
 
 It unifies **9 empirical tourism and hospitality data sources**—combining 7 zero-browser official statistical APIs with 2 Playwright-based OTA connectors—into standardized, SPSS/R/Python-ready `pandas.DataFrame` objects, multi-sheet Excel (`.xlsx`), and CSV (`UTF-8-SIG`) research packages with automated Codebooks, Audit Logs, and reproducible Methodology Summaries.
 
-!!! info "Release Status"
-    The latest archived release is **v2.0.0** (Zenodo DOI: [`10.5281/zenodo.25038095`](https://doi.org/10.5281/zenodo.25038095), released 2026-12-10).
-    The `main` branch currently hosts **`2.1.0.dev0`**, adding `pyproject.toml` packaging, the public Python API (`scienceextreme.api`), CLI commands, cross-platform CI, community docs, and this documentation site.
+!!! info "Release Status" The latest archived release is **v2.0.0** (Zenodo DOI: [`10.5281/zenodo.25038095`](https://doi.org/10.5281/zenodo.25038095), released 2026-12-10). The `main` branch currently hosts **`2.1.0.dev0`**, adding `pyproject.toml` packaging, the public Python API (`scienceextreme.api`), CLI commands, cross-platform CI, community docs, and this documentation site.
 
 ## Key Capabilities
 
@@ -31,9 +29,9 @@ It unifies **9 empirical tourism and hospitality data sources**—combining 7 ze
 
 Watch the 2.5-minute demonstration of **ScienceExtreme v2.0.0** performing a live **Eurostat Tourism** extraction across all 6 Bulgarian NUTS 2 regions (2016–2026): **10/10 API requests completed in 25 seconds, yielding 5,403 observations with 0 errors**.
 
-* **Watch on YouTube:** [https://youtu.be/70firjZpxfo](https://youtu.be/70firjZpxfo)
+* **Watch on YouTube:** <https://youtu.be/70firjZpxfo>
 * **Bulgarian Overview:** [`README_BG.md` on GitHub](https://github.com/bobiminchev-ops/ScienceExtreme/blob/main/README_BG.md)
 
 ## Quick Citation
 
-> Minchev, B. G. (2026). *ScienceExtreme (Version 2.0.0)* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25038095
+> Minchev, B. G. (2026). *ScienceExtreme (Version 2.0.0)* \[Computer software\]. Zenodo. https://doi.org/10.5281/zenodo.25038095
