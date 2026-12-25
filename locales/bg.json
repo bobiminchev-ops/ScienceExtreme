@@ -265,5 +265,12 @@
   "eutd_blk_desc": "Стълб 4 — Основни дескриптори (12 инд.): Нощувки, Пристигания, Легла, Заетост %, ALOS, Чужденци %, Гъстота, Типология, Краткосрочни наеми, ЮНЕСКО, Зимен дял",
   "eutd_note": "Извлича директно от официалния UDP v2 CSV API на Европейската комисия (territorial.ec.europa.eu) без браузър. При въведени области (напр. BG341) автоматично включва и родителския район (BG34) и страната (BG), за да покрие всички NUTS 0/2/3 показатели.",
   "run_xlsx_chk_eutd": "Excel научен пакет (.xlsx — EU_Dashboard_Wide_Panel, EU_Dashboard_Tidy_Long, Codebook, Audit_Log)",
-  "run_csv_chk_eutd": "CSV таблици (EU_Tourism_Dashboard_Wide_Panel.csv + EU_Tourism_Dashboard_Tidy_Long.csv в UTF-8-SIG за SPSS / R / Python)"
+  "run_csv_chk_eutd": "CSV таблици (EU_Tourism_Dashboard_Wide_Panel.csv + EU_Tourism_Dashboard_Tidy_Long.csv в UTF-8-SIG за SPSS / R / Python)",
+  "fields_select_minimal": "Само минимум",
+  "grp_select_all": "Всички",
+  "grp_select_none": "Никои",
+  "geo_preset_append": "+ Добави",
+  "ntr_mun_append_btn": "+ Добави",
+  "cls_enable_all": "Включи всички",
+  "cls_disable_all": "Изключи всички"
 }

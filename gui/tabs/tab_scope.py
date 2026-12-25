@@ -107,12 +107,20 @@ class ScopeTab(ctk.CTkScrollableFrame):
         preset_row.pack(fill="x", padx=12, pady=4)
         self.lbl_geo_preset = ctk.CTkLabel(preset_row, width=170, anchor="w")
         self.lbl_geo_preset.pack(side="left")
-        self.cmb_bg_preset = ctk.CTkComboBox(preset_row, values=["—"], width=360)
+        self.cmb_bg_preset = ctk.CTkComboBox(preset_row, values=["—"], width=310)
         self.cmb_bg_preset.pack(side="left", padx=(6, 8))
         self.cmb_bg_preset.bind("<KeyRelease>", self._on_preset_filter)
-        self.cmb_bg_preset.bind("<Return>", lambda _e: self._apply_bg_preset())
-        self.btn_apply_preset = ctk.CTkButton(preset_row, width=140, command=self._apply_bg_preset)
-        self.btn_apply_preset.pack(side="left")
+        self.cmb_bg_preset.bind("<Return>", lambda _e: self._apply_bg_preset(append=False))
+        self.btn_apply_preset = ctk.CTkButton(preset_row, width=135, command=lambda: self._apply_bg_preset(append=False))
+        self.btn_apply_preset.pack(side="left", padx=(0, 6))
+        self.btn_append_preset = ctk.CTkButton(
+            preset_row,
+            width=96,
+            fg_color="#0F766E",
+            hover_color="#115E59",
+            command=lambda: self._apply_bg_preset(append=True),
+        )
+        self.btn_append_preset.pack(side="left")
 
         allow_row = ctk.CTkFrame(self.geo_frame, fg_color="transparent")
         allow_row.pack(fill="x", padx=12, pady=4)
@@ -279,9 +287,17 @@ class ScopeTab(ctk.CTkScrollableFrame):
         self.cmb_ntr_mun.set("Бургас" if "Бургас" in self._ntr_conn.municipalities else self._ntr_conn.municipalities[0])
         self.cmb_ntr_mun.pack(side="left", padx=(6, 8))
         self.cmb_ntr_mun.bind("<KeyRelease>", self._on_ntr_mun_filter)
-        self.cmb_ntr_mun.bind("<Return>", lambda _e: self._apply_ntr_mun())
-        self.btn_ntr_add_mun = ctk.CTkButton(ntr_mun_row, width=145, command=self._apply_ntr_mun)
-        self.btn_ntr_add_mun.pack(side="left")
+        self.cmb_ntr_mun.bind("<Return>", lambda _e: self._apply_ntr_mun(append=False))
+        self.btn_ntr_add_mun = ctk.CTkButton(ntr_mun_row, width=145, command=lambda: self._apply_ntr_mun(append=False))
+        self.btn_ntr_add_mun.pack(side="left", padx=(0, 6))
+        self.btn_ntr_append_mun = ctk.CTkButton(
+            ntr_mun_row,
+            width=96,
+            fg_color="#0F766E",
+            hover_color="#115E59",
+            command=lambda: self._apply_ntr_mun(append=True),
+        )
+        self.btn_ntr_append_mun.pack(side="left")
 
         ntr_grid = ctk.CTkFrame(self.ntr_frame, fg_color="transparent")
         ntr_grid.pack(fill="x", padx=12, pady=4)
@@ -644,12 +660,40 @@ class ScopeTab(ctk.CTkScrollableFrame):
         matches = [m for m in all_m if typed in m.lower()]
         self.cmb_ntr_mun.configure(values=matches if matches else all_m)
 
-    def _apply_ntr_mun(self):
+    def _append_destination_line(self, line: str) -> None:
+        clean = (line or "").strip()
+        if not clean:
+            return
+        existing = [ln.strip() for ln in self.dest_text.get("1.0", "end").splitlines() if ln.strip()]
+        if any(ln.lower() == clean.lower() for ln in existing):
+            return
+        existing.append(clean)
+        self.dest_text.delete("1.0", "end")
+        self.dest_text.insert("1.0", "\n".join(existing))
+
+    def _merge_allowlist_items(self, items: List[str]) -> None:
+        current_raw = self.ent_geo_allowlist.get().strip()
+        merged: List[str] = [x.strip() for x in current_raw.split(",") if x.strip()] if current_raw else []
+        seen = {x.lower() for x in merged}
+        for item in items:
+            s = (item or "").strip()
+            if s and s.lower() not in seen:
+                merged.append(s)
+                seen.add(s.lower())
+        self.ent_geo_allowlist.delete(0, "end")
+        if merged:
+            self.ent_geo_allowlist.insert(0, ", ".join(merged))
+
+    def _apply_ntr_mun(self, append: bool = False):
         sel = (self.cmb_ntr_mun.get() or "").strip()
         if not sel:
             return
-        self.dest_text.delete("1.0", "end")
-        self.dest_text.insert("1.0", f"{sel};Община {sel};bg")
+        line = f"{sel};Община {sel};bg"
+        if append:
+            self._append_destination_line(line)
+        else:
+            self.dest_text.delete("1.0", "end")
+            self.dest_text.insert("1.0", line)
 
     def get_ntr_config(self) -> Dict[str, Any]:
         sel_type_lbl = (self.cmb_ntr_type.get() or "").strip()
@@ -1021,6 +1065,7 @@ class ScopeTab(ctk.CTkScrollableFrame):
                 default_lbl = next((x for x in labels if "Бургас" in x or "Burgas" in x), labels[0])
                 self.cmb_bg_preset.set(default_lbl)
             self.btn_apply_preset.configure(state="normal")
+            self.btn_append_preset.configure(state="normal")
         elif mode == "province":
             labels = []
             for p in self.bg_dir.get("provinces", []):
@@ -1032,6 +1077,7 @@ class ScopeTab(ctk.CTkScrollableFrame):
             if labels:
                 self.cmb_bg_preset.set(labels[0])
             self.btn_apply_preset.configure(state="normal")
+            self.btn_append_preset.configure(state="normal")
         elif mode == "country":
             lbl = "България — 28 области (Extreme Mode)" if is_bg else "Bulgaria — 28 provinces (Extreme Mode)"
             self._preset_map[lbl] = {"type": "country", "data": self.bg_dir.get("country", {})}
@@ -1039,12 +1085,14 @@ class ScopeTab(ctk.CTkScrollableFrame):
             self.cmb_bg_preset.configure(values=[lbl], state="normal")
             self.cmb_bg_preset.set(lbl)
             self.btn_apply_preset.configure(state="normal")
+            self.btn_append_preset.configure(state="normal")
         else:
             none_lbl = self.tr.t("geo_preset_none")
             self._all_preset_labels = []
             self.cmb_bg_preset.configure(values=[none_lbl], state="disabled")
             self.cmb_bg_preset.set(none_lbl)
             self.btn_apply_preset.configure(state="disabled")
+            self.btn_append_preset.configure(state="disabled")
 
     def _on_preset_filter(self, _event=None):
         """Live-filter the 265-municipality dropdown as the user types BG or EN text."""
@@ -1057,7 +1105,7 @@ class ScopeTab(ctk.CTkScrollableFrame):
         matches = [lbl for lbl in self._all_preset_labels if typed in lbl.lower()]
         self.cmb_bg_preset.configure(values=matches if matches else self._all_preset_labels)
 
-    def _apply_bg_preset(self):
+    def _apply_bg_preset(self, append: bool = False):
         sel = (self.cmb_bg_preset.get() or "").strip()
         entry = self._preset_map.get(sel)
         if not entry and sel:
@@ -1071,18 +1119,31 @@ class ScopeTab(ctk.CTkScrollableFrame):
         etype = entry["type"]
         data = entry["data"]
         if etype == "municipality":
-            self.dest_text.delete("1.0", "end")
-            self.dest_text.insert("1.0", f"{data['en']};{data['bg']};bg")
-            self.ent_geo_allowlist.delete(0, "end")
-            self.ent_geo_allowlist.insert(0, ", ".join(data.get("query_targets", [])))
+            line = f"{data['en']};{data['bg']};bg"
+            if append:
+                self._append_destination_line(line)
+                self._merge_allowlist_items(data.get("query_targets", []))
+            else:
+                self.dest_text.delete("1.0", "end")
+                self.dest_text.insert("1.0", line)
+                self.ent_geo_allowlist.delete(0, "end")
+                self.ent_geo_allowlist.insert(0, ", ".join(data.get("query_targets", [])))
         elif etype == "province":
-            self.dest_text.delete("1.0", "end")
-            self.dest_text.insert("1.0", f"{data['en']};{data['bg']};bg")
-            self.ent_geo_allowlist.delete(0, "end")
+            line = f"{data['en']};{data['bg']};bg"
+            if append:
+                self._append_destination_line(line)
+            else:
+                self.dest_text.delete("1.0", "end")
+                self.dest_text.insert("1.0", line)
+                self.ent_geo_allowlist.delete(0, "end")
         elif etype == "country":
-            self.dest_text.delete("1.0", "end")
-            self.dest_text.insert("1.0", "Bulgaria;България;bg")
-            self.ent_geo_allowlist.delete(0, "end")
+            line = "Bulgaria;България;bg"
+            if append:
+                self._append_destination_line(line)
+            else:
+                self.dest_text.delete("1.0", "end")
+                self.dest_text.insert("1.0", line)
+                self.ent_geo_allowlist.delete(0, "end")
 
     def _on_all_types(self):
         if self.var_all.get():
@@ -1237,6 +1298,7 @@ class ScopeTab(ctk.CTkScrollableFrame):
         self.btn_ntr_all_bg.configure(text=t("ntr_btn_all_bg"))
         self.lbl_ntr_mun.configure(text=t("ntr_mun_pick_label"))
         self.btn_ntr_add_mun.configure(text=t("ntr_mun_add_btn"))
+        self.btn_ntr_append_mun.configure(text=t("ntr_mun_append_btn"))
         self.lbl_ntr_type.configure(text=t("ntr_type_label"))
         self.lbl_ntr_star.configure(text=t("ntr_star_label"))
         self.lbl_ntr_city.configure(text=t("ntr_city_label"))
@@ -1281,6 +1343,7 @@ class ScopeTab(ctk.CTkScrollableFrame):
         self.cmb_geo_mode.set(t(f"geo_mode_{self.geo_mode_var}"))
         self.lbl_geo_preset.configure(text=t("geo_preset_label"))
         self.btn_apply_preset.configure(text=t("geo_preset_apply"))
+        self.btn_append_preset.configure(text=t("geo_preset_append"))
         self.lbl_geo_allow.configure(text=t("geo_allowlist_label"))
         self.chk_geo_enforce.configure(text=t("geo_enforce_chk"))
         self.chk_auto_split.configure(text=t("geo_autosplit_chk"))

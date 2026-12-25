@@ -13,8 +13,23 @@ class ClassifiersTab(ctk.CTkScrollableFrame):
         self._build()
 
     def _build(self):
-        self.lbl_title = ctk.CTkLabel(self, font=ctk.CTkFont(size=14, weight="bold"))
-        self.lbl_title.pack(anchor="w", padx=12, pady=(10, 8))
+        top = ctk.CTkFrame(self, fg_color="transparent")
+        top.pack(fill="x", padx=12, pady=(10, 8))
+
+        self.lbl_title = ctk.CTkLabel(top, font=ctk.CTkFont(size=14, weight="bold"))
+        self.lbl_title.pack(side="left")
+
+        self.btn_disable_all = ctk.CTkButton(
+            top,
+            width=120,
+            fg_color="#555555",
+            hover_color="#444444",
+            command=self._disable_all,
+        )
+        self.btn_disable_all.pack(side="right", padx=(6, 0))
+
+        self.btn_enable_all = ctk.CTkButton(top, width=120, command=self._enable_all)
+        self.btn_enable_all.pack(side="right")
 
         # Built-in 1: Virtual Reception
         vr_frame = ctk.CTkFrame(self)
@@ -52,6 +67,14 @@ class ClassifiersTab(ctk.CTkScrollableFrame):
 
         self.refresh_texts()
 
+    def _enable_all(self):
+        self.var_vr.set(True)
+        self.var_sr.set(True)
+
+    def _disable_all(self):
+        self.var_vr.set(False)
+        self.var_sr.set(False)
+
     def _add_file(self):
         paths = filedialog.askopenfilenames(filetypes=[("Dictionary JSON / TXT", "*.json *.txt"), ("All files", "*.*")])
         for p in paths:
@@ -75,6 +98,8 @@ class ClassifiersTab(ctk.CTkScrollableFrame):
     def refresh_texts(self):
         t = self.tr.t
         self.lbl_title.configure(text=t("cls_title"))
+        self.btn_enable_all.configure(text=t("cls_enable_all"))
+        self.btn_disable_all.configure(text=t("cls_disable_all"))
         self.chk_vr.configure(text=t("cls_vr_chk"))
         self.lbl_vr_desc.configure(text=t("cls_vr_desc"))
         self.chk_sr.configure(text=t("cls_sr_chk"))

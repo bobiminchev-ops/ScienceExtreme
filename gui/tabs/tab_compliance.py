@@ -38,8 +38,31 @@ class ComplianceTab(ctk.CTkScrollableFrame):
         self.ent_prefix.pack(side="left")
 
         # Audit controls
-        self.lbl_audit = ctk.CTkLabel(self, font=ctk.CTkFont(size=14, weight="bold"))
-        self.lbl_audit.pack(anchor="w", padx=12, pady=(6, 4))
+        audit_hdr = ctk.CTkFrame(self, fg_color="transparent")
+        audit_hdr.pack(fill="x", padx=12, pady=(6, 4))
+
+        self.lbl_audit = ctk.CTkLabel(audit_hdr, font=ctk.CTkFont(size=14, weight="bold"))
+        self.lbl_audit.pack(side="left")
+
+        self.btn_audit_none = ctk.CTkButton(
+            audit_hdr,
+            width=68,
+            height=24,
+            font=ctk.CTkFont(size=11),
+            fg_color="#555555",
+            hover_color="#444444",
+            command=lambda: self._set_audit_controls(False),
+        )
+        self.btn_audit_none.pack(side="right", padx=(4, 0))
+
+        self.btn_audit_all = ctk.CTkButton(
+            audit_hdr,
+            width=68,
+            height=24,
+            font=ctk.CTkFont(size=11),
+            command=lambda: self._set_audit_controls(True),
+        )
+        self.btn_audit_all.pack(side="right")
 
         audit_frame = ctk.CTkFrame(self)
         audit_frame.pack(fill="x", padx=12, pady=(0, 10))
@@ -116,6 +139,8 @@ class ComplianceTab(ctk.CTkScrollableFrame):
         self.chk_anon.configure(text=t("comp_anon_chk"))
         self.lbl_prefix.configure(text=t("comp_anon_prefix"))
         self.lbl_audit.configure(text=t("comp_audit_title"))
+        self.btn_audit_all.configure(text=t("grp_select_all"))
+        self.btn_audit_none.configure(text=t("grp_select_none"))
         self.chk_geo.configure(text=t("comp_geo_chk"))
         self.chk_retry.configure(text=t("comp_retry_chk"))
         self.chk_gt.configure(text=t("comp_gt_chk"))
@@ -127,6 +152,11 @@ class ComplianceTab(ctk.CTkScrollableFrame):
         self.btn_open_profile.configure(text=t("comp_open_profile_btn"))
         self.lbl_proxy.configure(text=t("comp_proxy_label"))
         self.chk_tdm.configure(text=t("comp_tdm_chk"))
+
+    def _set_audit_controls(self, enabled: bool):
+        self.var_geo.set(enabled)
+        self.var_retry.set(enabled)
+        self.var_gt.set(enabled)
 
     def set_platform(self, platform):
         if platform != self._platform:
