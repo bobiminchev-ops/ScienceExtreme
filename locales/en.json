@@ -265,5 +265,12 @@
   "eutd_blk_desc": "Pillar 4 — Basic Descriptors (12 ind.): Nights, Arrivals, Beds, Occupancy %, ALOS, Foreign share %, Density, Typology, Short-term rentals, UNESCO, Winter share",
   "eutd_note": "Queries the official European Commission JRC UDP v2 CSV API (territorial.ec.europa.eu) in 4x parallel batches without a browser. Selecting NUTS 3 provinces (e.g. BG341) auto-includes parent NUTS 2 (BG34) and Country (BG).",
   "run_xlsx_chk_eutd": "Excel Scientific Package (.xlsx — EU_Dashboard_Wide_Panel, EU_Dashboard_Tidy_Long, Codebook, Audit_Log)",
-  "run_csv_chk_eutd": "CSV Tables (EU_Tourism_Dashboard_Wide_Panel.csv + EU_Tourism_Dashboard_Tidy_Long.csv in UTF-8-SIG for SPSS / R / Python)"
+  "run_csv_chk_eutd": "CSV Tables (EU_Tourism_Dashboard_Wide_Panel.csv + EU_Tourism_Dashboard_Tidy_Long.csv in UTF-8-SIG for SPSS / R / Python)",
+  "fields_select_minimal": "Minimal Only",
+  "grp_select_all": "All",
+  "grp_select_none": "None",
+  "geo_preset_append": "+ Add",
+  "ntr_mun_append_btn": "+ Add",
+  "cls_enable_all": "Enable All",
+  "cls_disable_all": "Disable All"
 }

@@ -48,24 +48,61 @@ class FieldsTab(ctk.CTkScrollableFrame):
         self.vars: Dict[str, ctk.BooleanVar] = {}
         self.chks: Dict[str, ctk.CTkCheckBox] = {}
         self.group_labels: Dict[str, ctk.CTkLabel] = {}
+        self.group_btn_all: Dict[str, ctk.CTkButton] = {}
+        self.group_btn_none: Dict[str, ctk.CTkButton] = {}
+        self._group_fields: Dict[str, List[str]] = {
+            grp_key: [fld_name for fld_name, _ in fields]
+            for grp_key, fields in FIELD_GROUPS
+        }
         self._build()
 
     def _build(self):
-        top = ctk.CTkFrame(self, fg_color="transparent")
-        top.pack(fill="x", padx=12, pady=(8, 8))
+        self.lbl_title = ctk.CTkLabel(self, font=ctk.CTkFont(size=14, weight="bold"), anchor="w")
+        self.lbl_title.pack(fill="x", padx=12, pady=(8, 4))
 
-        self.lbl_title = ctk.CTkLabel(top, font=ctk.CTkFont(size=14, weight="bold"))
-        self.lbl_title.pack(side="left")
+        btn_bar = ctk.CTkFrame(self, fg_color="transparent")
+        btn_bar.pack(fill="x", padx=12, pady=(0, 8))
 
-        self.btn_core = ctk.CTkButton(top, width=120, fg_color="#555555", hover_color="#444444", command=self._select_core)
-        self.btn_core.pack(side="right", padx=(6, 0))
-        self.btn_all = ctk.CTkButton(top, width=130, command=self._select_all)
-        self.btn_all.pack(side="right")
+        self.btn_all = ctk.CTkButton(btn_bar, width=130, command=self._select_all)
+        self.btn_all.pack(side="left", padx=(0, 6))
+        self.btn_core = ctk.CTkButton(
+            btn_bar, width=125, fg_color="#555555", hover_color="#444444", command=self._select_core
+        )
+        self.btn_core.pack(side="left", padx=(0, 6))
+        self.btn_minimal = ctk.CTkButton(
+            btn_bar, width=125, fg_color="#555555", hover_color="#444444", command=self._select_minimal
+        )
+        self.btn_minimal.pack(side="left")
 
         for grp_key, fields in FIELD_GROUPS:
-            lbl = ctk.CTkLabel(self, font=ctk.CTkFont(size=13, weight="bold"), text_color="#1F6AA5")
-            lbl.pack(anchor="w", padx=12, pady=(8, 3))
+            grp_hdr = ctk.CTkFrame(self, fg_color="transparent")
+            grp_hdr.pack(fill="x", padx=12, pady=(8, 3))
+
+            lbl = ctk.CTkLabel(grp_hdr, font=ctk.CTkFont(size=13, weight="bold"), text_color="#1F6AA5")
+            lbl.pack(side="left")
             self.group_labels[grp_key] = lbl
+
+            btn_none = ctk.CTkButton(
+                grp_hdr,
+                width=68,
+                height=24,
+                font=ctk.CTkFont(size=11),
+                fg_color="#555555",
+                hover_color="#444444",
+                command=lambda k=grp_key: self._set_group_selection(k, False),
+            )
+            btn_none.pack(side="right", padx=(4, 0))
+            self.group_btn_none[grp_key] = btn_none
+
+            btn_all = ctk.CTkButton(
+                grp_hdr,
+                width=68,
+                height=24,
+                font=ctk.CTkFont(size=11),
+                command=lambda k=grp_key: self._set_group_selection(k, True),
+            )
+            btn_all.pack(side="right")
+            self.group_btn_all[grp_key] = btn_all
 
             frame = ctk.CTkFrame(self)
             frame.pack(fill="x", padx=12, pady=(0, 6))
@@ -128,13 +165,32 @@ class FieldsTab(ctk.CTkScrollableFrame):
         for name, var in self.vars.items():
             var.set(name in CORE_DEFAULTS)
 
+    def _select_minimal(self):
+        for name, var in self.vars.items():
+            var.set(name == "Property_Name")
+
+    def _set_group_selection(self, grp_key: str, selected: bool):
+        for fld_name in self._group_fields.get(grp_key, []):
+            var = self.vars.get(fld_name)
+            if var is None:
+                continue
+            if not selected and fld_name == "Property_Name":
+                var.set(True)
+            else:
+                var.set(selected)
+
     def refresh_texts(self):
         t = self.tr.t
         self.lbl_title.configure(text=t("fields_title"))
         self.btn_all.configure(text=t("fields_select_all"))
         self.btn_core.configure(text=t("fields_select_core"))
+        self.btn_minimal.configure(text=t("fields_select_minimal"))
         for grp_key, lbl in self.group_labels.items():
             lbl.configure(text=t(grp_key))
+        for btn in self.group_btn_all.values():
+            btn.configure(text=t("grp_select_all"))
+        for btn in self.group_btn_none.values():
+            btn.configure(text=t("grp_select_none"))
         for fld_name, chk in self.chks.items():
             chk.configure(text=t(f"fld_{fld_name}"))
         self.lbl_rev_grp.configure(text=t("grp_review_extreme"))
