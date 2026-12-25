@@ -89,3 +89,6 @@ branch = true
 [tool.coverage.report]
 show_missing = true
 skip_covered = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
