@@ -2,7 +2,7 @@
 
 # ScienceExtreme — Scientific Research Platform for Hospitality & Tourism
 
-[![Downloads](https://img.shields.io/github/downloads/bobiminchev-ops/ScienceExtreme/total?style=for-the-badge&logo=github&label=DOWNLOADS&color=555555)](https://github.com/bobiminchev-ops/ScienceExtreme/releases)
+[![Downloads](https://img.shields.io/github/downloads/bobiminchev-ops/ScienceExtreme/total?style=for-the-badge&logo=github&label=DOWNLOADS&color=0891B2)](https://github.com/bobiminchev-ops/ScienceExtreme/releases)
 
 [![Download Latest](https://img.shields.io/badge/DOWNLOAD_LATEST-v2.0.0_WINDOWS_.EXE-2ea44f?style=for-the-badge&logo=github&logoColor=white&labelColor=238636)](https://github.com/bobiminchev-ops/ScienceExtreme/releases/latest)
 
