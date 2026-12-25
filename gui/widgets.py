@@ -214,7 +214,9 @@ def apply_theme_to_tab(tab_widget, theme_name: str) -> None:
     def _walk(widget):
         for child in widget.winfo_children():
             try:
-                if isinstance(child, ctk.CTkFrame):
+                if isinstance(child, ScrollableDropdownCombo):
+                    child.apply_theme(theme_name)
+                elif isinstance(child, ctk.CTkFrame):
                     cur_fg = child.cget("fg_color")
                     if cur_fg != "transparent":
                         cur_border = child.cget("border_color")
@@ -875,6 +877,524 @@ class PlatformBadgeWidget(ctk.CTkFrame):
                 pass
 
         self._lbl.configure(image=None, text=self._platform_id.upper(), font=ctk.CTkFont(size=12, weight="bold"))
+
+
+_ACTIVE_DROPDOWN_POPUP: Optional["ScrollableDropdownCombo"] = None
+_DISMISS_BOUND_ROOTS: Dict[int, str] = {}
+
+
+def _ensure_dropdown_dismiss_bindings(root) -> None:
+    """Bind lightweight global click/move handlers once per toplevel without calling unbind()."""
+    root_id = id(root)
+    if root_id in _DISMISS_BOUND_ROOTS:
+        return
+    try:
+        _DISMISS_BOUND_ROOTS[root_id] = (
+            f"{root.winfo_x()},{root.winfo_y()},{root.winfo_width()},{root.winfo_height()}"
+        )
+    except Exception:
+        _DISMISS_BOUND_ROOTS[root_id] = ""
+
+    def _on_root_click(event) -> None:
+        dd = _ACTIVE_DROPDOWN_POPUP
+        if dd is None or not dd.is_popup_open():
+            return
+        x_root = getattr(event, "x_root", -1)
+        y_root = getattr(event, "y_root", -1)
+        if dd.is_pointer_inside_popup(x_root, y_root) or dd.is_pointer_inside_self(x_root, y_root):
+            return
+        dd.close_dropdown()
+
+    def _on_root_configure(event) -> None:
+        if event.widget is not root:
+            return
+        try:
+            geom = f"{root.winfo_x()},{root.winfo_y()},{root.winfo_width()},{root.winfo_height()}"
+        except Exception:
+            return
+        prev = _DISMISS_BOUND_ROOTS.get(root_id, "")
+        _DISMISS_BOUND_ROOTS[root_id] = geom
+        dd = _ACTIVE_DROPDOWN_POPUP
+        if dd is not None and dd.is_popup_open() and prev and geom != prev:
+            dd.close_dropdown()
+
+    root.bind("<Button-1>", _on_root_click, add="+")
+    root.bind("<Configure>", _on_root_configure, add="+")
+
+
+class ScrollableDropdownCombo(ctk.CTkFrame):
+    """Searchable dropdown with a visible vertical scrollbar and mousewheel support.
+
+    Designed for long lists (e.g. 265 Bulgarian municipalities) where CustomTkinter's
+    default CTkComboBox opens a non-scrollable menu.
+    """
+
+    def __init__(
+        self,
+        parent,
+        values: Optional[List[str]] = None,
+        width: int = 260,
+        height: int = 28,
+        command=None,
+        on_submit=None,
+        theme_name: str = "dark",
+        max_visible_rows: int = 10,
+    ):
+        super().__init__(parent, fg_color="transparent", corner_radius=0, width=width, height=height)
+        self.pack_propagate(False)
+
+        self._width = width
+        self._height = height
+        self._command = command
+        self._on_submit = on_submit
+        self._theme_name = theme_name if theme_name in THEME_PALETTES else "dark"
+        self._max_visible_rows = max(4, int(max_visible_rows))
+        self._state = "normal"
+        self._all_values: List[str] = list(values) if values else []
+        self._filtered_values: List[str] = list(self._all_values)
+
+        self._popup: Optional[tk.Toplevel] = None
+        self._listbox: Optional[tk.Listbox] = None
+        self._scrollbar = None
+        self._popup_border: Optional[tk.Frame] = None
+
+        self._entry = ctk.CTkEntry(self, width=max(80, width - 30), height=height)
+        self._entry.pack(side="left", fill="both", expand=True)
+
+        self._btn_toggle = ctk.CTkButton(
+            self,
+            text="▼",
+            width=28,
+            height=height,
+            corner_radius=6,
+            font=ctk.CTkFont(size=10, weight="bold"),
+            command=self.toggle_dropdown,
+        )
+        self._btn_toggle.pack(side="left", padx=(2, 0))
+
+        self._entry.bind("<KeyRelease>", self._on_key_release, add="+")
+        self._entry.bind("<Down>", self._on_key_down, add="+")
+        self._entry.bind("<Up>", self._on_key_up, add="+")
+        self._entry.bind("<Return>", self._on_key_return, add="+")
+        self._entry.bind("<Escape>", self._on_key_escape, add="+")
+        self._entry.bind("<MouseWheel>", self._on_entry_mousewheel, add="+")
+        self._entry.bind("<Button-4>", lambda e: self._on_entry_mousewheel(e, linux_direction=-1), add="+")
+        self._entry.bind("<Button-5>", lambda e: self._on_entry_mousewheel(e, linux_direction=1), add="+")
+        self.bind("<Destroy>", self._on_destroy, add="+")
+
+        self.apply_theme(self._theme_name)
+        if self._all_values:
+            self.set(self._all_values[0])
+
+    def get(self) -> str:
+        return self._entry.get()
+
+    def set(self, value: str) -> None:
+        was_disabled = self._state == "disabled"
+        if was_disabled:
+            self._entry.configure(state="normal")
+        self._entry.delete(0, "end")
+        if value is not None:
+            self._entry.insert(0, str(value))
+        if was_disabled:
+            self._entry.configure(state="disabled")
+
+    def configure(self, require_redraw: bool = False, **kwargs):
+        if "values" in kwargs:
+            vals = kwargs.pop("values")
+            self._all_values = list(vals) if vals else []
+            self._filtered_values = list(self._all_values)
+            if self.is_popup_open():
+                self._populate_listbox(self._filtered_values)
+                self._position_popup(len(self._filtered_values))
+        if "state" in kwargs:
+            st = kwargs.pop("state")
+            self._state = st
+            self._entry.configure(state=st)
+            self._btn_toggle.configure(state=st)
+            if st == "disabled":
+                self.close_dropdown()
+        if "command" in kwargs:
+            self._command = kwargs.pop("command")
+        if "on_submit" in kwargs:
+            self._on_submit = kwargs.pop("on_submit")
+        if "width" in kwargs:
+            self._width = int(kwargs["width"])
+            self._entry.configure(width=max(80, self._width - 30))
+        if kwargs:
+            super().configure(require_redraw=require_redraw, **kwargs)
+
+    def apply_theme(self, theme_name: str) -> None:
+        self._theme_name = theme_name if theme_name in THEME_PALETTES else "dark"
+        p = THEME_PALETTES[self._theme_name]
+        try:
+            self._entry.configure(
+                fg_color=p["input_bg"],
+                border_color=p["input_border"],
+                text_color=p["input_text"],
+            )
+            self._btn_toggle.configure(
+                fg_color=p["opt_btn"],
+                hover_color=p["opt_hover"],
+                text_color="#FFFFFF",
+            )
+        except Exception:
+            pass
+        self._style_popup()
+
+    def _style_popup(self) -> None:
+        if not self.is_popup_open():
+            return
+        p = THEME_PALETTES[self._theme_name]
+        try:
+            if self._popup_border is not None:
+                self._popup_border.configure(bg=p["input_border"])
+            if self._listbox is not None:
+                self._listbox.configure(
+                    bg=p["input_bg"],
+                    fg=p["input_text"],
+                    selectbackground=p["opt_btn"],
+                    selectforeground="#FFFFFF",
+                )
+            if self._scrollbar is not None and isinstance(self._scrollbar, ctk.CTkScrollbar):
+                self._scrollbar.configure(
+                    fg_color=p["input_bg"],
+                    button_color=p["scroll_btn"],
+                    button_hover_color=p["scroll_hover"],
+                )
+        except Exception:
+            pass
+
+    def is_popup_open(self) -> bool:
+        try:
+            return self._popup is not None and bool(self._popup.winfo_exists())
+        except Exception:
+            return False
+
+    def is_pointer_inside_popup(self, x_root: int, y_root: int) -> bool:
+        if not self.is_popup_open() or self._popup is None:
+            return False
+        try:
+            px = self._popup.winfo_rootx()
+            py = self._popup.winfo_rooty()
+            pw = self._popup.winfo_width()
+            ph = self._popup.winfo_height()
+            return px <= x_root <= px + pw and py <= y_root <= py + ph
+        except Exception:
+            return False
+
+    def is_pointer_inside_self(self, x_root: int, y_root: int) -> bool:
+        try:
+            sx = self.winfo_rootx()
+            sy = self.winfo_rooty()
+            sw = self.winfo_width()
+            sh = self.winfo_height()
+            return sx <= x_root <= sx + sw and sy <= y_root <= sy + sh
+        except Exception:
+            return False
+
+    def toggle_dropdown(self) -> None:
+        if self._state == "disabled":
+            return
+        if self.is_popup_open():
+            self.close_dropdown()
+        else:
+            self.open_dropdown(show_all=True)
+
+    def open_dropdown(self, show_all: bool = False) -> None:
+        global _ACTIVE_DROPDOWN_POPUP
+        if self._state == "disabled" or not self._all_values:
+            return
+
+        if _ACTIVE_DROPDOWN_POPUP is not None and _ACTIVE_DROPDOWN_POPUP is not self:
+            _ACTIVE_DROPDOWN_POPUP.close_dropdown()
+
+        items = list(self._all_values) if show_all else list(self._filtered_values)
+        if not items:
+            items = list(self._all_values)
+
+        if not self.is_popup_open():
+            self._create_popup()
+
+        self._populate_listbox(items, highlight_current=show_all)
+        self._position_popup(len(items))
+        _ACTIVE_DROPDOWN_POPUP = self
+
+        try:
+            self._btn_toggle.configure(text="▲")
+        except Exception:
+            pass
+
+        _ensure_dropdown_dismiss_bindings(self.winfo_toplevel())
+
+    def _create_popup(self) -> None:
+        p = THEME_PALETTES[self._theme_name]
+        top = tk.Toplevel(self)
+        top.withdraw()
+        top.overrideredirect(True)
+        try:
+            top.transient(self.winfo_toplevel())
+        except Exception:
+            pass
+        try:
+            top.attributes("-topmost", True)
+        except Exception:
+            pass
+        top._is_scrollable_dropdown_popup = True  # type: ignore[attr-defined]
+
+        border = tk.Frame(top, bg=p["input_border"], bd=0, highlightthickness=0)
+        border.pack(fill="both", expand=True)
+
+        inner = tk.Frame(border, bg=p["input_bg"], bd=0, highlightthickness=0)
+        inner.pack(fill="both", expand=True, padx=1, pady=1)
+
+        lb = tk.Listbox(
+            inner,
+            selectmode=tk.SINGLE,
+            activestyle="none",
+            exportselection=False,
+            bd=0,
+            highlightthickness=0,
+            relief="flat",
+            bg=p["input_bg"],
+            fg=p["input_text"],
+            selectbackground=p["opt_btn"],
+            selectforeground="#FFFFFF",
+            font=("Segoe UI", 10) if sys.platform.startswith("win") else ("Helvetica", 11),
+        )
+        lb.pack(side="left", fill="both", expand=True)
+
+        try:
+            sb = ctk.CTkScrollbar(
+                inner,
+                orientation="vertical",
+                width=14,
+                fg_color=p["input_bg"],
+                button_color=p["scroll_btn"],
+                button_hover_color=p["scroll_hover"],
+                command=lb.yview,
+            )
+        except Exception:
+            sb = tk.Scrollbar(inner, orient="vertical", command=lb.yview)
+        sb.pack(side="right", fill="y")
+        lb.configure(yscrollcommand=sb.set)
+
+        lb.bind("<Motion>", self._on_listbox_motion)
+        lb.bind("<ButtonRelease-1>", self._on_listbox_click)
+        lb.bind("<Return>", self._on_key_return)
+        lb.bind("<Escape>", self._on_key_escape)
+        lb.bind("<MouseWheel>", self._on_popup_mousewheel)
+        lb.bind("<Button-4>", lambda e: self._on_popup_mousewheel(e, linux_direction=-1))
+        lb.bind("<Button-5>", lambda e: self._on_popup_mousewheel(e, linux_direction=1))
+        top.bind("<MouseWheel>", self._on_popup_mousewheel)
+        top.bind("<Button-4>", lambda e: self._on_popup_mousewheel(e, linux_direction=-1))
+        top.bind("<Button-5>", lambda e: self._on_popup_mousewheel(e, linux_direction=1))
+
+        self._popup = top
+        self._popup_border = border
+        self._listbox = lb
+        self._scrollbar = sb
+
+    def _populate_listbox(self, items: List[str], highlight_current: bool = False) -> None:
+        if self._listbox is None:
+            return
+        self._listbox.delete(0, "end")
+        for item in items:
+            self._listbox.insert("end", f" {item}")
+        if not items:
+            return
+
+        sel_idx = 0
+        if highlight_current:
+            cur = (self.get() or "").strip().lower()
+            for idx, item in enumerate(items):
+                if item.strip().lower() == cur:
+                    sel_idx = idx
+                    break
+        self._listbox.selection_clear(0, "end")
+        self._listbox.selection_set(sel_idx)
+        self._listbox.activate(sel_idx)
+        self._listbox.see(sel_idx)
+
+    def _position_popup(self, item_count: int) -> None:
+        if self._popup is None or self._listbox is None:
+            return
+        self.update_idletasks()
+        rows = min(self._max_visible_rows, max(1, item_count))
+        self._listbox.configure(height=rows)
+        self._popup.update_idletasks()
+
+        width = max(self.winfo_width(), self._width)
+        req_h = self._popup.winfo_reqheight()
+        popup_h = max(req_h, rows * 20 + 6)
+
+        x = self.winfo_rootx()
+        y_below = self.winfo_rooty() + self.winfo_height() + 2
+        screen_h = self.winfo_screenheight()
+        if y_below + popup_h > screen_h - 40:
+            y = max(10, self.winfo_rooty() - popup_h - 2)
+        else:
+            y = y_below
+
+        self._popup.geometry(f"{width}x{popup_h}+{x}+{y}")
+        self._popup.deiconify()
+        self._popup.lift()
+
+    def close_dropdown(self) -> None:
+        global _ACTIVE_DROPDOWN_POPUP
+        if _ACTIVE_DROPDOWN_POPUP is self:
+            _ACTIVE_DROPDOWN_POPUP = None
+        if self._popup is not None:
+            try:
+                if self._popup.winfo_exists():
+                    self._popup.destroy()
+            except Exception:
+                pass
+        self._popup = None
+        self._popup_border = None
+        self._listbox = None
+        self._scrollbar = None
+        try:
+            self._btn_toggle.configure(text="▼")
+        except Exception:
+            pass
+
+    def _on_destroy(self, event) -> None:
+        if event.widget is self:
+            self.close_dropdown()
+
+    def _on_listbox_motion(self, event) -> None:
+        if self._listbox is None or self._listbox.size() == 0:
+            return
+        idx = self._listbox.nearest(event.y)
+        if 0 <= idx < self._listbox.size():
+            self._listbox.selection_clear(0, "end")
+            self._listbox.selection_set(idx)
+            self._listbox.activate(idx)
+
+    def _on_listbox_click(self, event) -> str:
+        if self._listbox is None or self._listbox.size() == 0:
+            return "break"
+        idx = self._listbox.nearest(event.y)
+        if 0 <= idx < self._listbox.size():
+            self._commit_listbox_index(idx)
+        return "break"
+
+    def _commit_listbox_index(self, idx: int) -> None:
+        if self._listbox is None:
+            return
+        raw = self._listbox.get(idx)
+        val = raw.lstrip(" ") if isinstance(raw, str) else str(raw)
+        self.set(val)
+        self.close_dropdown()
+        if callable(self._command):
+            try:
+                self._command(val)
+            except Exception:
+                pass
+
+    def _scroll_listbox(self, event, linux_direction: int = 0) -> str:
+        if self._listbox is None:
+            return "break"
+        if linux_direction != 0:
+            units = linux_direction * 3
+        else:
+            delta = getattr(event, "delta", 0)
+            if not delta:
+                return "break"
+            if sys.platform == "darwin":
+                units = -int(delta)
+            else:
+                direction = -1 if delta > 0 else 1
+                step = max(1, abs(int(delta)) // 120)
+                units = direction * step * 3
+        try:
+            self._listbox.yview_scroll(units, "units")
+        except Exception:
+            pass
+        return "break"
+
+    def _on_popup_mousewheel(self, event, linux_direction: int = 0) -> str:
+        return self._scroll_listbox(event, linux_direction=linux_direction)
+
+    def _on_entry_mousewheel(self, event, linux_direction: int = 0):
+        if not self.is_popup_open():
+            return None
+        x_root = getattr(event, "x_root", -1)
+        y_root = getattr(event, "y_root", -1)
+        if self.is_pointer_inside_popup(x_root, y_root) or self.is_pointer_inside_self(x_root, y_root):
+            return self._scroll_listbox(event, linux_direction=linux_direction)
+        self.close_dropdown()
+        return None
+
+    def _on_key_release(self, event) -> None:
+        if self._state == "disabled":
+            return
+        if event.keysym in (
+            "Up", "Down", "Left", "Right", "Return", "Escape", "Tab",
+            "Shift_L", "Shift_R", "Control_L", "Control_R", "Alt_L", "Alt_R",
+        ):
+            return
+        typed = (self.get() or "").strip().lower()
+        if not typed:
+            self._filtered_values = list(self._all_values)
+        else:
+            matches = [v for v in self._all_values if typed in v.lower()]
+            self._filtered_values = matches if matches else list(self._all_values)
+        self.open_dropdown(show_all=False)
+
+    def _on_key_down(self, _event) -> str:
+        if self._state == "disabled":
+            return "break"
+        if not self.is_popup_open():
+            self.open_dropdown(show_all=True)
+            return "break"
+        if self._listbox is None or self._listbox.size() == 0:
+            return "break"
+        sel = self._listbox.curselection()
+        nxt = (sel[0] + 1) if sel else 0
+        if nxt >= self._listbox.size():
+            nxt = self._listbox.size() - 1
+        self._listbox.selection_clear(0, "end")
+        self._listbox.selection_set(nxt)
+        self._listbox.activate(nxt)
+        self._listbox.see(nxt)
+        return "break"
+
+    def _on_key_up(self, _event) -> str:
+        if not self.is_popup_open() or self._listbox is None or self._listbox.size() == 0:
+            return "break"
+        sel = self._listbox.curselection()
+        prv = (sel[0] - 1) if sel else 0
+        if prv < 0:
+            prv = 0
+        self._listbox.selection_clear(0, "end")
+        self._listbox.selection_set(prv)
+        self._listbox.activate(prv)
+        self._listbox.see(prv)
+        return "break"
+
+    def _on_key_return(self, _event) -> str:
+        if self.is_popup_open() and self._listbox is not None:
+            sel = self._listbox.curselection()
+            if sel:
+                self._commit_listbox_index(sel[0])
+            else:
+                self.close_dropdown()
+        if callable(self._on_submit):
+            try:
+                self._on_submit(self.get())
+            except Exception:
+                pass
+        return "break"
+
+    def _on_key_escape(self, _event) -> str:
+        if self.is_popup_open():
+            self.close_dropdown()
+            return "break"
+        return ""
+
+
 def reset_scroll_position(scrollable_widget) -> None:
     """Safely reset a CTkScrollableFrame's vertical scroll position to the top."""
     canvas = getattr(scrollable_widget, "_parent_canvas", None)
@@ -889,6 +1409,8 @@ def enable_tab_mousewheel_scrolling(root, scrollable_tabs) -> None:
     """Enable reliable cross-platform mousewheel scrolling for CTkScrollableFrame tabs.
 
     - Supports Windows/macOS (<MouseWheel>) and Linux (<Button-4>/<Button-5>).
+    - Routes mousewheel events to any open ScrollableDropdownCombo popup first so
+      long municipality lists scroll smoothly without moving the tab behind them.
     - Preserves native scrolling inside multiline tk.Text / CTkTextbox widgets when
       they have scrollable content in the requested direction.
     - Prevents double-scrolling by returning "break" once handled.
@@ -920,8 +1442,18 @@ def enable_tab_mousewheel_scrolling(root, scrollable_tabs) -> None:
         return False
 
     def _on_mousewheel(event, linux_direction: int = 0):
+        # Prioritize an open ScrollableDropdownCombo popup (especially on Windows
+        # where <MouseWheel> is dispatched to the focused entry widget)
+        active_dd = _ACTIVE_DROPDOWN_POPUP
+        if active_dd is not None and active_dd.is_popup_open():
+            x_root = getattr(event, "x_root", -1)
+            y_root = getattr(event, "y_root", -1)
+            if active_dd.is_pointer_inside_popup(x_root, y_root) or active_dd.is_pointer_inside_self(x_root, y_root):
+                return active_dd._scroll_listbox(event, linux_direction=linux_direction)
+            active_dd.close_dropdown()
+
         widget = getattr(event, "widget", None)
-        if widget is None:
+        if widget is None or isinstance(widget, tk.Listbox):
             return None
 
         tab = _find_target_tab(widget)

@@ -10,7 +10,7 @@ from typing import Any, Dict, List
 import customtkinter as ctk
 
 from core.geo_scope import GEO_SCOPE_MODES, load_bg_geo_directory, parse_destination_line
-from gui.widgets import PlatformBadgeWidget, reset_scroll_position
+from gui.widgets import PlatformBadgeWidget, ScrollableDropdownCombo, reset_scroll_position
 from connectors.ntr_bulgaria.connector import NTRBulgariaConnector
 
 
@@ -107,10 +107,14 @@ class ScopeTab(ctk.CTkScrollableFrame):
         preset_row.pack(fill="x", padx=12, pady=4)
         self.lbl_geo_preset = ctk.CTkLabel(preset_row, width=170, anchor="w")
         self.lbl_geo_preset.pack(side="left")
-        self.cmb_bg_preset = ctk.CTkComboBox(preset_row, values=["—"], width=310)
+        self.cmb_bg_preset = ScrollableDropdownCombo(
+            preset_row,
+            values=["—"],
+            width=310,
+            theme_name=self._theme_name,
+            on_submit=lambda _val: self._apply_bg_preset(append=False),
+        )
         self.cmb_bg_preset.pack(side="left", padx=(6, 8))
-        self.cmb_bg_preset.bind("<KeyRelease>", self._on_preset_filter)
-        self.cmb_bg_preset.bind("<Return>", lambda _e: self._apply_bg_preset(append=False))
         self.btn_apply_preset = ctk.CTkButton(preset_row, width=135, command=lambda: self._apply_bg_preset(append=False))
         self.btn_apply_preset.pack(side="left", padx=(0, 6))
         self.btn_append_preset = ctk.CTkButton(
@@ -283,11 +287,15 @@ class ScopeTab(ctk.CTkScrollableFrame):
         ntr_mun_row.pack(fill="x", padx=12, pady=4)
         self.lbl_ntr_mun = ctk.CTkLabel(ntr_mun_row, width=195, anchor="w")
         self.lbl_ntr_mun.pack(side="left")
-        self.cmb_ntr_mun = ctk.CTkComboBox(ntr_mun_row, values=self._ntr_conn.municipalities, width=240)
+        self.cmb_ntr_mun = ScrollableDropdownCombo(
+            ntr_mun_row,
+            values=self._ntr_conn.municipalities,
+            width=240,
+            theme_name=self._theme_name,
+            on_submit=lambda _val: self._apply_ntr_mun(append=False),
+        )
         self.cmb_ntr_mun.set("Бургас" if "Бургас" in self._ntr_conn.municipalities else self._ntr_conn.municipalities[0])
         self.cmb_ntr_mun.pack(side="left", padx=(6, 8))
-        self.cmb_ntr_mun.bind("<KeyRelease>", self._on_ntr_mun_filter)
-        self.cmb_ntr_mun.bind("<Return>", lambda _e: self._apply_ntr_mun(append=False))
         self.btn_ntr_add_mun = ctk.CTkButton(ntr_mun_row, width=145, command=lambda: self._apply_ntr_mun(append=False))
         self.btn_ntr_add_mun.pack(side="left", padx=(0, 6))
         self.btn_ntr_append_mun = ctk.CTkButton(
@@ -1008,6 +1016,8 @@ class ScopeTab(ctk.CTkScrollableFrame):
             if prev in ("eurostat_aviation", "eurostat_tourism", "eurostat_business", "ntr_bulgaria", "nsi_bulgaria", "oecd_tourism", "eu_tourism_dashboard") and is_default_text:
                 self.dest_text.delete("1.0", "end")
                 self.dest_text.insert("1.0", "Burgas;Големи градски центрове;bg\nStara Zagora;Големи градски центрове;bg")
+        self.cmb_bg_preset.close_dropdown()
+        self.cmb_ntr_mun.close_dropdown()
         self.platform_badge.update_badge(self._platform_id, self._theme_name)
         self.refresh_texts()
         reset_scroll_position(self)
@@ -1015,6 +1025,8 @@ class ScopeTab(ctk.CTkScrollableFrame):
     def set_theme(self, theme_name: str):
         self._theme_name = theme_name
         self.platform_badge.update_badge(self._platform_id, theme_name)
+        self.cmb_bg_preset.apply_theme(theme_name)
+        self.cmb_ntr_mun.apply_theme(theme_name)
 
     def get_eurostat_config(self) -> Dict[str, Any]:
         try:
