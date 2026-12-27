@@ -268,6 +268,32 @@ OECD_CODEBOOK_META = {
 }
 
 
+
+NACID_NRS_CODEBOOK_META = {
+    "NRS_ID": ("Official NACID NRS record identifier", "Официален идентификатор на записа в НРС на НАЦИД", "String", "ID", "NRS API"),
+    "Primary_ID": ("Primary validated identifier (ISSN, ISBN, or NRS ID)", "Основен валидиран идентификатор (ISSN, ISBN или NRS ID)", "String", "ID", "NACID NRS"),
+    "Title": ("Official journal / edition title in NRS", "Официално заглавие на изданието в НРС", "String", "Text", "NRS API"),
+    "Title_Alt": ("Alternative / English title in NRS", "Алтернативно / английско заглавие в НРС", "String", "Text", "NRS API"),
+    "Edition_Type": ("Publication / edition type in NRS", "Вид на изданието в НРС", "Category", "Text", "NRS API"),
+    "ISSN_Print": ("Checksum-validated Print ISSN", "Валидиран печатен ISSN (модул 11)", "String", "ISSN", "NACID NRS"),
+    "ISSN_Online": ("Checksum-validated Online/Electronic ISSN", "Валидиран електронен e-ISSN (модул 11)", "String", "ISSN", "NACID NRS"),
+    "ISSN_All_Valid": ("All checksum-validated ISSNs associated with the edition", "Всички валидни ISSN номера на изданието", "String", "Semicolon-delimited", "NACID NRS"),
+    "ISBN_All_Valid": ("All checksum-validated ISBN-10/ISBN-13 codes associated with the edition", "Всички валидни ISBN-10/ISBN-13 кодове на изданието", "String", "Semicolon-delimited", "NACID NRS"),
+    "Publisher": ("Publisher name listed in NRS", "Издател по данни на НРС", "String", "Text", "NRS API"),
+    "Country": ("Country of publication", "Държава на издаване", "String", "Text", "NRS API"),
+    "Status": ("Normalized NRS inclusion status (Active / Inactive / Unknown)", "Нормализиран статус в НРС (Active / Inactive / Unknown)", "Category", "Enum", "NRS API"),
+    "Is_Active": ("Binary active indicator (1 = Active, 0 = Inactive, blank = Unknown)", "Бинарен индикатор за активност (1 = Активно, 0 = Неактивно)", "Binary", "0/1", "Derived"),
+    "Active_From": ("Start date of NRS inclusion (YYYY-MM-DD)", "Начална дата на включване в НРС (YYYY-MM-DD)", "Date", "YYYY-MM-DD", "NRS API"),
+    "Active_To": ("End date of NRS inclusion for inactive editions (YYYY-MM-DD)", "Крайна дата в НРС за неактивни издания (YYYY-MM-DD)", "Date", "YYYY-MM-DD", "NRS API"),
+    "Research_Areas": ("Associated Bulgarian professional fields / scientific areas", "Свързани професионални направления / научни области", "String", "Semicolon-delimited", "NRS API"),
+    "Indexed_In": ("Reference databases listed in NRS", "Референтни бази данни по НРС", "String", "Semicolon-delimited", "NRS API"),
+    "Web_URL": ("Official edition URL listed in NRS", "Официален уеб адрес на изданието в НРС", "String", "URL", "NRS API"),
+    "Editions_Count": ("Number of NRS editions in this status group", "Брой издания в НРС за този статус", "Integer", "Count", "Summary"),
+    "Share_Pct": ("Percentage share of total filtered editions (%)", "Относителен дял от общия брой издания (%)", "Float", "%", "Summary"),
+    "With_Valid_ISSN_Count": ("Editions with at least one checksum-valid ISSN", "Издания с поне един валиден ISSN", "Integer", "Count", "Summary"),
+    "With_Valid_ISBN_Count": ("Editions with at least one checksum-valid ISBN", "Издания с поне един валиден ISBN", "Integer", "Count", "Summary"),
+}
+
 NACID_RAS_CODEBOOK_META = {
     "Catalog_Key": ("Normalized venue grouping key (Primary_ID or normalized venue text)", "Ключ за групиране на изданието (Primary_ID или нормализирано име)", "String", "Key", "NACID RAS v2.1"),
     "Primary_ID": ("Primary validated identifier (ISSN, ISBN, or DOI)", "Основен валидиран идентификатор (ISSN, ISBN или DOI)", "String", "ID", "NACID RAS v2.1"),
@@ -2008,4 +2034,132 @@ GDPR PRIVACY-BY-DESIGN & PARSER v2.1 VALIDATION:
 
 SOURCE CITATION (APA 7):
 - National Centre for Information and Documentation (NACID). (2026). Register of Academic Staff (RAS) [Public register]. https://ras.nacid.bg/
+"""
+
+    def export_nacid_nrs_package(
+        self,
+        df_editions: pd.DataFrame,
+        df_summary: pd.DataFrame,
+        output_dir: Path,
+        run_meta: Dict[str, Any],
+        export_xlsx: bool = True,
+        export_csv: bool = True,
+        language: str = "bg",
+        platform_slug: str = "nacid_nrs",
+    ) -> Dict[str, Optional[Path]]:
+        """Export NACID NRS scientific package (4-sheet XLSX + UTF-8-SIG CSVs + Methodology)."""
+        from connectors.nacid_ras.connector import excel_safe
+
+        output_dir = Path(output_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        out_files: Dict[str, Optional[Path]] = {
+            "xlsx": None,
+            "csv": None,
+            "summary_csv": None,
+            "methodology": None,
+        }
+
+        def _sanitize_frame(frame: pd.DataFrame) -> pd.DataFrame:
+            if frame.empty:
+                return frame
+            return frame.map(excel_safe) if hasattr(frame, "map") else frame.applymap(excel_safe)
+
+        if export_csv:
+            c1 = output_dir / "NACID_NRS_Editions.csv"
+            c2 = output_dir / "NACID_NRS_Summary_By_Status.csv"
+            df_editions.to_csv(c1, index=False, encoding="utf-8-sig")
+            df_summary.to_csv(c2, index=False, encoding="utf-8-sig")
+            out_files["csv"] = c1
+            out_files["summary_csv"] = c2
+
+        if export_xlsx:
+            xlsx_path = output_dir / f"Dataset_Unified_{platform_slug}.xlsx"
+            wb = openpyxl.Workbook()
+
+            ws_ed = wb.active
+            ws_ed.title = "NRS_Editions"
+            self._write_df_to_sheet(ws_ed, _sanitize_frame(df_editions))
+
+            ws_sum = wb.create_sheet("Summary_By_Status")
+            self._write_df_to_sheet(ws_sum, _sanitize_frame(df_summary))
+
+            ws_cb = wb.create_sheet("Codebook")
+            cb_rows = []
+            seen_cb = set()
+            for sheet_lbl, frame in (
+                ("NRS_Editions", df_editions),
+                ("Summary_By_Status", df_summary),
+            ):
+                for col in frame.columns:
+                    key = (sheet_lbl, col)
+                    if key in seen_cb:
+                        continue
+                    seen_cb.add(key)
+                    en_d, bg_d, dtype, unit, src = NACID_NRS_CODEBOOK_META.get(
+                        col, (col, col, "String", "-", "NACID NRS")
+                    )
+                    cb_rows.append({
+                        "Sheet": sheet_lbl,
+                        "Variable_Name": col,
+                        "Description_EN": en_d,
+                        "Description_BG": bg_d,
+                        "Data_Type": dtype,
+                        "Scale_or_Unit": unit,
+                        "Source": src,
+                    })
+            self._write_df_to_sheet(ws_cb, pd.DataFrame(cb_rows))
+
+            ws_audit = wb.create_sheet("Audit_Log")
+            self._write_df_to_sheet(
+                ws_audit,
+                pd.DataFrame([{"Audit_Parameter": k, "Value": str(v)} for k, v in run_meta.items()]),
+            )
+            wb.save(xlsx_path)
+            out_files["xlsx"] = xlsx_path
+
+        meth_path = output_dir / f"Methodology_Summary_{platform_slug}.txt"
+        meth_path.write_text(self._render_nacid_nrs_methodology(run_meta, language=language), encoding="utf-8")
+        out_files["methodology"] = meth_path
+        return out_files
+
+    def _render_nacid_nrs_methodology(self, meta: Dict[str, Any], language: str = "bg") -> str:
+        ver = meta.get("Software_Version", "2.1.0")
+        if language.lower().startswith("bg"):
+            return f"""ПРОТОКОЛ ЗА ИЗВЛИЧАНЕ И ПРОВЕРКА ОТ НАЦИОНАЛНИЯ РЕФЕРЕНТЕН СПИСЪК — НАЦИД НРС (ScienceExtreme v{ver})
+====================================================================================================
+Официален източник: Национален референтен списък на съвременни български научни издания с научно рецензиране (nrs.nacid.bg)
+Времеви печат (UTC): {meta.get('Start_UTC')} -> {meta.get('End_UTC')}
+Статус на наличност на сървъра (Probe): {meta.get('Availability_Status')}
+Произход на данните: {meta.get('Data_Origin')}
+Филтър (търсене / ISSN / област): {meta.get('Filter_Queries')}
+Само активни издания: {meta.get('Active_Only')}
+Общо записи в регистъра (преди филтър): {meta.get('Total_Raw_Items')}
+Експортирани издания (NRS_Editions): {meta.get('Editions_Exported')}
+Път до локален кеш (nrs_cache.json): {meta.get('Cache_Path')}
+
+ЗАЩИТА НА КЕША ПРИ HTTP 503 И ИНТЕГРАЦИЯ С НАЦИД РАС:
+- Преди пълно изтегляне конекторът проверява достъпността на крайната точка. При HTTP 503 или HTML страница за профилактика наличният локален кеш (nrs_cache.json) не се презаписва и при разрешение се използва автоматично като резервен източник.
+- При успешно обновяване кешът се записва атомарно и може да се подаде директно към модула nacid_ras (параметър nrs_cache_path) за автоматична кръстосана проверка по ISSN/ISBN.
+
+ЦИТИРАНЕ (APA 7):
+- Национален център за информация и документация (НАЦИД). (2026). Национален референтен списък на съвременни български научни издания с научно рецензиране (НРС) [Публичен регистър]. https://nrs.nacid.bg/
+"""
+        return f"""EXTRACTION & AVAILABILITY PROTOCOL — NACID NATIONAL REFERENCE LIST / NRS (ScienceExtreme v{ver})
+====================================================================================================
+Official Source: Bulgarian National Reference List of Contemporary Peer-Reviewed Scientific Publications (nrs.nacid.bg)
+Retrieval Window (UTC): {meta.get('Start_UTC')} -> {meta.get('End_UTC')}
+Server Availability Probe: {meta.get('Availability_Status')}
+Data Origin: {meta.get('Data_Origin')}
+Filter Queries (ISSN / Title / Area): {meta.get('Filter_Queries')}
+Active Editions Only: {meta.get('Active_Only')}
+Total Registry Items (Unfiltered): {meta.get('Total_Raw_Items')}
+Exported Editions (NRS_Editions): {meta.get('Editions_Exported')}
+Local Cache Path (nrs_cache.json): {meta.get('Cache_Path')}
+
+HTTP 503 CACHE PROTECTION & NACID RAS INTEGRATION:
+- Prior to full extraction, the connector probes endpoint availability. On HTTP 503 or maintenance HTML responses, any existing local nrs_cache.json is preserved untouched and optionally loaded as a seamless fallback.
+- Successful refreshes write nrs_cache.json atomically in a schema directly consumable by the nacid_ras connector (`nrs_cache_path`) for automated ISSN/ISBN cross-checking.
+
+SOURCE CITATION (APA 7):
+- National Centre for Information and Documentation (NACID). (2026). National Reference List of Contemporary Bulgarian Scientific Publications with Scientific Review (NRS) [Public register]. https://nrs.nacid.bg/
 """

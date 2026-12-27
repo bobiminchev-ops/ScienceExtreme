@@ -331,6 +331,8 @@ class ScienceExtremeEngine:
             return await self._run_eu_tourism_dashboard_session(config)
         if getattr(self.connector, "platform_id", "") == "nacid_ras":
             return await self._run_nacid_ras_session(config)
+        if getattr(self.connector, "platform_id", "") == "nacid_nrs":
+            return await self._run_nacid_nrs_session(config)
 
         start_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
         filters = dict(config.get("filters", {}))
@@ -2479,5 +2481,176 @@ class ScienceExtremeEngine:
         self.log_cb(
             f"[DONE] NACID RAS package saved: {len(ordered_profiles)} profiles, "
             f"{len(df_cleaned)} publications, {len(df_catalog)} unique venues -> {session_dir.resolve()}"
+        )
+        return exported
+
+
+    async def _run_nacid_nrs_session(self, config: Dict[str, Any]) -> Dict[str, Optional[Path]]:
+        """Direct HTTPS JSON API + HTTP 503-safe cache session for Bulgarian NACID NRS (Zero-browser)."""
+        from connectors.nacid_nrs.connector import (
+            build_nacid_nrs_dataframes,
+            load_nrs_cache_items,
+            save_nrs_cache_atomic,
+        )
+
+        start_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        out_cfg = config.get("output", {})
+        nrs_cfg = dict(config.get("nacid_nrs", {}))
+
+        active_only = bool(nrs_cfg.get("active_only", False))
+        page_size = int(nrs_cfg.get("page_size", 100) or 100)
+        delay_min = float(nrs_cfg.get("delay_min", 0.7))
+        delay_max = max(delay_min, float(nrs_cfg.get("delay_max", 1.5)))
+        timeout = int(nrs_cfg.get("timeout", 45))
+        verify_ssl = bool(nrs_cfg.get("verify_ssl", True))
+        probe_before_fetch = bool(nrs_cfg.get("probe_before_fetch", True))
+        fallback_to_cache = bool(nrs_cfg.get("fallback_to_cache_on_unavailable", True))
+        use_cache_only = bool(nrs_cfg.get("use_cache_only", False))
+        fail_if_unavailable = bool(nrs_cfg.get("fail_if_unavailable", False))
+        cache_path_raw = str(nrs_cfg.get("cache_path") or "").strip()
+
+        if out_cfg.get("resume_dir"):
+            session_dir = Path(out_cfg["resume_dir"])
+        else:
+            stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            session_dir = Path(out_cfg.get("base_dir", "outputs")) / f"ScienceExtreme_nacid_nrs_{stamp}"
+        session_dir.mkdir(parents=True, exist_ok=True)
+
+        cache_path = Path(cache_path_raw) if cache_path_raw else (session_dir / "nrs_cache.json")
+        raw_queries = [d.get("name", "") for d in config.get("destinations", []) if d.get("name")]
+
+        self.log_cb("=== NACID NRS (НАЦИОНАЛЕН РЕФЕРЕНТЕН СПИСЪК) API & CACHE SESSION ===")
+        self.progress_cb(0, 1, "discovery")
+        self.fraction_cb(0.05, "discovery")
+
+        raw_items: List[Dict[str, Any]] = []
+        data_origin = "NONE"
+        availability_status = "SKIPPED (CACHE_ONLY)"
+        api_errors: List[str] = []
+        saved_cache_path: Optional[Path] = cache_path if cache_path.exists() else None
+
+        if use_cache_only:
+            if not cache_path.exists():
+                raise FileNotFoundError(f"NRS cache file not found in use_cache_only mode: {cache_path}")
+            raw_items, cache_meta = load_nrs_cache_items(cache_path)
+            data_origin = f"LOCAL_CACHE_ONLY ({cache_meta.get('fetched_utc') or 'unknown timestamp'})"
+            self.log_cb(f"[NACID NRS] Loaded {len(raw_items)} records from local cache: {cache_path}")
+        else:
+            can_fetch_live = True
+            if probe_before_fetch:
+                probe = await self.connector.probe_availability(timeout=min(timeout, 25), verify_ssl=verify_ssl)
+                availability_status = probe.get("message") or ("OK" if probe.get("available") else "UNAVAILABLE")
+                self.log_cb(f"[NACID NRS PROBE] {availability_status}")
+                if not probe.get("available"):
+                    can_fetch_live = False
+                    api_errors.append(availability_status)
+
+            if can_fetch_live and not await self._check_pause_stop():
+                self.progress_cb(0, 1, "extraction")
+                self.fraction_cb(0.25, "extraction")
+                try:
+                    raw_items, env_type = await self.connector.fetch_all_records(
+                        page_size=page_size,
+                        delay_min=delay_min,
+                        delay_max=delay_max,
+                        timeout=timeout,
+                        verify_ssl=verify_ssl,
+                        log_fn=self.log_cb,
+                        stop_check=lambda: self._stop_requested,
+                        pause_check=self._check_pause_stop,
+                    )
+                    if raw_items:
+                        saved_cache_path = save_nrs_cache_atomic(
+                            cache_path=cache_path,
+                            items=raw_items,
+                            source_url=self.connector.endpoint_url,
+                        )
+                        if not probe_before_fetch:
+                            availability_status = f"HTTP 200 OK ({env_type})"
+                        data_origin = f"LIVE_API ({env_type})"
+                        self.log_cb(
+                            f"[NACID NRS] Downloaded {len(raw_items)} records and saved atomic cache: {saved_cache_path}"
+                        )
+                    else:
+                        api_errors.append("Live NRS API returned 0 items; existing cache untouched.")
+                        can_fetch_live = False
+                except asyncio.CancelledError:
+                    api_errors.append("Stopped by user")
+                    can_fetch_live = False
+                except Exception as exc:
+                    api_errors.append(str(exc))
+                    availability_status = f"UNAVAILABLE ({exc})"
+                    self.log_cb(f"[NACID NRS] Live fetch failed ({exc}); preserving any existing cache.")
+                    can_fetch_live = False
+
+            if not raw_items and not can_fetch_live:
+                if fallback_to_cache and cache_path.exists():
+                    raw_items, cache_meta = load_nrs_cache_items(cache_path)
+                    saved_cache_path = cache_path
+                    data_origin = f"LOCAL_CACHE_FALLBACK ({cache_meta.get('fetched_utc') or 'unknown timestamp'})"
+                    self.log_cb(
+                        f"[NACID NRS FALLBACK] Preserved & loaded {len(raw_items)} cached records from: {cache_path}"
+                    )
+                elif fail_if_unavailable:
+                    raise RuntimeError(f"NACID NRS unavailable and no local cache available: {availability_status}")
+                else:
+                    data_origin = "UNAVAILABLE_NO_CACHE"
+                    self.log_cb("[NACID NRS] Endpoint unavailable and no local cache found; exporting empty diagnostic package.")
+
+        self.progress_cb(1, 1, "export")
+        self.fraction_cb(0.90, "export")
+        self.log_cb("=== STAGE 4: NORMALIZING & EXPORTING NACID NRS SCIENTIFIC PACKAGE ===")
+
+        df_editions, df_summary = await asyncio.to_thread(
+            build_nacid_nrs_dataframes,
+            raw_items,
+            raw_queries,
+            active_only,
+        )
+
+        self.stats_cb({
+            "ok": len(df_editions),
+            "partial": 0,
+            "error": len(api_errors),
+            "geo_flag": 0,
+            "excluded": max(0, len(raw_items) - len(df_editions)),
+            "reviews": len(raw_items),
+        })
+
+        end_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        run_meta = {
+            "Software_Name": "ScienceExtreme",
+            "Software_Version": self.SOFTWARE_VERSION,
+            "Platform": self.connector.platform_name,
+            "Data_Source": f"Bulgarian NACID National Reference List ({self.connector.endpoint_url})",
+            "Start_UTC": start_utc,
+            "End_UTC": end_utc,
+            "Availability_Status": availability_status,
+            "Data_Origin": data_origin,
+            "Filter_Queries": ", ".join(raw_queries) if raw_queries else "ALL",
+            "Active_Only": active_only,
+            "Total_Raw_Items": len(raw_items),
+            "Editions_Exported": len(df_editions),
+            "Cache_Path": str(saved_cache_path.resolve()) if saved_cache_path and saved_cache_path.exists() else "None",
+            "API_Errors": " | ".join(api_errors) if api_errors else "None",
+            "Browser_Session_Mode": "Direct HTTPS JSON REST API + 503-Safe Local Cache (No Browser)",
+        }
+
+        exported = self.exporter.export_nacid_nrs_package(
+            df_editions=df_editions,
+            df_summary=df_summary,
+            output_dir=session_dir,
+            run_meta=run_meta,
+            export_xlsx=bool(out_cfg.get("export_xlsx", True)),
+            export_csv=bool(out_cfg.get("export_csv", True)),
+            language=out_cfg.get("ui_language", "bg"),
+            platform_slug="nacid_nrs",
+        )
+        exported["session_dir"] = session_dir
+        exported["cache"] = saved_cache_path if (saved_cache_path and saved_cache_path.exists()) else None
+        self.progress_cb(1, 1, "done")
+        self.fraction_cb(1.0, "done")
+        self.log_cb(
+            f"[DONE] NACID NRS package saved: {len(df_editions)} editions (origin={data_origin}) -> {session_dir.resolve()}"
         )
         return exported

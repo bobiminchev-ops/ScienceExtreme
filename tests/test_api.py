@@ -24,6 +24,7 @@ ALL_CONNECTOR_IDS = (
     "oecd_tourism",
     "eu_tourism_dashboard",
     "nacid_ras",
+    "nacid_nrs",
 )
 
 
@@ -32,12 +33,12 @@ def test_package_metadata_and_registry():
     assert se.__doi__ == "10.5281/zenodo.25038095"
     assert se.__concept_doi__ == "10.5281/zenodo.25038094"
     connectors = se.list_connectors()
-    assert len(connectors) == 10
+    assert len(connectors) == 11
     for cid in ALL_CONNECTOR_IDS:
         assert cid in connectors
 
 
-def test_describe_connector_all_ten():
+def test_describe_connector_all_eleven():
     for cid in ALL_CONNECTOR_IDS:
         info = se.describe_connector(cid)
         assert info["id"] == cid
@@ -115,6 +116,16 @@ def test_build_session_config_api_connectors():
     assert [d["name"] for d in cfg_ras["destinations"]] == ["3.9.", "4.4."]
     assert cfg_ras["nacid_ras"]["habilitated_only"] is True
     assert cfg_ras["nacid_ras"]["max_profiles"] == 15
+
+    cfg_nrs = se.build_session_config(
+        "nacid_nrs",
+        destinations=["1314-0930"],
+        active_only=True,
+        fallback_to_cache_on_unavailable=True,
+    )
+    assert [d["name"] for d in cfg_nrs["destinations"]] == ["1314-0930"]
+    assert cfg_nrs["nacid_nrs"]["active_only"] is True
+    assert cfg_nrs["nacid_nrs"]["fallback_to_cache_on_unavailable"] is True
 
 
 def test_build_session_config_browser_and_validation():
