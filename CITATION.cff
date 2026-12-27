@@ -2,12 +2,12 @@ cff-version: 1.2.0
 message: "If you use ScienceExtreme in your research, dissertation, or publication, please cite it as below."
 title: "ScienceExtreme: Open-Source Scientific Research Platform for Hospitality and Tourism Data"
 type: software
-version: "2.0.0"
-doi: "10.5281/zenodo.25038095"
-date-released: "2026-12-10"
+version: "2.1.0"
+doi: "10.5281/zenodo.25038094"
+date-released: "2026-12-27"
 license: "MIT"
 repository-code: "https://github.com/bobiminchev-ops/ScienceExtreme"
-url: "https://doi.org/10.5281/zenodo.25038095"
+url: "https://doi.org/10.5281/zenodo.25038094"
 authors:
   - family-names: "Minchev"
     given-names: "Boris G."
@@ -20,13 +20,17 @@ keywords:
   - Eurostat API
   - OECD SDMX
   - EU Tourism Dashboard
+  - NACID RAS
+  - NACID NRS
   - reproducible research
   - open science
 abstract: >-
-  ScienceExtreme is a bilingual (English/Bulgarian) open-source desktop research platform
-  integrating 9 empirical tourism and hospitality data sources: Booking.com (Supply-Side +
+  ScienceExtreme is a bilingual (English/Bulgarian) open-source Python package, CLI, and
+  desktop research platform integrating 11 empirical data sources: Booking.com (Supply-Side +
   ReviewExtreme), Google Maps, Eurostat Aviation, Eurostat Tourism, Eurostat Business & Cities,
   the Bulgarian National Tourism Register (NTR), the National Statistical Institute of Bulgaria
-  (NSI Open Data), OECD Tourism Statistics (SDMX), and the European Commission EU Tourism
-  Dashboard (JRC UDP v2). It exports SPSS/R/Python-ready Excel and CSV packages with automated
-  codebooks, audit logs, GDPR data minimization, and reproducible methodology summaries.
+  (NSI Open Data), OECD Tourism Statistics (SDMX), the European Commission EU Tourism Dashboard
+  (JRC UDP v2), the Bulgarian NACID Register of Academic Staff (RAS) with Used Journals catalog
+  auditing, and the Bulgarian NACID National Reference List (NRS). It exports SPSS/R/Python-ready
+  Excel and CSV packages with automated codebooks, audit logs, GDPR data minimization, and
+  reproducible methodology summaries.

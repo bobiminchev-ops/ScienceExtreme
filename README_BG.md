@@ -4,13 +4,13 @@
 
 [![Downloads](https://img.shields.io/github/downloads/bobiminchev-ops/ScienceExtreme/total?style=for-the-badge&logo=github&label=DOWNLOADS&color=0891B2)](https://github.com/bobiminchev-ops/ScienceExtreme/releases)
 
-[![Изтегли последна версия](https://img.shields.io/badge/%D0%98%D0%97%D0%A2%D0%95%D0%93%D0%9B%D0%98_%D0%9F%D0%9E%D0%A1%D0%9B%D0%95%D0%94%D0%9D%D0%90_%D0%92%D0%95%D0%A0%D0%A1%D0%98%D0%AF-v2.0.0_WINDOWS_.EXE-2ea44f?style=for-the-badge&logo=github&logoColor=white&labelColor=238636)](https://github.com/bobiminchev-ops/ScienceExtreme/releases/latest)
+[![Изтегли последна версия](https://img.shields.io/badge/%D0%98%D0%97%D0%A2%D0%95%D0%93%D0%9B%D0%98_%D0%9F%D0%9E%D0%A1%D0%9B%D0%95%D0%94%D0%9D%D0%90_%D0%92%D0%95%D0%A0%D0%A1%D0%98%D0%AF-v2.1.0_WINDOWS_.EXE-2ea44f?style=for-the-badge&logo=github&logoColor=white&labelColor=238636)](https://github.com/bobiminchev-ops/ScienceExtreme/releases/latest)
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25038094-blue)](https://doi.org/10.5281/zenodo.25038094) [![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml) [![Docs](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/docs.yml/badge.svg)](https://bobiminchev-ops.github.io/ScienceExtreme/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 *English documentation:* [`README.md`](README.md) | *Онлайн документация:* [`bobiminchev-ops.github.io/ScienceExtreme`](https://bobiminchev-ops.github.io/ScienceExtreme/)
 
-**ScienceExtreme** е двуезичен (**Български / Английски**) Python научен пакет, команден интерфейс (CLI) и десктоп графичен интерфейс (GUI) с отворен код (MIT лиценз), разработен от **Борис Г. Минчев (Boris G. Minchev)** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). Обединява **9 емпирични източника на данни** за туризма и хотелиерството и експортира готови за SPSS / R / Python таблици (`pandas.DataFrame`, `.xlsx` и `UTF-8-SIG .csv`), придружени от автоматичен `Codebook`, `Audit_Log` и методологично резюме.
+**ScienceExtreme** е двуезичен (**Български / Английски**) Python научен пакет, команден интерфейс (CLI) и десктоп графичен интерфейс (GUI) с отворен код (MIT лиценз), разработен от **Борис Г. Минчев (Boris G. Minchev)** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). Обединява **11 емпирични източника на данни** за туризма и хотелиерството и експортира готови за SPSS / R / Python таблици (`pandas.DataFrame`, `.xlsx` и `UTF-8-SIG .csv`), придружени от автоматичен `Codebook`, `Audit_Log` и методологично резюме.
 
 ## Официално демо видео
 
@@ -22,7 +22,7 @@
 
 ---
 
-## Вградени 9 платформи
+## Вградени 11 платформи
 
 1. **Booking.com (`booking`, + ReviewExtreme)** — характеристики на обектите, цени (`ADR_EUR`), 7 подоценки, RegEx класификатори (Виртуална рецепция и Градски vs. Ваканционен индекс `SR`), пълна история на отзиви и отговори на мениджмънта.
 2. **Google Maps (`google_maps`, + ReviewExtreme)** — профили, GPS координати, уебсайтове, отзиви, хотелски подоценки (*Стаи / Услуга / Местоположение*) и отговори на собственика.
@@ -33,6 +33,8 @@
 7. **НСИ България (`nsi_bulgaria`)** *(директен CSV, без браузър)* — месечни и годишни данни по 28 области (`ID=1363`, вкл. приходи в `BGN` и `EUR` @ `1,95583`), заплати, предприятия, ДМА и население по всички 265 общини (`ID=1169`).
 8. **OECD Tourism (`oecd_tourism`)** *(директен SDMX API, без браузър)* — всички 7 официални масива на `OECD.CFE.TOU` (входящ/вътрешен/изходящ туризъм, сателитни сметки TSA, приходи, потребление, предприятия).
 9. **EU Tourism Dashboard (`eu_tourism_dashboard`)** *(директен UDP v2 API, без браузър)* — всички 36 официални индикатора по 4 стълба (*Зелен*, *Дигитален*, *Социално-икономически*, *Основни дескриптори*) за `NUTS 0`, `NUTS 2` и `NUTS 3`.
+10. **НАЦИД РАС (`nacid_ras`)** *(директен HTTPS JSON API, без браузър)* — публикации от Регистъра за академични длъжности и дисертации (`ras.nacid.bg`), парсер v2.1 с ISSN/ISBN одит, GDPR хеширане (`SHA-256`), каталог `Catalog_Venues` и интерактивен таб **„6. Ползвани списания“** в GUI.
+11. **НАЦИД НРС (`nacid_nrs`)** *(директен HTTPS JSON API + кеш, без браузър)* — Национален референтен списък на българските научни издания (`nrs.nacid.bg`) с проверка на достъпност при `HTTP 503`, атомарен `nrs_cache.json` и директна кръстосана проверка с РАС.
 
 ---
 
@@ -44,7 +46,7 @@
 git clone https://github.com/bobiminchev-ops/ScienceExtreme.git
 cd ScienceExtreme
 
-pip install -e .               # Минимална headless инсталация (7-те API конектора)
+pip install -e .               # Минимална headless инсталация (9-те API конектора)
 pip install -e ".[docs]"       # Инструменти за MkDocs документация
 pip install -e ".[all,dev]"    # Пълна инсталация (Playwright, GUI, pytest и coverage)
 ```
@@ -104,7 +106,6 @@ python examples/quickstart_api.py --live eurostat_tourism
 
 Софтуерът се разпространява под **MIT лиценз** (`LICENSE`). При използване в дисертации и научни публикации цитирайте чрез `CITATION.cff`, бутона **„Цитирай / Cite“** в приложението или:
 
-> Minchev, B. G. (2026). *ScienceExtreme (Version 2.0.0)* \[Computer software\]. Zenodo. https://doi.org/10.5281/zenodo.25038095
+> Minchev, B. G. (2026). *ScienceExtreme (Version 2.1.0)* \[Computer software\]. Zenodo. https://doi.org/10.5281/zenodo.25038094
 
-* **DOI за версия 2.0.0:** `10.5281/zenodo.25038095`
 * **Концептуален DOI (всички версии):** `10.5281/zenodo.25038094`

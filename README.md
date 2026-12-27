@@ -4,14 +4,14 @@
 
 [![Downloads](https://img.shields.io/github/downloads/bobiminchev-ops/ScienceExtreme/total?style=for-the-badge&logo=github&label=DOWNLOADS&color=0891B2)](https://github.com/bobiminchev-ops/ScienceExtreme/releases)
 
-[![Download Latest](https://img.shields.io/badge/DOWNLOAD_LATEST-v2.0.0_WINDOWS_.EXE-2ea44f?style=for-the-badge&logo=github&logoColor=white&labelColor=238636)](https://github.com/bobiminchev-ops/ScienceExtreme/releases/latest)
+[![Download Latest](https://img.shields.io/badge/DOWNLOAD_LATEST-v2.1.0_WINDOWS_.EXE-2ea44f?style=for-the-badge&logo=github&logoColor=white&labelColor=238636)](https://github.com/bobiminchev-ops/ScienceExtreme/releases/latest)
 
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25038094-blue)](https://doi.org/10.5281/zenodo.25038094) [![CI Tests](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml/badge.svg)](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/tests.yml) [![Docs](https://github.com/bobiminchev-ops/ScienceExtreme/actions/workflows/docs.yml/badge.svg)](https://bobiminchev-ops.github.io/ScienceExtreme/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 *Българска версия / Bulgarian README:* [`README_BG.md`](README_BG.md) | *Online Documentation:* [`bobiminchev-ops.github.io/ScienceExtreme`](https://bobiminchev-ops.github.io/ScienceExtreme/)
 
-**ScienceExtreme** is an open-source, bilingual (**English / Bulgarian**) Python research package, CLI, and desktop GUI developed by **Boris G. Minchev** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). It unifies **9 empirical tourism and hospitality data sources**—combining direct official statistical APIs with Playwright-based OTA extraction—into standardized, SPSS/R/Python-ready `pandas.DataFrame` objects, multi-sheet Excel (`.xlsx`), and CSV (`UTF-8-SIG`) research packages with automated Codebooks, Audit Logs, and reproducible Methodology Summaries.
+**ScienceExtreme** is an open-source, bilingual (**English / Bulgarian**) Python research package, CLI, and desktop GUI developed by **Boris G. Minchev** (`GTBM LABS`, ORCID: [`0009-0006-5773-6651`](https://orcid.org/0009-0006-5773-6651)). It unifies **11 empirical tourism, hospitality, and academic publishing data sources**—combining direct official statistical APIs with Playwright-based OTA extraction—into standardized, SPSS/R/Python-ready `pandas.DataFrame` objects, multi-sheet Excel (`.xlsx`), and CSV (`UTF-8-SIG`) research packages with automated Codebooks, Audit Logs, and reproducible Methodology Summaries.
 
 ## Official Demo Video
 
@@ -23,7 +23,7 @@ Watch the 2.5-minute demonstration of **ScienceExtreme v2.0.0**, featuring a liv
 
 ---
 
-## Integrated Data Sources (9 Platforms)
+## Integrated Data Sources (11 Platforms)
 
 | \# | Platform (`connector_id`) | Access Mode | Core Research Data |
 | --- | --- | --- | --- |
@@ -36,6 +36,8 @@ Watch the 2.5-minute demonstration of **ScienceExtreme v2.0.0**, featuring a liv
 | 7 | **NSI Bulgaria** (`nsi_bulgaria`) | Direct Open Data CSV (`cp1251`, zero-browser) | Monthly & annual accommodation activity across 28 NUTS 3 provinces (`ID=1363`, incl. revenues in BGN & EUR @ 1.95583), wages, enterprises, fixed assets & 265-municipality population |
 | 8 | **OECD Tourism** (`oecd_tourism`) | Direct SDMX REST API (zero-browser) | All 7 `OECD.CFE.TOU` dataflows: Inbound, Domestic, Outbound, TSA GDP/GVA/Employment shares, Receipts, Internal Expenditure & Enterprises |
 | 9 | **EU Tourism Dashboard** (`eu_tourism_dashboard`) | Direct UDP v2 CSV API (zero-browser) | All 36 official indicators across 4 EU policy pillars (*Green*, *Digital*, *Socio-Economic Resilience*, *Basic Descriptors*) at NUTS 0, NUTS 2 & NUTS 3 |
+| 10 | **NACID RAS** (`nacid_ras`) | Direct HTTPS JSON API (zero-browser) | Bulgarian Register of Academic Staff publications, v2.1 ISSN/ISBN metadata audit, GDPR SHA-256 profile hashing, `Catalog_Venues` & interactive **Used Journals** GUI browser |
+| 11 | **NACID NRS** (`nacid_nrs`) | Direct HTTPS JSON API + 503-Safe Cache (zero-browser) | Bulgarian National Reference List of peer-reviewed journals (`nrs.nacid.bg`), availability probe, atomic `nrs_cache.json` fallback & RAS cross-check bridge |
 
 ---
 
@@ -44,7 +46,7 @@ Watch the 2.5-minute demonstration of **ScienceExtreme v2.0.0**, featuring a liv
 Requires **Python 3.10–3.12**.
 
 ```bash
-# Headless installation (all 7 zero-browser statistical APIs + pandas/openpyxl)
+# Headless installation (all 9 zero-browser API connectors + pandas/openpyxl)
 pip install git+https://github.com/bobiminchev-ops/ScienceExtreme.git
 
 # Or from a local clone with optional extras:
@@ -67,7 +69,7 @@ pip install -e ".[all,dev]"    # Full installation + pytest & coverage
 ```python
 import scienceextreme as se
 
-# Inspect all 9 registered connectors and platform capabilities
+# Inspect all 11 registered connectors and platform capabilities
 print(se.list_connectors())
 info = se.describe_connector("eurostat_tourism")
 print(info["datasets"], info["tables"])
@@ -160,9 +162,8 @@ The portable executable is generated at `dist/ScienceExtreme.exe` (\~55–85 MB;
 
 If you use **ScienceExtreme** in academic research, dissertations, or publications, please cite it using `CITATION.cff` or:
 
-> Minchev, B. G. (2026). *ScienceExtreme (Version 2.0.0)* \[Computer software\]. Zenodo. https://doi.org/10.5281/zenodo.25038095
+> Minchev, B. G. (2026). *ScienceExtreme (Version 2.1.0)* \[Computer software\]. Zenodo. https://doi.org/10.5281/zenodo.25038094
 
-* **Version 2.0.0 DOI:** `10.5281/zenodo.25038095`
 * **Concept DOI (all versions):** `10.5281/zenodo.25038094`
 
 ## License

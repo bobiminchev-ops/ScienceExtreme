@@ -4,9 +4,17 @@ All notable changes to **ScienceExtreme** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## \[Unreleased\] — `2.1.0.dev0`
+## \[2.1.0\] — 2026-12-27
+
+* **Zenodo Concept DOI (resolves to latest version):** `10.5281/zenodo.25038094`
 
 ### Added
+
+* **Platform #10 — NACID RAS (`connectors/nacid_ras/`):** Direct HTTPS JSON API connector for the Bulgarian Register of Academic Staff (`ras.nacid.bg`) with externalized `config/nacid_areas.json` (6 default research areas), Parser v2.1 (ISSN/ISBN-10/ISBN-13 modulo checksums, glued ISSN recovery, anomaly flags), GDPR Privacy by Design (SHA-256 `Profile_Hash`, zero PII persisted), `checkpoint_profiles.jsonl` offline reprocessing, and 6-sheet Excel export (`Catalog_Venues`, `Cleaned_Publications`, `Audit_Summary_By_Area`, `Error_Flags_Overview`, `Codebook`, `Audit_Log`).
+* **Platform #11 — NACID NRS (`connectors/nacid_nrs/`):** Direct HTTPS JSON API connector for the Bulgarian National Reference List (`nrs.nacid.bg`) with `probe_availability()` protecting existing `nrs_cache.json` byte-for-byte during `HTTP 503` or maintenance HTML outages, atomic cache writes, automatic fallback, and direct cross-check compatibility with `nacid_ras`.
+* **Interactive Used Journals Browser (`gui/tabs/tab_journals.py` & `core/nacid_catalog_browser.py`):** Dedicated Tab 6 (**6. Used Journals / 6. Ползвани списания**) with live filtering by Research Area (PN), ISSN/ID, minimum MNI count, minimum publications, declared indexing claims, and NRS status, plus clickable column sorting, KPI strip, selected-journal inspector with one-click ISSN copy, and filtered `.xlsx`/`.csv` export.
+* **NACID GUI Panels, HiDPI Badges & UX Enhancements:** Added dedicated NACID RAS and NRS panels in Tab 1 (including live `Probe nrs.nacid.bg` button and confirmation dialog before live RAS runs), 4 transparent RGBA HiDPI badges (`340×96`) in `assets/platforms/`, searchable `ScrollableDropdownCombo` with scrollbar and mousewheel support, multi-select append mode across tabs, and cross-platform tab mousewheel scrolling.
+* **Expanded Offline Test Suite (113+ tests):** Added offline unit tests for EN/BG locale synchronization (`tests/test_locales.py`), JSON configs & RegEx classifiers (`tests/test_configs.py`), packaging/citation metadata (`tests/test_metadata.py`), exporter/GDPR anonymization (`tests/test_exporter.py`), NACID RAS (`tests/test_nacid_ras.py`), NACID NRS (`tests/test_nacid_nrs.py`), NACID GUI/badges (`tests/test_gui_nacid.py`), and Used Journals browser (`tests/test_journals_browser.py`).
 
 * **Modern Python Packaging (`pyproject.toml`):** Standard `pip`-installable package layout with SPDX MIT license metadata and optional dependency groups (`[browser]`, `[gui]`, `[docs]`, `[all]`, `[dev]`) enabling lightweight headless Linux installation.
 * **Public Python API (`scienceextreme.api`):** Added researcher-friendly programmatic entry points exported at top level (`import scienceextreme as se`):
@@ -21,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+* Prevented anonymization leaks in `Ground_Truth_Audit_5pct` when property anonymization is enabled (`core/exporter.py`).
 * Resolved `SyntaxWarning` (`invalid escape sequence '\d'`) in `connectors/booking/connector.py`.
 * Added built-in UTF-8 console reconfiguration (`sys.stdout` / `sys.stderr`) in `scienceextreme/cli.py` and `test_core.py` alongside `PYTHONUTF8=1` in CI to prevent `UnicodeEncodeError` on legacy Windows codepages (`cp1252`).
 * Polished API docstrings for clean `mkdocstrings` rendering and updated `.gitignore`.
