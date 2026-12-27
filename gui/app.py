@@ -20,6 +20,7 @@ from gui.i18n import Translator
 from gui.tabs.tab_classifiers import ClassifiersTab
 from gui.tabs.tab_compliance import ComplianceTab
 from gui.tabs.tab_fields import FieldsTab
+from gui.tabs.tab_journals import JournalsTab
 from gui.tabs.tab_run import RunTab
 from gui.tabs.tab_scope import API_ONLY_PLATFORMS, ScopeTab
 from gui.widgets import (
@@ -153,7 +154,7 @@ class ScienceExtremeApp(ctk.CTk):
         self.tabview = ctk.CTkTabview(parent)
         self.tabview.pack(fill="both", expand=True, padx=14, pady=(8, 12))
 
-        self._tab_keys = ["tab_scope", "tab_fields", "tab_classifiers", "tab_compliance", "tab_run"]
+        self._tab_keys = ["tab_scope", "tab_fields", "tab_classifiers", "tab_compliance", "tab_run", "tab_journals"]
         self._tab_names = [self.tr.t(k) for k in self._tab_keys]
         for name in self._tab_names:
             self.tabview.add(name)
@@ -179,6 +180,14 @@ class ScienceExtremeApp(ctk.CTk):
             theme_name=self.theme_name,
         )
         self.tab_run.pack(fill="both", expand=True)
+
+        self.tab_journals = JournalsTab(
+            self.tabview.tab(self._tab_names[5]),
+            self.tr,
+            get_output_dir=lambda: self.tab_run.ent_outdir.get().strip(),
+            theme_name=self.theme_name,
+        )
+        self.tab_journals.pack(fill="both", expand=True)
 
         self.google_login_row = ctk.CTkFrame(self.tab_run, fg_color="transparent")
         self.google_login_button = ctk.CTkButton(
@@ -244,15 +253,22 @@ class ScienceExtremeApp(ctk.CTk):
             apply_theme_to_tab(tab_w, self.theme_name)
         self.tab_scope.set_theme(self.theme_name)
         self.tab_run.apply_theme(self.theme_name)
+        self.tab_journals.apply_theme(self.theme_name)
 
     def _update_theme_button_text(self):
         key = "theme_to_light" if self.theme_name == "dark" else "theme_to_dark"
         self.btn_theme.configure(text=self.tr.t(key))
 
     def _sync_platform_tabs(self):
-        """Hide hospitality-only tabs (Fields, Classifiers, Compliance) when Eurostat Aviation is active."""
+        """Show only tabs relevant to the active platform (Used Journals tab is shown for NACID RAS & NRS)."""
         is_api_only = self.connector_id in API_ONLY_PLATFORMS
-        hidden_indices = {1, 2, 3} if is_api_only else set()
+        is_nacid = self.connector_id in ("nacid_ras", "nacid_nrs")
+        if is_nacid:
+            hidden_indices = {1, 2, 3}
+        elif is_api_only:
+            hidden_indices = {1, 2, 3, 5}
+        else:
+            hidden_indices = {5}
         buttons_dict = getattr(getattr(self.tabview, "_segmented_button", None), "_buttons_dict", {})
         for idx, tab_name in enumerate(self._tab_names):
             btn = buttons_dict.get(tab_name)
@@ -262,16 +278,16 @@ class ScienceExtremeApp(ctk.CTk):
                 btn.grid_remove()
             else:
                 btn.grid()
-        if is_api_only:
-            current_active = self.tabview.get()
-            if current_active in self._tab_names and self._tab_names.index(current_active) in hidden_indices:
-                self.tabview.set(self._tab_names[0])
+        current_active = self.tabview.get()
+        if current_active in self._tab_names and self._tab_names.index(current_active) in hidden_indices:
+            self.tabview.set(self._tab_names[0])
 
     def _sync_google_controls(self):
         self.tab_scope.set_platform(self.connector_id)
         apply_theme_to_tab(self.tab_scope, self.theme_name)
         self.tab_compliance.set_platform(self.connector_id)
         self.tab_run.set_platform(self.connector_id)
+        self.tab_journals.set_platform(self.connector_id)
         self._sync_platform_tabs()
         if self.connector_id == "google_maps":
             self.google_login_row.pack(fill="x", padx=12, pady=(0, 4), before=self.tab_run.ctrl_row)
@@ -326,6 +342,7 @@ class ScienceExtremeApp(ctk.CTk):
         self.tab_classifiers.refresh_texts()
         self.tab_compliance.refresh_texts()
         self.tab_run.refresh_texts()
+        self.tab_journals.refresh_texts()
         self.sidebar.set_hud_labels(
             {
                 "idle": t("hud_standby"),
@@ -515,6 +532,8 @@ class ScienceExtremeApp(ctk.CTk):
             messagebox.showerror("ScienceExtreme", error_msg)
         else:
             self.tab_run.set_output_ready(session_dir)
+            if self.connector_id == "nacid_ras" and session_dir:
+                self.tab_journals.load_catalog_path(session_dir, silent=True)
             messagebox.showinfo(
                 self.tr.t("msg_done_title"),
                 f"{self.tr.t('msg_done_body')}{session_dir}",
