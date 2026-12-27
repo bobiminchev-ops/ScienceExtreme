@@ -37,6 +37,7 @@ EXPECTED_JSON_FILES = (
     "connectors/eurostat_business/catalog.json",
     "connectors/eurostat_tourism/catalog.json",
     "connectors/google_maps/selectors.json",
+    "connectors/nacid_nrs/catalog.json",
     "connectors/nsi_bulgaria/catalog.json",
     "connectors/ntr_bulgaria/catalog.json",
     "connectors/oecd_tourism/catalog.json",
@@ -304,3 +305,21 @@ def test_nacid_areas_json_schema_and_defaults() -> None:
     for area in default_areas:
         assert isinstance(area.get("name_bg"), str) and area["name_bg"].strip()
         assert isinstance(area.get("name_en"), str) and area["name_en"].strip()
+
+
+# ---------------------------------------------------------------------------
+# 7. connectors/nacid_nrs/catalog.json schema
+# ---------------------------------------------------------------------------
+
+
+def test_nacid_nrs_catalog_json_schema() -> None:
+    cfg = _load_json_strict(ROOT / "connectors" / "nacid_nrs" / "catalog.json")
+    assert isinstance(cfg.get("schema_version"), str) and cfg["schema_version"].strip()
+
+    api = cfg.get("api") or {}
+    assert isinstance(api.get("endpoint_url"), str) and api["endpoint_url"].startswith("https://nrs.nacid.bg/")
+
+    defaults = cfg.get("defaults") or {}
+    assert defaults.get("probe_before_fetch") is True
+    assert defaults.get("fallback_to_cache_on_unavailable") is True
+    assert isinstance(defaults.get("page_size"), int) and defaults["page_size"] > 0

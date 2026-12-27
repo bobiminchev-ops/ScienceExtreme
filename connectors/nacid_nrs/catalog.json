@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "api": {
+    "base_url": "https://nrs.nacid.bg/api/Public/Nrs",
+    "endpoint_url": "https://nrs.nacid.bg/api/Public/Nrs/GetInactiveAndActive",
+    "origin": "https://nrs.nacid.bg",
+    "referer": "https://nrs.nacid.bg/register/search"
+  },
+  "defaults": {
+    "page_size": 100,
+    "delay_min": 0.7,
+    "delay_max": 1.5,
+    "timeout": 45,
+    "verify_ssl": true,
+    "cache_filename": "nrs_cache.json",
+    "active_only": false,
+    "probe_before_fetch": true,
+    "fallback_to_cache_on_unavailable": true,
+    "use_cache_only": false,
+    "fail_if_unavailable": false
+  },
+  "status_labels": {
+    "active": {
+      "en": "Active",
+      "bg": "Активно"
+    },
+    "inactive": {
+      "en": "Inactive",
+      "bg": "Неактивно"
+    },
+    "unknown": {
+      "en": "Unknown",
+      "bg": "Неуточнен"
+    }
+  }
+}
