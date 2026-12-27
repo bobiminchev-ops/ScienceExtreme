@@ -4,8 +4,8 @@ import customtkinter as ctk
 
 
 APA7_TEXT = (
-    "Minchev, B. G. (2026). ScienceExtreme (Version 2.0.0) [Computer software]. "
-    "Zenodo. https://doi.org/10.5281/zenodo.25038095"
+    "Minchev, B. G. (2026). ScienceExtreme (Version 2.1.0) [Computer software]. "
+    "Zenodo. https://doi.org/10.5281/zenodo.25038094"
 )
 
 BIBTEX_TEXT = """@software{minchev_2026_scienceextreme,
@@ -14,9 +14,9 @@ BIBTEX_TEXT = """@software{minchev_2026_scienceextreme,
   month        = dec,
   year         = 2026,
   publisher    = {Zenodo},
-  version      = {2.0.0},
-  doi          = {10.5281/zenodo.25038095},
-  url          = {https://doi.org/10.5281/zenodo.25038095},
+  version      = {2.1.0},
+  doi          = {10.5281/zenodo.25038094},
+  url          = {https://doi.org/10.5281/zenodo.25038094},
   license      = {MIT}
 }"""
 

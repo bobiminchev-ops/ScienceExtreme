@@ -71,6 +71,7 @@ def build(onefile: bool = True):
         "--add-data", f"{root / 'connectors' / 'nsi_bulgaria' / 'catalog.json'}{sep}connectors/nsi_bulgaria",
         "--add-data", f"{root / 'connectors' / 'oecd_tourism' / 'catalog.json'}{sep}connectors/oecd_tourism",
         "--add-data", f"{root / 'connectors' / 'eu_tourism_dashboard' / 'catalog.json'}{sep}connectors/eu_tourism_dashboard",
+        "--add-data", f"{root / 'connectors' / 'nacid_nrs' / 'catalog.json'}{sep}connectors/nacid_nrs",
         "--add-data", f"{root / 'CITATION.cff'}{sep}.",
         "--add-data", f"{root / 'LICENSE'}{sep}.",
         "--collect-all", "customtkinter",
