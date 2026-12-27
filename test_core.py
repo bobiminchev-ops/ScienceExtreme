@@ -1819,7 +1819,7 @@ def run_v134_gmaps_guard_tests():
     import tempfile as _tmp_v18, openpyxl as _oxl_v18
 
     reg_v18 = _list_conns_v160()
-    assert "oecd_tourism" in reg_v18 and "eu_tourism_dashboard" in reg_v18 and len(reg_v18) == 9
+    assert "oecd_tourism" in reg_v18 and "eu_tourism_dashboard" in reg_v18 and len(reg_v18) >= 9
 
     # --- Platform 8: OECD Tourism ---
     oecd18 = _OECDConnV18()

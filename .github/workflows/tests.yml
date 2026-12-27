@@ -38,7 +38,7 @@ jobs:
           scienceextreme --version
           scienceextreme list
           scienceextreme info eurostat_tourism
-          python -c "import scienceextreme as se; assert len(se.list_connectors()) == 9; assert hasattr(se, 'fetch'); print('API import OK')"
+          python -c "import scienceextreme as se; assert len(se.list_connectors()) == 10; assert hasattr(se, 'fetch'); print('API import OK')"
 
       - name: Syntax & JSON Integrity Check
         run: |
