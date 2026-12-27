@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "api": {
+    "base_url": "https://ras.nacid.bg/api/reg",
+    "areas_url": "https://ras.nacid.bg/api/reg/Nomenclatures/Person/ResearchArea",
+    "search_url": "https://ras.nacid.bg/api/reg/Public/Search/Filtered",
+    "preview_url_template": "https://ras.nacid.bg/api/reg/Public/PersonPreview/{lot_id}",
+    "origin": "https://ras.nacid.bg",
+    "referer": "https://ras.nacid.bg/dissertations-search"
+  },
+  "default_area_codes": [
+    "3.9.",
+    "4.4.",
+    "3.8.",
+    "3.7.",
+    "5.5.",
+    "5.1."
+  ],
+  "default_areas": [
+    {
+      "code": "3.9.",
+      "name_bg": "Туризъм",
+      "name_en": "Tourism",
+      "fallback_id": 19
+    },
+    {
+      "code": "4.4.",
+      "name_bg": "Науки за земята",
+      "name_en": "Sciences about the Earth",
+      "fallback_id": 24
+    },
+    {
+      "code": "3.8.",
+      "name_bg": "Икономика",
+      "name_en": "Economics",
+      "fallback_id": 18
+    },
+    {
+      "code": "3.7.",
+      "name_bg": "Администрация и управление",
+      "name_en": "Administration and Management",
+      "fallback_id": null
+    },
+    {
+      "code": "5.5.",
+      "name_bg": "Транспорт, корабоплаване и авиация",
+      "name_en": "Transport, Shipping and Aviation",
+      "fallback_id": null
+    },
+    {
+      "code": "5.1.",
+      "name_bg": "Машинно инженерство",
+      "name_en": "Mechanical Engineering",
+      "fallback_id": null
+    }
+  ],
+  "extraction_defaults": {
+    "habilitated_only": true,
+    "page_size": 25,
+    "delay_min": 0.7,
+    "delay_max": 1.5,
+    "timeout": 60,
+    "verify_ssl": true
+  }
+}

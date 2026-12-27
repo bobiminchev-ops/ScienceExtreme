@@ -1,6 +1,6 @@
 """Public programmatic Python API for ScienceExtreme.
 
-Provides a clean, researcher-friendly interface for querying all 9 integrated
+Provides a clean, researcher-friendly interface for querying all 10 integrated
 tourism and hospitality data platforms directly from Python scripts and Jupyter
 Notebooks without launching the desktop GUI.
 
@@ -204,6 +204,29 @@ _CONNECTOR_SPECS: Dict[str, Dict[str, Any]] = {
         "table_map": {
             "csv": "wide",
             "tidy_csv": "tidy",
+        },
+    },
+    "nacid_ras": {
+        "config_section": "nacid_ras",
+        "requires_browser": False,
+        "supports_year_range": False,
+        "defaults": {
+            "habilitated_only": True,
+            "max_profiles": 0,
+            "delay_min": 0.7,
+            "delay_max": 1.5,
+            "timeout": 60,
+            "verify_ssl": True,
+            "nrs_cache_path": "",
+            "reprocess_only": False,
+            "include_raw": True,
+            "page_size": 25,
+        },
+        "table_map": {
+            "csv": "catalog_venues",
+            "publications_csv": "publications",
+            "area_summary_csv": "area_summary",
+            "flags_csv": "error_flags",
         },
     },
 }

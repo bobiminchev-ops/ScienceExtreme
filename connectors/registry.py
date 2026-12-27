@@ -11,6 +11,7 @@ from connectors.ntr_bulgaria.connector import NTRBulgariaConnector
 from connectors.nsi_bulgaria.connector import NSIBulgariaConnector
 from connectors.oecd_tourism.connector import OECDTourismConnector
 from connectors.eu_tourism_dashboard.connector import EUTourismDashboardConnector
+from connectors.nacid_ras.connector import NACIDRASConnector
 
 
 CONNECTOR_REGISTRY: Dict[str, Type[BaseConnector]] = {
@@ -23,6 +24,7 @@ CONNECTOR_REGISTRY: Dict[str, Type[BaseConnector]] = {
     "nsi_bulgaria": NSIBulgariaConnector,
     "oecd_tourism": OECDTourismConnector,
     "eu_tourism_dashboard": EUTourismDashboardConnector,
+    "nacid_ras": NACIDRASConnector,
 }
 
 

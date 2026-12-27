@@ -28,6 +28,7 @@ JSON_DIRS = ("config", "connectors", "locales")
 EXPECTED_JSON_FILES = (
     "config/bg_geo_directory.json",
     "config/classifiers_default.json",
+    "config/nacid_areas.json",
     "config/settings.json",
     "connectors/_template/selectors.json",
     "connectors/booking/selectors.json",
@@ -279,3 +280,27 @@ def test_apply_respects_flags_and_custom_dictionaries(tmp_path: Path) -> None:
     out_both = engine.apply(sample, enable_virtual_reception=True, enable_urban_vacation=True)
     assert "SR_Index" in out_both
     assert out_both["Operational_Model"] == "Urban"
+
+
+# ---------------------------------------------------------------------------
+# 6. config/nacid_areas.json schema & 6 default research areas
+# ---------------------------------------------------------------------------
+
+
+def test_nacid_areas_json_schema_and_defaults() -> None:
+    cfg = _load_json_strict(ROOT / "config" / "nacid_areas.json")
+    assert isinstance(cfg.get("schema_version"), str) and cfg["schema_version"].strip()
+
+    api = cfg.get("api") or {}
+    for key in ("base_url", "areas_url", "search_url", "preview_url_template"):
+        assert isinstance(api.get(key), str) and api[key].startswith("https://ras.nacid.bg/")
+
+    default_codes = cfg.get("default_area_codes")
+    assert default_codes == ["3.9.", "4.4.", "3.8.", "3.7.", "5.5.", "5.1."]
+
+    default_areas = cfg.get("default_areas")
+    assert isinstance(default_areas, list) and len(default_areas) == 6
+    assert [a["code"] for a in default_areas] == default_codes
+    for area in default_areas:
+        assert isinstance(area.get("name_bg"), str) and area["name_bg"].strip()
+        assert isinstance(area.get("name_en"), str) and area["name_en"].strip()

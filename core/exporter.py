@@ -267,6 +267,60 @@ OECD_CODEBOOK_META = {
     "Value_EUR_If_BGN_or_EUR": ("EUR value (exact if EUR; converted @ 1.95583 for BGR BGN/XDC)", "Стойност в EUR (оригинална или преизчислена за BGR @ 1.95583)", "Float", "EUR", "Converted"),
 }
 
+
+NACID_RAS_CODEBOOK_META = {
+    "Catalog_Key": ("Normalized venue grouping key (Primary_ID or normalized venue text)", "Ключ за групиране на изданието (Primary_ID или нормализирано име)", "String", "Key", "NACID RAS v2.1"),
+    "Primary_ID": ("Primary validated identifier (ISSN, ISBN, or DOI)", "Основен валидиран идентификатор (ISSN, ISBN или DOI)", "String", "ID", "NACID RAS v2.1"),
+    "ISSN_All": ("All valid print/online ISSNs observed for the venue", "Всички валидни печатни/електронни ISSN за изданието", "String", "Semicolon-delimited", "NACID RAS v2.1"),
+    "Venue_Sample_Name": ("Most frequent cleaned journal / proceedings title in RAS", "Най-често срещано изчистено име на списанието / сборника в РАС", "String", "Text", "NACID RAS v2.1"),
+    "Publisher_Sample": ("Most frequent extracted publisher name", "Най-често срещан издател", "String", "Text", "NACID RAS v2.1"),
+    "Publication_Types": ("RAS publication types observed for this venue", "Типове публикации в РАС за това издание", "Category", "Semicolon-delimited", "RAS API"),
+    "Research_Areas": ("Bulgarian professional field codes (PN) where this venue appears", "Професионални направления (ПН), в които е ползвано изданието", "Category", "PN Codes", "RAS API"),
+    "Records_Count": ("Total publication records in RAS for this venue", "Общ брой публикации в РАС за това издание", "Integer", "Count", "Derived"),
+    "Unique_Profiles_Count": ("Number of distinct anonymized habilitated researchers using this venue", "Брой уникални анонимизирани автори, публикували в изданието", "Integer", "Count", "Derived"),
+    "Year_Min": ("Earliest valid publication year observed in RAS", "Най-ранна валидна година на публикация в РАС", "Integer", "YYYY", "Derived"),
+    "Year_Max": ("Most recent valid publication year observed in RAS", "Най-късна валидна година на публикация в РАС", "Integer", "YYYY", "Derived"),
+    "Index_Claims": ("Author-declared indexing databases in RAS (requires independent Scopus/WoS verification)", "Декларирани от авторите бази за индексиране в РАС (изисква проверка в Scopus/WoS)", "String", "Semicolon-delimited", "RAS publicationIndex"),
+    "MNI_Recognized_Count": ("Count of records linked to Minimum National Requirements (MNI) indicators", "Брой публикации, признати по Минимални национални изисквания (МНИ)", "Integer", "Count", "RAS MNI"),
+    "MNI_Indicators": ("Distinct MNI indicator groups linked to this venue", "Групи показатели по МНИ, по които е отчетено изданието", "String", "Semicolon-delimited", "RAS MNI"),
+    "In_NRS": ("Presence in local NRS cache (YES / NO / NOT_CHECKED)", "Наличие в локалния кеш на НРС (YES / NO / NOT_CHECKED)", "Category", "Enum", "NRS Cross-Check"),
+    "NRS_Official_Title": ("Official edition title matched from NRS cache", "Официално заглавие от кеша на НРС", "String", "Text", "NRS Cross-Check"),
+    "Records_With_Errors": ("Count of publication records carrying non-NRS metadata audit flags", "Брой записи с метаданни флагове за грешка (извън липсваща НРС връзка)", "Integer", "Count", "NACID RAS Auditor"),
+    "Profile_Hash": ("Deterministic SHA-256 pseudonym of RAS lotId (GDPR Art. 5(1)(c))", "Детерминистичен SHA-256 псевдоним на профила (GDPR чл. 5(1)(c))", "String", "12-char Hex", "GDPR Privacy by Design"),
+    "Primary_Area_Code": ("Primary queried professional field code", "Основно търсено професионално направление", "String", "PN Code", "RAS API"),
+    "All_Area_Codes": ("All professional field codes associated with the anonymized profile", "Всички професионални направления на анонимизирания профил", "String", "PN Codes", "RAS API"),
+    "Institutions": ("Institutional affiliations from ranks/degrees (no personal names)", "Институции по степени и длъжности (без лични имена)", "String", "Semicolon-delimited", "RAS API"),
+    "Publication_ID": ("RAS publication record ID", "Идентификатор на публикацията в РАС", "Integer", "ID", "RAS API"),
+    "Publication_Code": ("RAS publication type code", "Код на вида публикация в РАС", "String", "Code", "RAS API"),
+    "Publication_Type": ("RAS publication type name", "Вид публикация в РАС", "Category", "Text", "RAS API"),
+    "Year": ("Publication year", "Година на публикацията", "Integer", "YYYY", "RAS API"),
+    "Title_Clean": ("Normalized publication title", "Нормализирано заглавие на публикацията", "String", "Text", "NACID RAS v2.1"),
+    "ISSN_Clean": ("All extracted ISSNs before checksum filtering", "Всички извлечени ISSN преди проверка на контролна цифра", "String", "ISSN", "NACID RAS v2.1"),
+    "ISSN_Valid": ("Checksum-validated ISSNs", "ISSN с валидна контролна цифра (модул 11)", "String", "ISSN", "NACID RAS v2.1"),
+    "ISBN_Clean": ("All extracted ISBNs before checksum filtering", "Всички извлечени ISBN преди проверка на контролна цифра", "String", "ISBN", "NACID RAS v2.1"),
+    "ISBN_Valid": ("Checksum-validated ISBN-10 / ISBN-13 codes", "ISBN-10 / ISBN-13 с валидна контролна цифра", "String", "ISBN", "NACID RAS v2.1"),
+    "DOI_Clean": ("Extracted DOI identifiers", "Извлечени DOI идентификатори", "String", "DOI", "NACID RAS v2.1"),
+    "Venue_Clean": ("Cleaned journal / proceedings name", "Изчистено име на списанието / сборника", "String", "Text", "NACID RAS v2.1"),
+    "Publisher_Extracted": ("Extracted publisher name from edition text", "Извлечен издател от описанието на изданието", "String", "Text", "NACID RAS v2.1"),
+    "Index_Claim_Clean": ("Normalized author-declared database indexing claim", "Нормализирано декларирано индексиране", "String", "Text", "NACID RAS v2.1"),
+    "MNI_Indicator": ("Minimum National Requirements (MNI) indicator group", "Показател по МНИ", "String", "Text", "RAS MNI"),
+    "MNI_Score": ("MNI points awarded in RAS", "Точки по МНИ в РАС", "Float", "Points", "RAS MNI"),
+    "Corrections_Applied": ("Automated normalization fixes applied by v2.1 parser", "Приложени автоматични корекции от парсер v2.1", "String", "Semicolon-delimited", "NACID RAS Auditor"),
+    "Audit_Flags": ("Metadata quality audit flags triggered on this record", "Флагове за качество на метаданните", "String", "Semicolon-delimited", "NACID RAS Auditor"),
+    "Has_Any_Error": ("Binary indicator (1 = non-NRS audit flag present, 0 = clean)", "Бинарен индикатор (1 = наличие на флаг за грешка извън НРС, 0 = чист)", "Binary", "0/1", "NACID RAS Auditor"),
+    "Research_Area": ("Professional field code", "Код на професионално направление", "String", "PN Code", "Audit Summary"),
+    "Profiles_N": ("Unique anonymized profiles in area", "Брой уникални анонимизирани профили в направлението", "Integer", "Count", "Audit Summary"),
+    "Publications_N": ("Total publications in area", "Общ брой публикации в направлението", "Integer", "Count", "Audit Summary"),
+    "With_Valid_ISSN_N": ("Publications with at least one valid ISSN", "Публикации с поне един валиден ISSN", "Integer", "Count", "Audit Summary"),
+    "With_Valid_ISBN_N": ("Publications with at least one valid ISBN", "Публикации с поне един валиден ISBN", "Integer", "Count", "Audit Summary"),
+    "With_DOI_N": ("Publications with an extracted DOI", "Публикации с извлечен DOI", "Integer", "Count", "Audit Summary"),
+    "Any_Error_N": ("Publications with at least one non-NRS metadata error flag", "Публикации с поне един флаг за грешка (извън НРС)", "Integer", "Count", "Audit Summary"),
+    "Any_Error_Pct": ("Share of publications with non-NRS metadata error flags (%)", "Дял на публикациите с грешки в метаданните (%)", "Float", "%", "Audit Summary"),
+    "Audit_Flag": ("Metadata quality audit flag name", "Наименование на одитния флаг", "String", "Enum", "Audit Summary"),
+    "Count": ("Number of publications triggering the flag", "Брой публикации с този флаг", "Integer", "Count", "Audit Summary"),
+    "Share_of_Publications_Pct": ("Percentage of total publications triggering the flag (%)", "Дял от всички публикации (%)", "Float", "%", "Audit Summary"),
+}
+
 EU_TD_BASE_CODEBOOK = {
     "NUTS_Level": ("Territorial NUTS tier (0=Country, 2=Region NUTS2, 3=Sub-region NUTS3)", "Териториално ниво по NUTS (0=Държава, 2=Район NUTS2, 3=Област NUTS3)", "Integer", "0/2/3", "EC / JRC UDP v2"),
     "Territory_ID": ("Official NUTS territorial code (e.g., BG, BG34, BG341)", "Официален NUTS код (напр. BG, BG34, BG341)", "String", "NUTS Code", "EC / JRC UDP v2"),
@@ -1798,4 +1852,160 @@ Territorial Scope (NUTS 0 / 2 / 3): {meta.get('Scope_Summary')}
 Retrieval Window (UTC): {meta.get('Start_UTC')} -> {meta.get('End_UTC')}
 Wide Panel Rows: {meta.get('Wide_Rows')}
 Total Official Observations: {meta.get('Tidy_Rows')}
+"""
+
+    def export_nacid_ras_package(
+        self,
+        df_catalog: pd.DataFrame,
+        df_cleaned: pd.DataFrame,
+        df_raw: pd.DataFrame,
+        df_area_summary: pd.DataFrame,
+        df_flags: pd.DataFrame,
+        output_dir: Path,
+        run_meta: Dict[str, Any],
+        export_xlsx: bool = True,
+        export_csv: bool = True,
+        include_raw: bool = True,
+        language: str = "bg",
+        platform_slug: str = "nacid_ras",
+    ) -> Dict[str, Optional[Path]]:
+        """Export NACID RAS scientific package (6-sheet XLSX + UTF-8-SIG CSVs + Methodology)."""
+        from connectors.nacid_ras.connector import excel_safe
+
+        output_dir = Path(output_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        out_files: Dict[str, Optional[Path]] = {
+            "xlsx": None,
+            "csv": None,
+            "publications_csv": None,
+            "area_summary_csv": None,
+            "flags_csv": None,
+            "raw_csv": None,
+            "methodology": None,
+        }
+
+        def _sanitize_frame(frame: pd.DataFrame) -> pd.DataFrame:
+            if frame.empty:
+                return frame
+            return frame.map(excel_safe) if hasattr(frame, "map") else frame.applymap(excel_safe)
+
+        if export_csv:
+            c1 = output_dir / "NACID_RAS_Catalog_Venues.csv"
+            c2 = output_dir / "NACID_RAS_Cleaned_Publications.csv"
+            c3 = output_dir / "NACID_RAS_Audit_Summary_By_Area.csv"
+            c4 = output_dir / "NACID_RAS_Error_Flags.csv"
+            df_catalog.to_csv(c1, index=False, encoding="utf-8-sig")
+            df_cleaned.to_csv(c2, index=False, encoding="utf-8-sig")
+            df_area_summary.to_csv(c3, index=False, encoding="utf-8-sig")
+            df_flags.to_csv(c4, index=False, encoding="utf-8-sig")
+            out_files["csv"] = c1
+            out_files["publications_csv"] = c2
+            out_files["area_summary_csv"] = c3
+            out_files["flags_csv"] = c4
+            if include_raw:
+                c5 = output_dir / "NACID_RAS_Raw_Publications.csv"
+                df_raw.to_csv(c5, index=False, encoding="utf-8-sig")
+                out_files["raw_csv"] = c5
+
+        if export_xlsx:
+            xlsx_path = output_dir / f"Dataset_Unified_{platform_slug}.xlsx"
+            wb = openpyxl.Workbook()
+
+            ws_cat = wb.active
+            ws_cat.title = "Catalog_Venues"
+            self._write_df_to_sheet(ws_cat, _sanitize_frame(df_catalog))
+
+            ws_pub = wb.create_sheet("Cleaned_Publications")
+            pub_frame = df_cleaned.head(250000) if len(df_cleaned) > 250000 else df_cleaned
+            self._write_df_to_sheet(ws_pub, _sanitize_frame(pub_frame))
+
+            ws_area = wb.create_sheet("Audit_Summary_By_Area")
+            self._write_df_to_sheet(ws_area, _sanitize_frame(df_area_summary))
+
+            ws_fl = wb.create_sheet("Error_Flags_Overview")
+            self._write_df_to_sheet(ws_fl, _sanitize_frame(df_flags))
+
+            ws_cb = wb.create_sheet("Codebook")
+            cb_rows = []
+            seen_cb = set()
+            for sheet_lbl, frame in (
+                ("Catalog_Venues", df_catalog),
+                ("Cleaned_Publications", df_cleaned),
+                ("Audit_Summary_By_Area", df_area_summary),
+                ("Error_Flags_Overview", df_flags),
+            ):
+                for col in frame.columns:
+                    key = (sheet_lbl, col)
+                    if key in seen_cb:
+                        continue
+                    seen_cb.add(key)
+                    en_d, bg_d, dtype, unit, src = NACID_RAS_CODEBOOK_META.get(
+                        col, (col, col, "String", "-", "NACID RAS")
+                    )
+                    cb_rows.append({
+                        "Sheet": sheet_lbl,
+                        "Variable_Name": col,
+                        "Description_EN": en_d,
+                        "Description_BG": bg_d,
+                        "Data_Type": dtype,
+                        "Scale_or_Unit": unit,
+                        "Source": src,
+                    })
+            self._write_df_to_sheet(ws_cb, pd.DataFrame(cb_rows))
+
+            ws_audit = wb.create_sheet("Audit_Log")
+            self._write_df_to_sheet(
+                ws_audit,
+                pd.DataFrame([{"Audit_Parameter": k, "Value": str(v)} for k, v in run_meta.items()]),
+            )
+            wb.save(xlsx_path)
+            out_files["xlsx"] = xlsx_path
+
+        meth_path = output_dir / f"Methodology_Summary_{platform_slug}.txt"
+        meth_path.write_text(self._render_nacid_ras_methodology(run_meta, language=language), encoding="utf-8")
+        out_files["methodology"] = meth_path
+        return out_files
+
+    def _render_nacid_ras_methodology(self, meta: Dict[str, Any], language: str = "bg") -> str:
+        ver = meta.get("Software_Version", "2.1.0")
+        if language.lower().startswith("bg"):
+            return f"""ПРОТОКОЛ ЗА АВТОМАТИЗИРАНО ИЗВЛИЧАНЕ И ОДИТ ОТ НАЦИД РАС (ScienceExtreme v{ver})
+====================================================================================================
+Официален източник: Регистър за академични длъжности и дисертации (РАС) — НАЦИД (ras.nacid.bg)
+Времеви печат на извличането (UTC): {meta.get('Start_UTC')} -> {meta.get('End_UTC')}
+Избрани професионални направления (ПН): {meta.get('Research_Areas_Scope')}
+Само хабилитирани лица (професори и доценти): {meta.get('Habilitated_Only')}
+Режим на повторна обработка от кеш: {meta.get('Reprocess_Only')}
+Обработени уникални анонимизирани профили: {meta.get('Profiles_Processed')}
+Извлечени публикации (Cleaned_Publications): {meta.get('Publications_Total')}
+Уникални издания в каталога (Catalog_Venues): {meta.get('Catalog_Venues_Count')}
+Кръстосана проверка с локален НРС кеш: {meta.get('NRS_Cache_Used')}
+
+ЗАЩИТА НА ЛИЧНИТЕ ДАННИ (GDPR) И ВАЛИДАЦИЯ (ПАРСЕР v2.1):
+- В съответствие с чл. 5(1)(c) от GDPR лични имена, имейли, телефони и ЕГН/идентификатори на лица не се записват в изходните файлове; профилите се индексират единствено чрез детерминистичен SHA-256 псевдоним (Profile_Hash).
+- Всички ISSN и ISBN идентификатори се валидират по контролна цифра (модул 11 / модул 10), прилага се корпусен филтър срещу фалшиви диапазони страници и години и се отчитат флагове за качество на метаданните (вкл. FLAG_INVALID_YEAR и FLAG_MISSING_PUB_TYPE).
+- ВАЖНО ЗА ИЗСЛЕДОВАТЕЛИТЕ: Колоната Index_Claims отразява декларираните от авторите бази данни в РАС и изисква независима финална проверка в Scopus / Web of Science / НРС преди подаване на ръкопис.
+
+ЦИТИРАНЕ (APA 7):
+- Национален център за информация и документация (НАЦИД). (2026). Регистър за академични длъжности и дисертации (РАС) [Публичен регистър]. https://ras.nacid.bg/
+"""
+        return f"""AUTOMATED EXTRACTION & METADATA AUDIT PROTOCOL — NACID RAS (ScienceExtreme v{ver})
+====================================================================================================
+Official Source: Bulgarian Register of Academic Staff (RAS) — NACID (ras.nacid.bg)
+Retrieval Window (UTC): {meta.get('Start_UTC')} -> {meta.get('End_UTC')}
+Selected Research Areas (PN): {meta.get('Research_Areas_Scope')}
+Habilitated Staff Only (Professors & Docents): {meta.get('Habilitated_Only')}
+Offline Reprocess Mode: {meta.get('Reprocess_Only')}
+Anonymized Profiles Processed: {meta.get('Profiles_Processed')}
+Total Publications (Cleaned_Publications): {meta.get('Publications_Total')}
+Unique Venues Cataloged (Catalog_Venues): {meta.get('Catalog_Venues_Count')}
+Local NRS Cache Cross-Check: {meta.get('NRS_Cache_Used')}
+
+GDPR PRIVACY-BY-DESIGN & PARSER v2.1 VALIDATION:
+- Per GDPR Art. 5(1)(c), personal names, emails, telephone numbers, and UINs are never persisted in output tables; researcher profiles are keyed strictly by a deterministic SHA-256 pseudonym (Profile_Hash).
+- Extracted ISSN/ISBN codes undergo checksum verification (modulo-11 / modulo-10) alongside a corpus-confirmed bare-ISSN filter preventing page-range and year-span false positives, plus structural audit flags (including FLAG_INVALID_YEAR and FLAG_MISSING_PUB_TYPE).
+- RESEARCHER NOTICE: Index_Claims reflects author-declared indexing entries in RAS and requires independent verification in Scopus / Web of Science / NRS prior to manuscript submission.
+
+SOURCE CITATION (APA 7):
+- National Centre for Information and Documentation (NACID). (2026). Register of Academic Staff (RAS) [Public register]. https://ras.nacid.bg/
 """

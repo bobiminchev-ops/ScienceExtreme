@@ -329,6 +329,8 @@ class ScienceExtremeEngine:
             return await self._run_oecd_tourism_session(config)
         if getattr(self.connector, "platform_id", "") == "eu_tourism_dashboard":
             return await self._run_eu_tourism_dashboard_session(config)
+        if getattr(self.connector, "platform_id", "") == "nacid_ras":
+            return await self._run_nacid_ras_session(config)
 
         start_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
         filters = dict(config.get("filters", {}))
@@ -2228,5 +2230,254 @@ class ScienceExtremeEngine:
         self.log_cb(
             f"[DONE] EU Tourism Dashboard package saved: {len(df_wide)} wide rows, "
             f"{len(df_tidy)} observations across {ok_calls}/{len(selected_codes)} indicators -> {session_dir.resolve()}"
+        )
+        return exported
+
+
+    async def _run_nacid_ras_session(self, config: Dict[str, Any]) -> Dict[str, Optional[Path]]:
+        """Direct HTTPS JSON REST API session for Bulgarian NACID RAS (Zero-browser, polite single-threaded)."""
+        import json as _json
+        import random
+        from collections import defaultdict
+        from connectors.nacid_ras.connector import (
+            build_nacid_ras_dataframes,
+            load_nrs_cache,
+            load_ras_checkpoint,
+        )
+
+        start_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        out_cfg = config.get("output", {})
+        ras_cfg = dict(config.get("nacid_ras", {}))
+
+        habilitated_only = bool(ras_cfg.get("habilitated_only", True))
+        max_profiles = int(ras_cfg.get("max_profiles", 0) or 0)
+        delay_min = float(ras_cfg.get("delay_min", 0.7))
+        delay_max = max(delay_min, float(ras_cfg.get("delay_max", 1.5)))
+        timeout = int(ras_cfg.get("timeout", 60))
+        verify_ssl = bool(ras_cfg.get("verify_ssl", True))
+        nrs_cache_path = str(ras_cfg.get("nrs_cache_path") or "").strip()
+        reprocess_only = bool(ras_cfg.get("reprocess_only", False))
+        include_raw = bool(ras_cfg.get("include_raw", True))
+        page_size = int(ras_cfg.get("page_size", 25) or 25)
+
+        if out_cfg.get("resume_dir"):
+            session_dir = Path(out_cfg["resume_dir"])
+        else:
+            stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            session_dir = Path(out_cfg.get("base_dir", "outputs")) / f"ScienceExtreme_nacid_ras_{stamp}"
+        session_dir.mkdir(parents=True, exist_ok=True)
+
+        checkpoint_path = session_dir / "checkpoint_profiles.jsonl"
+        completed = load_ras_checkpoint(checkpoint_path)
+        nrs_lookup = load_nrs_cache(nrs_cache_path) if nrs_cache_path else None
+
+        self.log_cb("=== NACID RAS (РЕГИСТЪР ЗА АКАДЕМИЧНИ ДЛЪЖНОСТИ И ДИСЕРТАЦИИ) API SESSION ===")
+        self.progress_cb(0, 1, "discovery")
+        self.fraction_cb(0.03, "discovery")
+
+        api_errors: List[str] = []
+        raw_dests = [d.get("name", "") for d in config.get("destinations", []) if d.get("name")]
+        areas_scope_label = ""
+        ordered_profiles: List[Tuple[int, List[str], Dict[str, Any]]] = []
+
+        if reprocess_only:
+            if not completed:
+                raise FileNotFoundError(f"No checkpoint_profiles.jsonl found in {session_dir}")
+            self.log_cb(f"[NACID RAS] Offline reprocess mode: {len(completed)} cached profiles loaded.")
+            ordered_profiles = [(lid, areas, prof) for lid, (areas, prof) in completed.items()]
+            seen_a = sorted({a for _, areas, _ in ordered_profiles for a in areas})
+            areas_scope_label = ", ".join(seen_a) if seen_a else "Cached Checkpoint"
+        else:
+            if completed:
+                self.log_cb(f"[NACID RAS CHECKPOINT] Restored {len(completed)} previously downloaded profiles.")
+
+            # Stage 1: Resolve target research areas dynamically from RAS (with fallback map)
+            try:
+                all_areas = await self.connector.fetch_research_areas(
+                    timeout=timeout,
+                    verify_ssl=verify_ssl,
+                    delay_min=delay_min,
+                    delay_max=delay_max,
+                    log_fn=self.log_cb,
+                    stop_check=lambda: self._stop_requested,
+                )
+            except Exception as exc:
+                api_errors.append(f"ResearchArea nomenclature fallback: {exc}")
+                self.log_cb(f"[NACID RAS] Nomenclature fetch warning ({exc}); using fallback map.")
+                all_areas = list(self.connector.fallback_areas_by_code.values())
+
+            target_areas = self.connector.resolve_target_areas(raw_dests, available_areas=all_areas)
+            if not target_areas:
+                raise ValueError(
+                    "Не са разпознати валидни професионални направления за НАЦИД РАС "
+                    "(напр. 3.9., 4.4., 3.8., 3.7., 5.5., 5.1. или ALL)."
+                )
+            areas_scope_label = ", ".join(f"{a.get('code')} ({a.get('name', '')})" for a in target_areas)
+            self.log_cb(
+                f"[NACID RAS] Target areas ({len(target_areas)}): {areas_scope_label} | "
+                f"Habilitated only: {habilitated_only}"
+            )
+
+            # Stage 2: Collect deduplicated lotIds per area (single-threaded polite pacing)
+            lot_to_areas: Dict[int, List[str]] = defaultdict(list)
+            for a_idx, area in enumerate(target_areas, start=1):
+                if await self._check_pause_stop():
+                    break
+                code = self.connector.normalize_area_code(area.get("code", ""))
+                try:
+                    total_cnt, lot_ids = await self.connector.search_lot_ids_by_area(
+                        area=area,
+                        habilitated_only=habilitated_only,
+                        page_size=page_size,
+                        timeout=timeout,
+                        verify_ssl=verify_ssl,
+                        delay_min=delay_min,
+                        delay_max=delay_max,
+                        log_fn=self.log_cb,
+                        stop_check=lambda: self._stop_requested,
+                        pause_check=self._check_pause_stop,
+                    )
+                    self.log_cb(
+                        f"   [Area {a_idx}/{len(target_areas)}] {code} ({area.get('name', '')}): "
+                        f"totalCount={total_cnt}, collected={len(lot_ids)}"
+                    )
+                    for lid in lot_ids:
+                        if code not in lot_to_areas[lid]:
+                            lot_to_areas[lid].append(code)
+                except asyncio.CancelledError:
+                    break
+                except Exception as exc:
+                    api_errors.append(f"Area {code}: {exc}")
+                    self.log_cb(f"   [ERROR] Area {code}: {exc}")
+
+                self.progress_cb(a_idx, len(target_areas), "discovery")
+                self.fraction_cb(0.05 + 0.15 * (a_idx / max(1, len(target_areas))), "discovery")
+
+            unique_lots = list(lot_to_areas.keys())
+            if max_profiles > 0:
+                unique_lots = unique_lots[:max_profiles]
+
+            self.log_cb(
+                f"[NACID RAS] Queued {len(unique_lots)} unique profiles "
+                f"(already in checkpoint: {sum(1 for x in unique_lots if x in completed)})"
+            )
+
+            # Stage 3: Single-threaded polite PersonPreview extraction + live JSONL checkpoint
+            self.progress_cb(0, max(1, len(unique_lots)), "extraction")
+            pubs_running = sum(len((completed[x][1].get("publications") or [])) for x in unique_lots if x in completed)
+            done_cnt = 0
+
+            with checkpoint_path.open("a", encoding="utf-8") as ckpt:
+                for idx, lid in enumerate(unique_lots, start=1):
+                    if await self._check_pause_stop():
+                        break
+                    areas_for_lot = lot_to_areas[lid]
+                    if lid in completed:
+                        done_cnt += 1
+                        self.progress_cb(done_cnt, len(unique_lots), "extraction")
+                        self.fraction_cb(0.20 + 0.72 * (done_cnt / max(1, len(unique_lots))), "extraction")
+                        continue
+                    try:
+                        profile = await self.connector.fetch_person_preview(
+                            lot_id=lid,
+                            timeout=timeout,
+                            verify_ssl=verify_ssl,
+                            log_fn=self.log_cb,
+                            stop_check=lambda: self._stop_requested,
+                        )
+                        pubs_n = len(profile.get("publications") or [])
+                        pubs_running += pubs_n
+                        completed[lid] = (areas_for_lot, profile)
+                        ckpt.write(
+                            _json.dumps(
+                                {"lotId": lid, "searchAreas": areas_for_lot, "profile": profile},
+                                ensure_ascii=False,
+                            )
+                            + "\n"
+                        )
+                        ckpt.flush()
+                        done_cnt += 1
+                        if done_cnt == 1 or done_cnt % 10 == 0 or done_cnt == len(unique_lots):
+                            self.log_cb(
+                                f"   [{done_cnt}/{len(unique_lots)}] areas={','.join(areas_for_lot)} | "
+                                f"pubs={pubs_n} | total_pubs={pubs_running}"
+                            )
+                    except asyncio.CancelledError:
+                        break
+                    except Exception as exc:
+                        api_errors.append(f"lotId={lid}: {exc}")
+                        self.log_cb(f"   [ERROR] [{idx}/{len(unique_lots)}] profile skipped: {exc}")
+
+                    self.progress_cb(idx, len(unique_lots), "extraction")
+                    self.fraction_cb(0.20 + 0.72 * (idx / max(1, len(unique_lots))), "extraction")
+                    self.stats_cb({
+                        "ok": done_cnt,
+                        "partial": 0,
+                        "error": len(api_errors),
+                        "geo_flag": 0,
+                        "excluded": 0,
+                        "reviews": pubs_running,
+                    })
+                    if idx < len(unique_lots) and not self._stop_requested:
+                        await asyncio.sleep(random.uniform(delay_min, delay_max))
+
+            ordered_profiles = [
+                (lid, completed[lid][0], completed[lid][1])
+                for lid in unique_lots
+                if lid in completed
+            ]
+
+        # Stage 4: Build v2.1 DataFrames & Export Scientific Package
+        self.progress_cb(1, 1, "export")
+        self.fraction_cb(0.95, "export")
+        self.log_cb("=== STAGE 4: CLEANING, AUDITING (v2.1) & EXPORTING NACID RAS PACKAGE ===")
+
+        df_catalog, df_cleaned, df_raw, df_area_summary, df_flags = await asyncio.to_thread(
+            build_nacid_ras_dataframes,
+            ordered_profiles,
+            nrs_lookup,
+        )
+
+        end_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        run_meta = {
+            "Software_Name": "ScienceExtreme",
+            "Software_Version": self.SOFTWARE_VERSION,
+            "Platform": self.connector.platform_name,
+            "Data_Source": "Bulgarian NACID Register of Academic Staff (https://ras.nacid.bg/)",
+            "Start_UTC": start_utc,
+            "End_UTC": end_utc,
+            "Research_Areas_Scope": areas_scope_label,
+            "Habilitated_Only": habilitated_only,
+            "Reprocess_Only": reprocess_only,
+            "Profiles_Processed": len(ordered_profiles),
+            "Publications_Total": len(df_cleaned),
+            "Catalog_Venues_Count": len(df_catalog),
+            "NRS_Cache_Used": bool(nrs_lookup is not None),
+            "API_Errors": " | ".join(api_errors) if api_errors else "None",
+            "Browser_Session_Mode": "Direct HTTPS JSON REST API (Polite Single-Threaded, No Browser)",
+            "Privacy_Compliance_GDPR": "GDPR Art. 5(1)(c) Data Minimization - Personal names/emails/UINs excluded; SHA-256 Profile_Hash only",
+        }
+
+        exported = self.exporter.export_nacid_ras_package(
+            df_catalog=df_catalog,
+            df_cleaned=df_cleaned,
+            df_raw=df_raw,
+            df_area_summary=df_area_summary,
+            df_flags=df_flags,
+            output_dir=session_dir,
+            run_meta=run_meta,
+            export_xlsx=bool(out_cfg.get("export_xlsx", True)),
+            export_csv=bool(out_cfg.get("export_csv", True)),
+            include_raw=include_raw,
+            language=out_cfg.get("ui_language", "bg"),
+            platform_slug="nacid_ras",
+        )
+        exported["session_dir"] = session_dir
+        exported["checkpoint"] = checkpoint_path if checkpoint_path.exists() else None
+        self.progress_cb(1, 1, "done")
+        self.fraction_cb(1.0, "done")
+        self.log_cb(
+            f"[DONE] NACID RAS package saved: {len(ordered_profiles)} profiles, "
+            f"{len(df_cleaned)} publications, {len(df_catalog)} unique venues -> {session_dir.resolve()}"
         )
         return exported

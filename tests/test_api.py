@@ -23,6 +23,7 @@ ALL_CONNECTOR_IDS = (
     "nsi_bulgaria",
     "oecd_tourism",
     "eu_tourism_dashboard",
+    "nacid_ras",
 )
 
 
@@ -31,12 +32,12 @@ def test_package_metadata_and_registry():
     assert se.__doi__ == "10.5281/zenodo.25038095"
     assert se.__concept_doi__ == "10.5281/zenodo.25038094"
     connectors = se.list_connectors()
-    assert len(connectors) == 9
+    assert len(connectors) == 10
     for cid in ALL_CONNECTOR_IDS:
         assert cid in connectors
 
 
-def test_describe_connector_all_nine():
+def test_describe_connector_all_ten():
     for cid in ALL_CONNECTOR_IDS:
         info = se.describe_connector(cid)
         assert info["id"] == cid
@@ -104,6 +105,16 @@ def test_build_session_config_api_connectors():
         include_digital=False,
     )
     assert cfg_eu["eu_tourism_dashboard"]["include_digital"] is False
+
+    cfg_ras = se.build_session_config(
+        "nacid_ras",
+        destinations=["3.9.", "4.4."],
+        habilitated_only=True,
+        max_profiles=15,
+    )
+    assert [d["name"] for d in cfg_ras["destinations"]] == ["3.9.", "4.4."]
+    assert cfg_ras["nacid_ras"]["habilitated_only"] is True
+    assert cfg_ras["nacid_ras"]["max_profiles"] == 15
 
 
 def test_build_session_config_browser_and_validation():
