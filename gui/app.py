@@ -21,7 +21,7 @@ from gui.tabs.tab_classifiers import ClassifiersTab
 from gui.tabs.tab_compliance import ComplianceTab
 from gui.tabs.tab_fields import FieldsTab
 from gui.tabs.tab_run import RunTab
-from gui.tabs.tab_scope import ScopeTab
+from gui.tabs.tab_scope import API_ONLY_PLATFORMS, ScopeTab
 from gui.widgets import (
     GTBMSidebar,
     THEME_PALETTES,
@@ -142,7 +142,7 @@ class ScienceExtremeApp(ctk.CTk):
 
         self.lbl_brand = ctk.CTkLabel(
             left,
-            text="ScienceExtreme v2.0.0",
+            text="ScienceExtreme v2.1.0",
             font=ctk.CTkFont(size=19, weight="bold"),
         )
         self.lbl_brand.pack(anchor="w")
@@ -251,7 +251,7 @@ class ScienceExtremeApp(ctk.CTk):
 
     def _sync_platform_tabs(self):
         """Hide hospitality-only tabs (Fields, Classifiers, Compliance) when Eurostat Aviation is active."""
-        is_api_only = self.connector_id in ("eurostat_aviation", "eurostat_tourism", "eurostat_business", "ntr_bulgaria", "nsi_bulgaria", "oecd_tourism", "eu_tourism_dashboard")
+        is_api_only = self.connector_id in API_ONLY_PLATFORMS
         hidden_indices = {1, 2, 3} if is_api_only else set()
         buttons_dict = getattr(getattr(self.tabview, "_segmented_button", None), "_buttons_dict", {})
         for idx, tab_name in enumerate(self._tab_names):
@@ -379,7 +379,7 @@ class ScienceExtremeApp(ctk.CTk):
 
     def _start_session(self):
         scope_cfg = self.tab_scope.get_config()
-        if not scope_cfg["destinations"]:
+        if not scope_cfg["destinations"] and self.connector_id not in ("nacid_ras", "nacid_nrs"):
             messagebox.showwarning("ScienceExtreme", self.tr.t("msg_no_dest"))
             return
 
@@ -403,7 +403,7 @@ class ScienceExtremeApp(ctk.CTk):
         if self.connector_id == "google_maps" and comp_cfg["use_persistent_profile"]:
             if not messagebox.askyesno("ScienceExtreme", self.tr.t("google_start_confirm")):
                 return
-        if self.connector_id not in ("eurostat_aviation", "eurostat_tourism", "eurostat_business", "ntr_bulgaria", "nsi_bulgaria", "oecd_tourism", "eu_tourism_dashboard") and not comp_cfg["tdm_confirmed"]:
+        if self.connector_id not in API_ONLY_PLATFORMS and not comp_cfg["tdm_confirmed"]:
             messagebox.showwarning("ScienceExtreme", self.tr.t("msg_no_tdm"))
             return
 
@@ -413,7 +413,7 @@ class ScienceExtremeApp(ctk.CTk):
             return
 
         only_direct_or_named = all(d.get("is_direct_url") or d.get("is_property_search") for d in scope_cfg["destinations"])
-        if self.connector_id not in ("eurostat_aviation", "eurostat_tourism", "eurostat_business", "ntr_bulgaria", "nsi_bulgaria", "oecd_tourism", "eu_tourism_dashboard") and not only_direct_or_named and scope_cfg["filters"].get("geo_scope_mode") == "country":
+        if self.connector_id not in API_ONLY_PLATFORMS and not only_direct_or_named and scope_cfg["filters"].get("geo_scope_mode") == "country":
             planned = expand_destinations_for_scope(
                 destinations=scope_cfg["destinations"],
                 geo_scope_mode="country",
@@ -429,6 +429,20 @@ class ScienceExtremeApp(ctk.CTk):
             if not messagebox.askyesno(self.tr.t("msg_extreme_title"), confirm_msg):
                 return
 
+        ras_cfg = self.tab_scope.get_nacid_ras_config()
+        if (
+            self.connector_id == "nacid_ras"
+            and not ras_cfg.get("reprocess_only")
+            and (int(ras_cfg.get("max_profiles") or 0) == 0 or int(ras_cfg.get("max_profiles") or 0) > 25)
+        ):
+            area_names = ", ".join(d.get("name", "") for d in scope_cfg["destinations"]) or "6 default areas (config/nacid_areas.json)"
+            hab_lbl = "Yes" if ras_cfg.get("habilitated_only", True) else "No"
+            if self.tr.lang == "bg":
+                hab_lbl = "Да" if ras_cfg.get("habilitated_only", True) else "Не"
+            ras_msg = self.tr.t("msg_ras_live_body").format(areas=area_names, hab=hab_lbl)
+            if not messagebox.askyesno(self.tr.t("msg_ras_live_title"), ras_msg):
+                return
+
         full_config = {
             "destinations": scope_cfg["destinations"],
             "filters": scope_cfg["filters"],
@@ -439,6 +453,8 @@ class ScienceExtremeApp(ctk.CTk):
             "nsi": self.tab_scope.get_nsi_config(),
             "oecd_tourism": self.tab_scope.get_oecd_tourism_config(),
             "eu_tourism_dashboard": self.tab_scope.get_eu_tourism_dashboard_config(),
+            "nacid_ras": ras_cfg,
+            "nacid_nrs": self.tab_scope.get_nacid_nrs_config(),
             "selected_fields": self.tab_fields.get_selected_fields(),
             "review_extreme": self.tab_fields.get_review_config(),
             "classifiers": self.tab_classifiers.get_config(),
@@ -519,7 +535,7 @@ class ScienceExtremeApp(ctk.CTk):
 def launch():
     if sys.platform.startswith("win"):
         try:
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("GTBMLabs.ScienceExtreme.2.0.0")
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("GTBMLabs.ScienceExtreme.2.1.0")
         except Exception:
             pass
     app = ScienceExtremeApp(initial_lang="bg", initial_theme="dark")

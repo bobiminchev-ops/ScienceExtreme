@@ -1,7 +1,9 @@
 """Tab 1: Scope, Destinations, 4-Tier Geographic Filter & Temporal Window."""
 
+import asyncio
 import csv
 import re
+import threading
 from datetime import date, timedelta
 from pathlib import Path
 from tkinter import filedialog
@@ -11,7 +13,21 @@ import customtkinter as ctk
 
 from core.geo_scope import GEO_SCOPE_MODES, load_bg_geo_directory, parse_destination_line
 from gui.widgets import PlatformBadgeWidget, ScrollableDropdownCombo, reset_scroll_position
+from connectors.nacid_nrs.connector import NACIDNRSConnector
+from connectors.nacid_ras.connector import NACIDRASConnector
 from connectors.ntr_bulgaria.connector import NTRBulgariaConnector
+
+API_ONLY_PLATFORMS = (
+    "eurostat_aviation",
+    "eurostat_tourism",
+    "eurostat_business",
+    "ntr_bulgaria",
+    "nsi_bulgaria",
+    "oecd_tourism",
+    "eu_tourism_dashboard",
+    "nacid_ras",
+    "nacid_nrs",
+)
 
 
 SORT_KEYS = ["stars_desc", "price_asc", "rating_desc", "distance_asc", "default"]
@@ -27,6 +43,8 @@ class ScopeTab(ctk.CTkScrollableFrame):
         self._preset_map: Dict[str, Dict[str, Any]] = {}
         self._all_preset_labels: List[str] = []
         self._ntr_conn = NTRBulgariaConnector()
+        self._ras_conn = NACIDRASConnector()
+        self._nrs_conn = NACIDNRSConnector()
         self._ntr_type_label_to_val: Dict[str, str] = {}
         self._platform_id = "booking"
         self._theme_name = "dark"
@@ -627,6 +645,112 @@ class ScopeTab(ctk.CTkScrollableFrame):
         )
         self.lbl_eutd_note.pack(anchor="w", padx=12, pady=(2, 10))
 
+        # Dedicated NACID RAS (НАЦИД РАС — Ползвани списания) controls card (Platform #10)
+        self.lbl_ras_title = ctk.CTkLabel(self, font=ctk.CTkFont(size=14, weight="bold"))
+        self.ras_frame = ctk.CTkFrame(self)
+
+        ras_p1 = ctk.CTkFrame(self.ras_frame, fg_color="transparent")
+        ras_p1.pack(fill="x", padx=12, pady=(10, 4))
+        self.btn_ras_default6 = ctk.CTkButton(
+            ras_p1, width=450, fg_color="#0F766E", hover_color="#115E59", command=self._load_ras_default6
+        )
+        self.btn_ras_default6.pack(side="left", padx=(0, 8))
+
+        ras_p2 = ctk.CTkFrame(self.ras_frame, fg_color="transparent")
+        ras_p2.pack(fill="x", padx=12, pady=(2, 6))
+        self.btn_ras_core2 = ctk.CTkButton(ras_p2, width=290, command=self._load_ras_core2)
+        self.btn_ras_core2.pack(side="left", padx=(0, 8))
+        self.btn_ras_all = ctk.CTkButton(
+            ras_p2, width=250, fg_color="#555555", hover_color="#444444", command=self._load_ras_all
+        )
+        self.btn_ras_all.pack(side="left")
+
+        self.var_ras_habilitated = ctk.BooleanVar(value=True)
+        self.chk_ras_habilitated = ctk.CTkCheckBox(self.ras_frame, variable=self.var_ras_habilitated)
+        self.chk_ras_habilitated.pack(anchor="w", padx=12, pady=(6, 3))
+
+        self.var_ras_reprocess = ctk.BooleanVar(value=False)
+        self.chk_ras_reprocess = ctk.CTkCheckBox(self.ras_frame, variable=self.var_ras_reprocess)
+        self.chk_ras_reprocess.pack(anchor="w", padx=12, pady=(2, 3))
+
+        self.var_ras_include_raw = ctk.BooleanVar(value=True)
+        self.chk_ras_include_raw = ctk.CTkCheckBox(self.ras_frame, variable=self.var_ras_include_raw)
+        self.chk_ras_include_raw.pack(anchor="w", padx=12, pady=(2, 6))
+
+        ras_cap_row = ctk.CTkFrame(self.ras_frame, fg_color="transparent")
+        ras_cap_row.pack(fill="x", padx=12, pady=4)
+        self.lbl_ras_max_profiles = ctk.CTkLabel(ras_cap_row, width=240, anchor="w")
+        self.lbl_ras_max_profiles.pack(side="left")
+        self.ent_ras_max_profiles = ctk.CTkEntry(ras_cap_row, width=90)
+        self.ent_ras_max_profiles.insert(0, "0")
+        self.ent_ras_max_profiles.pack(side="left", padx=(6, 0))
+
+        ras_nrs_row = ctk.CTkFrame(self.ras_frame, fg_color="transparent")
+        ras_nrs_row.pack(fill="x", padx=12, pady=(2, 6))
+        self.lbl_ras_nrs_cache = ctk.CTkLabel(ras_nrs_row, width=240, anchor="w")
+        self.lbl_ras_nrs_cache.pack(side="left")
+        self.ent_ras_nrs_cache = ctk.CTkEntry(ras_nrs_row, placeholder_text="nrs_cache.json")
+        self.ent_ras_nrs_cache.pack(side="left", fill="x", expand=True, padx=(6, 8))
+        self.btn_ras_browse_nrs = ctk.CTkButton(ras_nrs_row, width=92, command=self._browse_ras_nrs_cache)
+        self.btn_ras_browse_nrs.pack(side="left")
+
+        self.lbl_ras_note = ctk.CTkLabel(
+            self.ras_frame, text_color="gray", wraplength=760, justify="left", font=ctk.CTkFont(size=12)
+        )
+        self.lbl_ras_note.pack(anchor="w", padx=12, pady=(2, 10))
+
+        # Dedicated NACID NRS (НАЦИД НРС — Национален референтен списък) controls card (Platform #11)
+        self.lbl_nrs_title = ctk.CTkLabel(self, font=ctk.CTkFont(size=14, weight="bold"))
+        self.nrs_frame = ctk.CTkFrame(self)
+
+        nrs_p1 = ctk.CTkFrame(self.nrs_frame, fg_color="transparent")
+        nrs_p1.pack(fill="x", padx=12, pady=(10, 4))
+        self.btn_nrs_all = ctk.CTkButton(
+            nrs_p1, width=230, fg_color="#0F766E", hover_color="#115E59", command=self._load_nrs_all
+        )
+        self.btn_nrs_all.pack(side="left", padx=(0, 8))
+        self.btn_nrs_areas = ctk.CTkButton(nrs_p1, width=320, command=self._load_nrs_areas)
+        self.btn_nrs_areas.pack(side="left", padx=(0, 8))
+        self.btn_nrs_probe = ctk.CTkButton(
+            nrs_p1, width=185, fg_color="#1D4ED8", hover_color="#1E40AF", command=self._probe_nrs_availability
+        )
+        self.btn_nrs_probe.pack(side="left")
+
+        self.lbl_nrs_probe_status = ctk.CTkLabel(
+            self.nrs_frame, text="", text_color="#38BDF8", wraplength=760, justify="left", font=ctk.CTkFont(size=12, weight="bold")
+        )
+        self.lbl_nrs_probe_status.pack(anchor="w", padx=12, pady=(2, 4))
+
+        self.var_nrs_active_only = ctk.BooleanVar(value=False)
+        self.chk_nrs_active_only = ctk.CTkCheckBox(self.nrs_frame, variable=self.var_nrs_active_only)
+        self.chk_nrs_active_only.pack(anchor="w", padx=12, pady=(4, 3))
+
+        self.var_nrs_probe = ctk.BooleanVar(value=True)
+        self.chk_nrs_probe = ctk.CTkCheckBox(self.nrs_frame, variable=self.var_nrs_probe)
+        self.chk_nrs_probe.pack(anchor="w", padx=12, pady=(2, 3))
+
+        self.var_nrs_fallback = ctk.BooleanVar(value=True)
+        self.chk_nrs_fallback = ctk.CTkCheckBox(self.nrs_frame, variable=self.var_nrs_fallback)
+        self.chk_nrs_fallback.pack(anchor="w", padx=12, pady=(2, 3))
+
+        self.var_nrs_cache_only = ctk.BooleanVar(value=False)
+        self.chk_nrs_cache_only = ctk.CTkCheckBox(self.nrs_frame, variable=self.var_nrs_cache_only)
+        self.chk_nrs_cache_only.pack(anchor="w", padx=12, pady=(2, 6))
+
+        nrs_cache_row = ctk.CTkFrame(self.nrs_frame, fg_color="transparent")
+        nrs_cache_row.pack(fill="x", padx=12, pady=(2, 6))
+        self.lbl_nrs_cache_path = ctk.CTkLabel(nrs_cache_row, width=240, anchor="w")
+        self.lbl_nrs_cache_path.pack(side="left")
+        self.ent_nrs_cache_path = ctk.CTkEntry(nrs_cache_row, placeholder_text="nrs_cache.json")
+        self.ent_nrs_cache_path.pack(side="left", fill="x", expand=True, padx=(6, 8))
+        self.btn_nrs_browse_cache = ctk.CTkButton(nrs_cache_row, width=92, command=self._browse_nrs_cache_path)
+        self.btn_nrs_browse_cache.pack(side="left")
+
+        self.lbl_nrs_note = ctk.CTkLabel(
+            self.nrs_frame, text_color="gray", wraplength=760, justify="left", font=ctk.CTkFont(size=12)
+        )
+        self.lbl_nrs_note.pack(anchor="w", padx=12, pady=(2, 10))
+
         self.refresh_texts()
 
 
@@ -933,6 +1057,109 @@ class ScopeTab(ctk.CTkScrollableFrame):
             "include_descriptors": bool(self.var_eutd_desc.get()),
         }
 
+    def _load_ras_default6(self):
+        lines = []
+        for item in self._ras_conn.default_areas:
+            code = item.get("code", "")
+            lbl = item.get("name_bg") if self.tr.lang == "bg" else item.get("name_en", "")
+            if code:
+                lines.append(f"{code};{lbl};bg")
+        if not lines:
+            lines = [
+                "3.9.;Туризъм;bg",
+                "4.4.;Науки за земята;bg",
+                "3.8.;Икономика;bg",
+                "3.7.;Администрация и управление;bg",
+                "5.5.;Транспорт, корабоплаване и авиация;bg",
+                "5.1.;Машинно инженерство;bg",
+            ]
+        self.dest_text.delete("1.0", "end")
+        self.dest_text.insert("1.0", "\n".join(lines))
+
+    def _load_ras_core2(self):
+        self.dest_text.delete("1.0", "end")
+        self.dest_text.insert(
+            "1.0",
+            "3.9.;Туризъм;bg\n4.4.;Науки за земята;bg",
+        )
+
+    def _load_ras_all(self):
+        self.dest_text.delete("1.0", "end")
+        self.dest_text.insert("1.0", "ALL;Всички професионални направления (РАС);bg")
+
+    def _browse_ras_nrs_cache(self):
+        path = filedialog.askopenfilename(filetypes=[("JSON cache", "*.json"), ("All files", "*.*")])
+        if path:
+            self.ent_ras_nrs_cache.delete(0, "end")
+            self.ent_ras_nrs_cache.insert(0, path)
+
+    def get_nacid_ras_config(self) -> Dict[str, Any]:
+        try:
+            max_p = max(0, int(self.ent_ras_max_profiles.get().strip()))
+        except ValueError:
+            max_p = 0
+        return {
+            "habilitated_only": bool(self.var_ras_habilitated.get()),
+            "reprocess_only": bool(self.var_ras_reprocess.get()),
+            "include_raw": bool(self.var_ras_include_raw.get()),
+            "max_profiles": max_p,
+            "nrs_cache_path": self.ent_ras_nrs_cache.get().strip(),
+        }
+
+    def _load_nrs_all(self):
+        self.dest_text.delete("1.0", "end")
+        self.dest_text.insert("1.0", "ALL;Всички издания в НРС;bg")
+
+    def _load_nrs_areas(self):
+        self.dest_text.delete("1.0", "end")
+        self.dest_text.insert("1.0", "3.9.;Туризъм;bg\n3.8.;Икономика;bg\n4.4.;Науки за земята;bg")
+
+    def _browse_nrs_cache_path(self):
+        path = filedialog.askopenfilename(filetypes=[("JSON cache", "*.json"), ("All files", "*.*")])
+        if path:
+            self.ent_nrs_cache_path.delete(0, "end")
+            self.ent_nrs_cache_path.insert(0, path)
+
+    def _probe_nrs_availability(self):
+        self.btn_nrs_probe.configure(state="disabled")
+        self.lbl_nrs_probe_status.configure(text=self.tr.t("nrs_probe_checking"), text_color="#38BDF8")
+
+        def _worker():
+            try:
+                res = asyncio.run(self._nrs_conn.probe_availability(timeout=15))
+            except Exception as exc:
+                res = {"available": False, "message": str(exc)}
+
+            def _apply():
+                self.btn_nrs_probe.configure(state="normal")
+                msg = res.get("message") or ""
+                if res.get("available"):
+                    self.lbl_nrs_probe_status.configure(
+                        text=self.tr.t("nrs_probe_ok").format(msg=msg),
+                        text_color="#2E7D32",
+                    )
+                else:
+                    self.lbl_nrs_probe_status.configure(
+                        text=self.tr.t("nrs_probe_err").format(msg=msg),
+                        text_color="#F87171",
+                    )
+
+            try:
+                self.after(0, _apply)
+            except Exception:
+                pass
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def get_nacid_nrs_config(self) -> Dict[str, Any]:
+        return {
+            "active_only": bool(self.var_nrs_active_only.get()),
+            "probe_before_fetch": bool(self.var_nrs_probe.get()),
+            "fallback_to_cache_on_unavailable": bool(self.var_nrs_fallback.get()),
+            "use_cache_only": bool(self.var_nrs_cache_only.get()),
+            "cache_path": self.ent_nrs_cache_path.get().strip(),
+        }
+
     def set_platform(self, platform_id: str):
         prev = self._platform_id
         self._platform_id = platform_id
@@ -950,6 +1177,8 @@ class ScopeTab(ctk.CTkScrollableFrame):
             self.lbl_nsi_title, self.nsi_frame,
             self.lbl_oecd_title, self.oecd_frame,
             self.lbl_eutd_title, self.eutd_frame,
+            self.lbl_ras_title, self.ras_frame,
+            self.lbl_nrs_title, self.nrs_frame,
         ):
             w.pack_forget()
 
@@ -966,6 +1195,9 @@ class ScopeTab(ctk.CTkScrollableFrame):
             or ("ALL_EU;" in cur_txt)
             or ("ALL;Всички ОИСР" in cur_txt)
             or ("EU27_2020;" in cur_txt and "BG;" in cur_txt)
+            or ("3.9.;" in cur_txt and "4.4.;" in cur_txt)
+            or ("ALL;Всички професионални направления (РАС)" in cur_txt)
+            or ("ALL;Всички издания в НРС" in cur_txt)
             or cur_txt in ("Бургас;Община Бургас;bg", "Област Бургас;Област Бургас;bg", "ALL;Цяла България;bg")
         )
 
@@ -1004,6 +1236,16 @@ class ScopeTab(ctk.CTkScrollableFrame):
             self.ntr_frame.pack(fill="x", padx=12, pady=(0, 12))
             if is_default_text:
                 self._load_ntr_burgas_mun()
+        elif platform_id == "nacid_ras":
+            self.lbl_ras_title.pack(anchor="w", padx=12, pady=(4, 4))
+            self.ras_frame.pack(fill="x", padx=12, pady=(0, 12))
+            if is_default_text:
+                self._load_ras_default6()
+        elif platform_id == "nacid_nrs":
+            self.lbl_nrs_title.pack(anchor="w", padx=12, pady=(4, 4))
+            self.nrs_frame.pack(fill="x", padx=12, pady=(0, 12))
+            if is_default_text:
+                self._load_nrs_all()
         else:
             self.lbl_prop_search.pack(anchor="w", padx=12, pady=(4, 4))
             self.prop_search_frame.pack(fill="x", padx=12, pady=(0, 10))
@@ -1013,7 +1255,7 @@ class ScopeTab(ctk.CTkScrollableFrame):
             self.types_frame.pack(fill="x", padx=12, pady=(0, 10))
             self.lbl_params_title.pack(anchor="w", padx=12, pady=(4, 4))
             self.grid_frame.pack(fill="x", padx=12, pady=(0, 12))
-            if prev in ("eurostat_aviation", "eurostat_tourism", "eurostat_business", "ntr_bulgaria", "nsi_bulgaria", "oecd_tourism", "eu_tourism_dashboard") and is_default_text:
+            if prev in API_ONLY_PLATFORMS and is_default_text:
                 self.dest_text.delete("1.0", "end")
                 self.dest_text.insert("1.0", "Burgas;Големи градски центрове;bg\nStara Zagora;Големи градски центрове;bg")
         self.cmb_bg_preset.close_dropdown()
@@ -1241,6 +1483,12 @@ class ScopeTab(ctk.CTkScrollableFrame):
         elif self._platform_id == "ntr_bulgaria":
             self.lbl_dest_title.configure(text=t("ntr_dest_title"))
             self.lbl_dest_hint.configure(text=t("ntr_dest_hint"))
+        elif self._platform_id == "nacid_ras":
+            self.lbl_dest_title.configure(text=t("ras_dest_title"))
+            self.lbl_dest_hint.configure(text=t("ras_dest_hint"))
+        elif self._platform_id == "nacid_nrs":
+            self.lbl_dest_title.configure(text=t("nrs_dest_title"))
+            self.lbl_dest_hint.configure(text=t("nrs_dest_hint"))
         else:
             self.lbl_dest_title.configure(text=t("scope_dest_title"))
             self.lbl_dest_hint.configure(text=t("scope_dest_hint"))
@@ -1304,6 +1552,28 @@ class ScopeTab(ctk.CTkScrollableFrame):
         self.chk_eutd_soe.configure(text=t("eutd_blk_soe"))
         self.chk_eutd_desc.configure(text=t("eutd_blk_desc"))
         self.lbl_eutd_note.configure(text=t("eutd_note"))
+        self.lbl_ras_title.configure(text=t("ras_params_title"))
+        self.btn_ras_default6.configure(text=t("ras_btn_default6"))
+        self.btn_ras_core2.configure(text=t("ras_btn_core2"))
+        self.btn_ras_all.configure(text=t("ras_btn_all"))
+        self.chk_ras_habilitated.configure(text=t("ras_habilitated_chk"))
+        self.chk_ras_reprocess.configure(text=t("ras_reprocess_chk"))
+        self.chk_ras_include_raw.configure(text=t("ras_include_raw_chk"))
+        self.lbl_ras_max_profiles.configure(text=t("ras_max_profiles_lbl"))
+        self.lbl_ras_nrs_cache.configure(text=t("ras_nrs_cache_lbl"))
+        self.btn_ras_browse_nrs.configure(text=t("run_browse"))
+        self.lbl_ras_note.configure(text=t("ras_note"))
+        self.lbl_nrs_title.configure(text=t("nrs_params_title"))
+        self.btn_nrs_all.configure(text=t("nrs_btn_all"))
+        self.btn_nrs_areas.configure(text=t("nrs_btn_areas"))
+        self.btn_nrs_probe.configure(text=t("nrs_probe_btn"))
+        self.chk_nrs_active_only.configure(text=t("nrs_active_only_chk"))
+        self.chk_nrs_probe.configure(text=t("nrs_probe_chk"))
+        self.chk_nrs_fallback.configure(text=t("nrs_fallback_chk"))
+        self.chk_nrs_cache_only.configure(text=t("nrs_cache_only_chk"))
+        self.lbl_nrs_cache_path.configure(text=t("nrs_cache_path_lbl"))
+        self.btn_nrs_browse_cache.configure(text=t("run_browse"))
+        self.lbl_nrs_note.configure(text=t("nrs_note"))
         self.lbl_ntr_title.configure(text=t("ntr_params_title"))
         self.btn_ntr_burgas.configure(text=t("ntr_btn_burgas_mun"))
         self.btn_ntr_burgas_prov.configure(text=t("ntr_btn_burgas_prov"))
@@ -1383,7 +1653,7 @@ class ScopeTab(ctk.CTkScrollableFrame):
         destinations: List[Dict[str, Any]] = []
         raw_prop_search = (
             self.ent_prop_search.get().strip()
-            if self._platform_id not in ("eurostat_aviation", "eurostat_tourism", "eurostat_business", "ntr_bulgaria", "nsi_bulgaria", "oecd_tourism", "eu_tourism_dashboard")
+            if self._platform_id not in API_ONLY_PLATFORMS
             else ""
         )
         if raw_prop_search:
