@@ -318,7 +318,7 @@ class RunTab(ctk.CTkFrame):
 
     def set_platform(self, platform_id: str) -> None:
         self._platform_id = platform_id or "booking"
-        is_api_only = self._platform_id in ("ntr_bulgaria", "eurostat_aviation", "eurostat_tourism", "eurostat_business", "nsi_bulgaria", "oecd_tourism", "eu_tourism_dashboard")
+        is_api_only = self._platform_id in ("ntr_bulgaria", "eurostat_aviation", "eurostat_tourism", "eurostat_business", "nsi_bulgaria", "oecd_tourism", "eu_tourism_dashboard", "nacid_ras", "nacid_nrs")
         # Repack stats_row2 cleanly in exact left-to-right order
         for w in (self.lbl_geo, self.lbl_excluded, self.lbl_reviews, self.lbl_err):
             w.pack_forget()
@@ -334,6 +334,10 @@ class RunTab(ctk.CTkFrame):
         t = self.tr.t
         if self._platform_id == "ntr_bulgaria":
             rev_lbl = t("stat_ntr_dossiers")
+        elif self._platform_id == "nacid_ras":
+            rev_lbl = t("stat_ras_publications")
+        elif self._platform_id == "nacid_nrs":
+            rev_lbl = t("stat_nrs_editions")
         elif self._platform_id in ("eurostat_aviation", "eurostat_tourism", "eurostat_business", "nsi_bulgaria", "oecd_tourism", "eu_tourism_dashboard"):
             rev_lbl = t("stat_eu_observations")
         else:
@@ -369,6 +373,12 @@ class RunTab(ctk.CTkFrame):
         elif self._platform_id == "eu_tourism_dashboard":
             self.chk_xlsx.configure(text=t("run_xlsx_chk_eutd"))
             self.chk_csv.configure(text=t("run_csv_chk_eutd"))
+        elif self._platform_id == "nacid_ras":
+            self.chk_xlsx.configure(text=t("run_xlsx_chk_ras"))
+            self.chk_csv.configure(text=t("run_csv_chk_ras"))
+        elif self._platform_id == "nacid_nrs":
+            self.chk_xlsx.configure(text=t("run_xlsx_chk_nrs"))
+            self.chk_csv.configure(text=t("run_csv_chk_nrs"))
         else:
             self.chk_xlsx.configure(text=t("run_xlsx_chk"))
             self.chk_csv.configure(text=t("run_csv_chk"))
