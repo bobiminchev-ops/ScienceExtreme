@@ -694,7 +694,7 @@ class ScientificExporter:
 
                 ws_gt.append(gt_headers)
                 for idx in sample_indices:
-                    r = records[idx]
+                    r = public_rows[idx]
                     rec_id = f"{anon_prefix}{idx + 1:0{pad_width}d}"
                     row_out = []
                     for col in gt_headers:
