@@ -1,6 +1,6 @@
 ![ScienceExtreme — Scientific Research Platform for Hospitality, Tourisum & Academic Data](assets/banner.jpg)
 
-# ScienceExtreme — Scientific Research Platform for Hospitality & Tourism
+# ScienceExtreme — Scientific Research Platform for Hospitality, Tourisum & Academic Data
 
 [![Downloads](https://img.shields.io/github/downloads/bobiminchev-ops/ScienceExtreme/total?style=for-the-badge&logo=github&label=DOWNLOADS&color=0891B2)](https://github.com/bobiminchev-ops/ScienceExtreme/releases)
 
