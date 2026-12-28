@@ -1,4 +1,4 @@
-![ScienceExtreme — Scientific Research Platform for Hospitality & Tourism](assets/banner.jpg)
+![ScienceExtreme — Scientific Research Platform for Hospitality, Tourisum & Academic Data](assets/banner.jpg)
 
 # ScienceExtreme — Scientific Research Platform for Hospitality & Tourism
 
