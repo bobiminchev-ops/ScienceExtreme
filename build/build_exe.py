@@ -29,6 +29,7 @@ REQUIRED_MODULES = [
     ("playwright", "playwright"),
     ("certifi", "certifi"),
     ("PIL", "Pillow"),
+    ("stdnum", "python-stdnum"),
 ]
 
 
@@ -77,6 +78,7 @@ def build(onefile: bool = True):
         "--collect-all", "customtkinter",
         "--collect-all", "playwright",
         "--collect-data", "certifi",
+        "--collect-data", "stdnum",
         "--hidden-import", "customtkinter",
         "--hidden-import", "certifi",
         "--hidden-import", "openpyxl",
@@ -86,6 +88,9 @@ def build(onefile: bool = True):
         "--hidden-import", "PIL",
         "--hidden-import", "PIL.Image",
         "--hidden-import", "PIL.ImageTk",
+        "--hidden-import", "stdnum",
+        "--hidden-import", "stdnum.isbn",
+        "--hidden-import", "stdnum.issn",
     ]
 
     if icon_path.exists():

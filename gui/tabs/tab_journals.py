@@ -10,6 +10,7 @@ from typing import Callable, Dict, List, Optional
 import customtkinter as ctk
 import pandas as pd
 
+from core.isbn_utils import extract_copyable_id, repair_isbn_in_dataframe
 from core.nacid_catalog_browser import (
     INDEX_PRESET_KEYS,
     SORT_OPTIONS,
@@ -124,6 +125,17 @@ class JournalsTab(ctk.CTkFrame):
             act_row, width=190, state="disabled", command=self._export_filtered
         )
         self.btn_export.pack(side="left", padx=(0, 6))
+
+        self.btn_fix_isbn = ctk.CTkButton(
+            act_row,
+            width=150,
+            fg_color="#B45309",
+            hover_color="#92400E",
+            text_color="#FFFFFF",
+            state="disabled",
+            command=self._repair_isbns,
+        )
+        self.btn_fix_isbn.pack(side="left", padx=(0, 6))
 
         self.btn_reset = ctk.CTkButton(
             act_row, width=125, fg_color=p["btn_secondary"], hover_color=p["btn_secondary_hover"], command=self._reset_filters
@@ -381,6 +393,7 @@ class JournalsTab(ctk.CTkFrame):
         self._area_values = ["ALL"] + opts["areas"]
         self._nrs_values = ["ALL"] + opts["nrs_statuses"]
         self._refresh_dropdown_values()
+        self.btn_fix_isbn.configure(state="normal" if not self._df_full.empty else "disabled")
         self._apply_filters()
         self._update_source_label()
         return True
@@ -562,6 +575,22 @@ class JournalsTab(ctk.CTkFrame):
 
         self.lbl_detail_body.configure(text=self.tr.t("jrn_detail_hint"))
 
+    def _repair_isbns(self) -> None:
+        if self._df_full.empty:
+            return
+        updated, stats = repair_isbn_in_dataframe(self._df_full, target_columns=["Primary_ID"])
+        self._df_full = updated
+        self._apply_filters()
+        msg = self.tr.t("isbn_fix_report").format(
+            fixed=stats["fixed"],
+            ok=stats["already_ok"],
+            invalid=stats["invalid"],
+        )
+        if not stats.get("stdnum_available", True):
+            msg += f"\n{self.tr.t('isbn_fix_no_stdnum')}"
+        self.lbl_detail_title.configure(text=f"{self.tr.t('jrn_detail_title')} — {msg}")
+        messagebox.showinfo("ScienceExtreme", msg)
+
     def _on_row_select(self, _event=None) -> None:
         sel = self.tree.selection()
         if not sel:
@@ -570,8 +599,18 @@ class JournalsTab(ctk.CTkFrame):
         if not rec:
             return
         self._selected_record = rec
-        has_id = bool(str(rec.get("ISSN_All") or rec.get("Primary_ID") or "").strip())
-        self.btn_copy_issn.configure(state="normal" if has_id else "disabled")
+        code, kind, _valid = extract_copyable_id(
+            primary_id=rec.get("Primary_ID", ""),
+            issn_all=rec.get("ISSN_All", ""),
+        )
+        self.btn_copy_issn.configure(state="normal" if code else "disabled")
+        if kind == "ISBN":
+            self.btn_copy_issn.configure(text=self.tr.t("jrn_btn_copy_isbn"))
+        elif kind == "ISSN":
+            self.btn_copy_issn.configure(text=self.tr.t("jrn_btn_copy_issn"))
+        else:
+            self.btn_copy_issn.configure(text=self.tr.t("jrn_btn_copy_id"))
+        self.lbl_detail_title.configure(text=self.tr.t("jrn_detail_title"))
         self._render_selected_detail()
 
     def _render_selected_detail(self) -> None:
@@ -580,10 +619,14 @@ class JournalsTab(ctk.CTkFrame):
             return
         r = self._selected_record
         t = self.tr.t
+        display_id = str(r.get("ISSN_All") or r.get("Primary_ID") or "—")
+        raw_id = str(r.get("Primary_ID_Raw") or "").strip()
+        if raw_id and raw_id != str(r.get("Primary_ID") or "").strip():
+            display_id = f"{display_id}  ({t('isbn_raw_label')}: {raw_id})"
         detail_txt = t("jrn_detail_template").format(
             venue=r.get("Venue_Sample_Name") or "—",
             publisher=r.get("Publisher_Sample") or "—",
-            issn=r.get("ISSN_All") or r.get("Primary_ID") or "—",
+            issn=display_id,
             areas=r.get("Research_Areas") or "—",
             mni_cnt=int(r.get("MNI_Recognized_Count") or 0),
             mni_ind=r.get("MNI_Indicators") or "—",
@@ -596,14 +639,19 @@ class JournalsTab(ctk.CTkFrame):
     def _copy_selected_issn(self) -> None:
         if not self._selected_record:
             return
-        raw = str(self._selected_record.get("ISSN_All") or self._selected_record.get("Primary_ID") or "").strip()
-        if raw.startswith("ISSN:"):
-            raw = raw[5:]
-        if not raw:
+        code, _kind, is_valid = extract_copyable_id(
+            primary_id=self._selected_record.get("Primary_ID", ""),
+            issn_all=self._selected_record.get("ISSN_All", ""),
+        )
+        if not code:
             return
         self.clipboard_clear()
-        self.clipboard_append(raw)
-        self.lbl_detail_title.configure(text=f"{self.tr.t('jrn_detail_title')} — {self.tr.t('cite_copied')} ({raw})")
+        self.clipboard_append(code)
+        if not is_valid:
+            status = self.tr.t("isbn_copied_invalid").format(code=code)
+        else:
+            status = f"{self.tr.t('cite_copied')} ({code})"
+        self.lbl_detail_title.configure(text=f"{self.tr.t('jrn_detail_title')} — {status}")
 
     def _export_filtered(self) -> None:
         if self._df_filtered.empty:
@@ -647,6 +695,7 @@ class JournalsTab(ctk.CTkFrame):
         self.btn_load.configure(text=t("jrn_btn_load"))
         self.btn_latest.configure(text=t("jrn_btn_latest"))
         self.btn_export.configure(text=t("jrn_btn_export"))
+        self.btn_fix_isbn.configure(text=t("isbn_btn_fix"))
         self.btn_reset.configure(text=t("jrn_btn_reset"))
         self.lbl_query.configure(text=t("jrn_lbl_query"))
         self.lbl_issn.configure(text=t("jrn_lbl_issn"))

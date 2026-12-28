@@ -140,7 +140,15 @@ def normalize_catalog_dataframe(df: pd.DataFrame) -> pd.DataFrame:
         )
 
     out["In_NRS"] = out["In_NRS"].replace("", "NOT_CHECKED")
-    return out[list(CATALOG_COLUMNS)].reset_index(drop=True)
+    extra_raw_cols = [c for c in out.columns if str(c).endswith("_Raw") and c not in CATALOG_COLUMNS]
+    for rc in extra_raw_cols:
+        out[rc] = out[rc].fillna("").astype(str).str.strip()
+    ordered_cols = list(CATALOG_COLUMNS)
+    if "Primary_ID_Raw" in extra_raw_cols:
+        idx_pid = ordered_cols.index("Primary_ID") + 1
+        ordered_cols.insert(idx_pid, "Primary_ID_Raw")
+        extra_raw_cols = [c for c in extra_raw_cols if c != "Primary_ID_Raw"]
+    return out[ordered_cols + extra_raw_cols].reset_index(drop=True)
 
 
 def load_catalog_venues(source_path: Union[str, Path]) -> Tuple[pd.DataFrame, Path]:
@@ -302,7 +310,8 @@ def filter_catalog_venues(
         issn_compact = re.sub(r"[\-\s]", "", issn_clean)
 
         def _has_issn(row: pd.Series) -> bool:
-            blob = f"{row['Primary_ID']} {row['ISSN_All']}".lower()
+            raw_id = row["Primary_ID_Raw"] if "Primary_ID_Raw" in row.index else ""
+            blob = f"{row['Primary_ID']} {row['ISSN_All']} {raw_id}".lower()
             blob_compact = re.sub(r"[\-\s]", "", blob)
             return (issn_clean in blob) or (bool(issn_compact) and issn_compact in blob_compact)
 
