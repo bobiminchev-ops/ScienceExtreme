@@ -1,6 +1,6 @@
-![ScienceExtreme — Научна платформа за изследвания в туризма и хотелиерството](assets/banner.jpg)
+![ScienceExtreme — Научна платформа за изследвания в туризма, хотелиерството и академични данни](assets/banner.jpg)
 
-# ScienceExtreme — Научна платформа за изследвания в туризма и хотелиерството
+# ScienceExtreme — Научна платформа за изследвания в туризма, хотелиерството и академични данни
 
 [![Downloads](https://img.shields.io/github/downloads/bobiminchev-ops/ScienceExtreme/total?style=for-the-badge&logo=github&label=DOWNLOADS&color=0891B2)](https://github.com/bobiminchev-ops/ScienceExtreme/releases)
 
