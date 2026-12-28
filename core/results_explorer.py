@@ -232,19 +232,53 @@ def select_display_columns(
     df: pd.DataFrame,
     platform_id: str,
     table_label: str = "",
-    max_cols: int = 11,
+    max_cols: Optional[int] = None,
 ) -> List[str]:
+    """Order columns with platform-preferred columns first, showing all columns by default.
+
+    Showing all columns (rather than truncating at 11) ensures horizontal scrolling covers
+    the full dataset (e.g., all 27 Eurostat columns or 25+ Booking/NTR columns).
+    """
     if df is None or df.empty:
         return []
     profile = infer_table_profile(platform_id, table_label, df)
     prefs = PREFERRED_COLUMNS.get(profile, ())
-    chosen = [c for c in prefs if c in df.columns]
-    for c in df.columns:
-        if len(chosen) >= max_cols:
-            break
-        if c not in chosen and not c.endswith("_Raw"):
+    chosen: List[str] = []
+    for c in prefs:
+        if c in df.columns and c not in chosen:
             chosen.append(c)
-    return chosen[:max_cols] if chosen else list(df.columns[:max_cols])
+            raw_pair = f"{c}_Raw"
+            if raw_pair in df.columns and raw_pair not in chosen:
+                chosen.append(raw_pair)
+    for c in df.columns:
+        if c not in chosen:
+            chosen.append(c)
+    if max_cols is not None and max_cols > 0:
+        return chosen[:max_cols]
+    return chosen
+
+
+def compute_column_widths(
+    df: pd.DataFrame,
+    columns: Sequence[str],
+    *,
+    min_width: int = 90,
+    max_width: int = 300,
+    sample_rows: int = 120,
+) -> Dict[str, int]:
+    """Estimate readable pixel widths for ttk.Treeview columns (used with stretch=False)."""
+    widths: Dict[str, int] = {}
+    sample = df.head(sample_rows) if (df is not None and not df.empty) else None
+    for col in columns:
+        max_chars = len(str(col))
+        if sample is not None and col in sample.columns:
+            for val in sample[col].dropna().tolist():
+                s = str(val).replace("\n", " ").strip()
+                if s:
+                    max_chars = max(max_chars, min(42, len(s)))
+        px = max(min_width, min(max_width, int(max_chars * 8.2) + 28))
+        widths[str(col)] = px
+    return widths
 
 
 def pick_filter_columns(df: pd.DataFrame) -> Tuple[Optional[str], Optional[str]]:

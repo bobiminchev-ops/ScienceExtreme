@@ -12,6 +12,7 @@ import pandas as pd
 
 from core.isbn_utils import detect_isbn_columns, repair_isbn_in_dataframe
 from core.results_explorer import (
+    compute_column_widths,
     discover_session_tables,
     export_filtered_dataframe,
     extract_row_actions,
@@ -228,6 +229,7 @@ class ResultsExplorerTab(ctk.CTkFrame):
         self._tree_inner.grid_rowconfigure(0, weight=1)
         self._tree_inner.grid_columnconfigure(0, weight=1)
         self.tree.bind("<<TreeviewSelect>>", self._on_row_select)
+        self.tree.bind("<Shift-MouseWheel>", self._on_shift_mousewheel)
 
         # Bottom Detail Inspector Card
         self.detail_card = ctk.CTkFrame(
@@ -493,12 +495,20 @@ class ResultsExplorerTab(ctk.CTkFrame):
         self._apply_filters(reset_page=True)
         return True
 
+    def _on_shift_mousewheel(self, event) -> str:
+        delta = getattr(event, "delta", 0)
+        if delta:
+            step = -3 if delta > 0 else 3
+            self.tree.xview_scroll(step, "units")
+        return "break"
+
     def _rebuild_tree_columns(self) -> None:
         self.tree.delete(*self.tree.get_children())
         self.tree.configure(columns=self._display_cols)
-        for idx, col in enumerate(self._display_cols):
-            w = 180 if idx in (1, 2) else 115
-            self.tree.column(col, width=w, minwidth=65, anchor="w", stretch=(idx == 2))
+        widths = compute_column_widths(self._df_full, self._display_cols, min_width=95, max_width=300)
+        for col in self._display_cols:
+            w = widths.get(col, 130)
+            self.tree.column(col, width=w, minwidth=70, anchor="w", stretch=False)
             self.tree.heading(col, text=col, command=lambda c=col: self._on_column_click(c))
 
     def _refresh_filter_controls(self) -> None:
@@ -555,6 +565,12 @@ class ResultsExplorerTab(ctk.CTkFrame):
             return
         updated, stats = repair_isbn_in_dataframe(self._df_full)
         self._df_full = updated
+        new_cols = select_display_columns(self._df_full, self._platform_id, self._active_table_label)
+        if new_cols != self._display_cols:
+            self._display_cols = new_cols
+            self._rebuild_tree_columns()
+            sort_cols = list(self._df_full.columns)
+            self.cmb_sort.configure(values=sort_cols)
         self._apply_filters(reset_page=False)
         msg = self.tr.t("isbn_fix_report").format(
             fixed=stats["fixed"],
