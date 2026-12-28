@@ -1924,5 +1924,147 @@ def run_v134_gmaps_guard_tests():
     print("[OK] v1.6.2 (v18) OECD Tourism (7 SDMX flows) & EU Tourism Dashboard (36 indicators, 4 pillars) + badges verified.")
 
 
+    # v2.1.1: Verify ISBN/ISSN offline repair & copy utils, Primary_ID_Raw preservation in NACID Catalog
+    #         Browser, and universal paginated Results Explorer (all 11 platforms + strict platform isolation).
+    from core.isbn_utils import (
+        HAS_STDNUM as _HAS_STDNUM_V211,
+        detect_isbn_columns as _det_isbn_v211,
+        extract_copyable_id as _ext_copy_v211,
+        is_valid_isbn as _valid_isbn_v211,
+        is_valid_issn as _valid_issn_v211,
+        repair_isbn_cell as _rep_cell_v211,
+        repair_isbn_in_dataframe as _rep_df_v211,
+    )
+    from core.nacid_catalog_browser import (
+        filter_catalog_venues as _flt_cat_v211,
+        normalize_catalog_dataframe as _norm_cat_v211,
+    )
+    from core.results_explorer import (
+        discover_session_tables as _disc_tbl_v211,
+        export_filtered_dataframe as _exp_res_v211,
+        extract_row_actions as _row_act_v211,
+        filter_and_sort_dataframe as _flt_res_v211,
+        find_latest_session_dir as _find_lat_v211,
+        pick_filter_columns as _pick_flt_v211,
+        slice_page as _slice_pg_v211,
+        summarize_table_kpi as _kpi_res_v211,
+    )
+    import tempfile as _tmp_v211, openpyxl as _oxl_v211
+
+    # 1. ISBN / ISSN validation, formatting & raw preservation
+    assert _valid_isbn_v211("9789542112198") is True
+    assert _valid_isbn_v211("ISBN:9789542112198") is True
+    assert _valid_isbn_v211("0306406152") is True
+    assert _valid_isbn_v211("9789542112199") is False
+    assert _valid_issn_v211("1314-9490") is True
+    assert _valid_issn_v211("1314-9491") is False
+
+    rep_issn, st_issn = _rep_cell_v211("ISSN:1314-9490")
+    assert rep_issn == "ISSN:1314-9490" and st_issn == "not_isbn"
+    rep_bad, st_bad = _rep_cell_v211("ISBN:9789542112199")
+    assert rep_bad == "ISBN:9789542112199" and st_bad == "invalid"
+
+    rep_good, st_good = _rep_cell_v211("ISBN:9789542112198")
+    if _HAS_STDNUM_V211:
+        assert rep_good == "ISBN:978-954-21-1219-8" and st_good == "fixed", (rep_good, st_good)
+        rep_multi, st_multi = _rep_cell_v211("9789542112198; 0306406152", preserve_prefix=False)
+        assert "978-954-21-1219-8" in rep_multi and "0-306-40615-2" in rep_multi and st_multi == "fixed"
+
+    cp_isbn, cp_kind, cp_ok = _ext_copy_v211("ISBN:9789542112198", "")
+    assert cp_kind == "ISBN" and cp_ok is True and not cp_isbn.startswith("ISBN:")
+    if _HAS_STDNUM_V211:
+        assert cp_isbn == "978-954-21-1219-8", cp_isbn
+    cp_issn, cp_ikind, cp_iok = _ext_copy_v211("ISSN:1314-9490", "1314-9490")
+    assert cp_issn == "1314-9490" and cp_ikind == "ISSN" and cp_iok is True
+    cp_bad, cp_bkind, cp_bok = _ext_copy_v211("ISBN:9789542112199", "")
+    assert cp_bkind == "ISBN" and cp_bok is False and cp_bad == "9789542112199"
+
+    # 2. DataFrame ISBN repair + Primary_ID_Raw immutability & NACID Catalog Browser preservation
+    df_cat_v211 = _norm_cat_v211(pd.DataFrame({
+        "Primary_ID": ["ISBN:9789542112198", "ISSN:1314-9490", "ISBN:9789542112199"],
+        "ISSN_All": ["", "1314-9490", ""],
+        "Venue_Sample_Name": ["УИ Паисий Хилендарски", "Научни трудове", "Сгрешен сборник"],
+        "Research_Areas": ["3.9.", "3.9.", "4.4."],
+        "Records_Count": [2, 5, 1],
+    }))
+    assert _det_isbn_v211(df_cat_v211) == ["Primary_ID"]
+    df_cat_rep, rep_stats_v211 = _rep_df_v211(df_cat_v211, target_columns=["Primary_ID"])
+    assert "Primary_ID_Raw" in df_cat_rep.columns
+    assert df_cat_rep.loc[0, "Primary_ID_Raw"] == "ISBN:9789542112198"
+    assert df_cat_rep.loc[2, "Primary_ID"] == "ISBN:9789542112199"
+    assert rep_stats_v211["invalid"] == 1
+    # Second repair pass must NEVER overwrite Primary_ID_Raw
+    df_cat_rep2, _ = _rep_df_v211(df_cat_rep, target_columns=["Primary_ID"])
+    assert df_cat_rep2.loc[0, "Primary_ID_Raw"] == "ISBN:9789542112198"
+    # NACID browser preserves Primary_ID_Raw and searches both hyphenated and compact raw ISBNs
+    df_cat_flt = _flt_cat_v211(df_cat_rep, issn_query="9789542112198")
+    assert len(df_cat_flt) == 1 and "Primary_ID_Raw" in df_cat_flt.columns
+    assert df_cat_flt.loc[0, "Primary_ID_Raw"] == "ISBN:9789542112198"
+
+    # 3. Universal Results Explorer: pagination, filtering, KPI, row actions, export & strict platform isolation
+    df_big_v211 = pd.DataFrame({
+        "Record_ID": [f"BK_{i:04d}" for i in range(550)],
+        "Destination": ["Burgas" if i % 2 == 0 else "Varna" for i in range(550)],
+        "Property_Name": [f"Hotel {i}" for i in range(550)],
+        "ADR_EUR": [60.0 + (i % 80) for i in range(550)],
+        "Overall_Rating_Norm_10": [8.2 + (i % 10) * 0.1 for i in range(550)],
+        "Virtual_Reception_Class": ["Hybrid" if i % 5 == 0 else "Traditional" for i in range(550)],
+        "Latitude": [42.5048 for _ in range(550)],
+        "Longitude": [27.4626 for _ in range(550)],
+        "Property_URL": [f"https://www.booking.com/hotel/bg/h-{i}.html" for i in range(550)],
+    })
+    f1_v211, _f2_v211 = _pick_flt_v211(df_big_v211)
+    assert f1_v211 is not None
+    df_f_v211 = _flt_res_v211(
+        df_big_v211, query="Hotel 10", filter1_col="Destination", filter1_val="Burgas", sort_by="ADR_EUR", ascending=False
+    )
+    assert len(df_f_v211) > 0
+    pg1, c1, tp = _slice_pg_v211(df_big_v211, 1, 200)
+    pg3, c3, _ = _slice_pg_v211(df_big_v211, 3, 200)
+    assert len(pg1) == 200 and c1 == 1 and tp == 3 and len(pg3) == 150 and c3 == 3
+    kpi_v211 = _kpi_res_v211(df_big_v211, len(df_big_v211), "booking", "Dataset_Unified_booking", lang="bg")
+    assert "550 / 550" in kpi_v211 and "€" in kpi_v211
+    act_v211 = _row_act_v211(df_big_v211.iloc[0].to_dict())
+    assert act_v211["url"].startswith("https://") and act_v211["gps"] == "42.5048, 27.4626"
+
+    with _tmp_v211.TemporaryDirectory() as td_v211:
+        td_root = Path(td_v211)
+        s_eu = td_root / "ScienceExtreme_eurostat_aviation_20261228_123557"
+        s_eu.mkdir()
+        (s_eu / "Eurostat_Monthly_Panel.csv").write_text("Airport_Code,Year\nBG_LBBG,2026\n", encoding="utf-8-sig")
+
+        s_bk = td_root / "ScienceExtreme_booking_20261228_130000"
+        s_bk.mkdir()
+        (s_bk / "Dataset_Unified_booking.csv").write_text("Record_ID,Property_Name\nBK_1,Hotel A\n", encoding="utf-8-sig")
+        (s_bk / "ReviewExtreme_Reviews.csv").write_text("Record_ID,Review_Title\nBK_1,Great\n", encoding="utf-8-sig")
+        (s_bk / "Anonymization_Key_CONFIDENTIAL.xlsx").write_bytes(b"secret")
+
+        bk_tables = _disc_tbl_v211(s_bk)
+        bk_lbls = [t["label"] for t in bk_tables]
+        assert bk_lbls == ["Dataset_Unified_booking", "ReviewExtreme_Reviews"], bk_lbls
+
+        # Strict per-platform isolation: no cross-platform fallback!
+        assert _find_lat_v211("eurostat_aviation", [td_root]) == s_eu.resolve()
+        assert _find_lat_v211("booking", [td_root]) == s_bk.resolve()
+        assert _find_lat_v211("nacid_ras", [td_root]) is None
+        assert _find_lat_v211("google_maps", [td_root]) is None
+        assert _find_lat_v211("ntr_bulgaria", [td_root]) is None
+
+        # Export filtered DataFrame (.xlsx & .csv)
+        exp_x = _exp_res_v211(df_f_v211, td_root / "filtered.xlsx")
+        exp_c = _exp_res_v211(df_f_v211, td_root / "filtered.csv")
+        assert exp_x.exists() and exp_c.exists()
+        assert _oxl_v211.load_workbook(exp_x).sheetnames == ["Filtered_Results"]
+
+    # 4. Verify GUI AST for updated tabs + locale keys for ISBN & Results Explorer
+    for rel_gui_v211 in ("gui/app.py", "gui/tabs/tab_journals.py", "gui/tabs/tab_results.py"):
+        ast.parse((Path(__file__).resolve().parent / rel_gui_v211).read_text(encoding="utf-8"))
+    bg_v211 = json.loads((Path(__file__).resolve().parent / "locales" / "bg.json").read_text(encoding="utf-8"))
+    en_v211 = json.loads((Path(__file__).resolve().parent / "locales" / "en.json").read_text(encoding="utf-8"))
+    for k_v211 in ("tab_results", "isbn_btn_fix", "isbn_fix_report", "res_title", "jrn_btn_copy_isbn"):
+        assert k_v211 in bg_v211 and k_v211 in en_v211
+    print("[OK] v2.1.1 ISBN/ISSN repair + Primary_ID_Raw + Universal Results Explorer (pagination & strict platform isolation) verified.")
+
+
 if __name__ == "__main__":
     run_v134_gmaps_guard_tests()

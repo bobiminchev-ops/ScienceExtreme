@@ -21,6 +21,7 @@ from gui.tabs.tab_classifiers import ClassifiersTab
 from gui.tabs.tab_compliance import ComplianceTab
 from gui.tabs.tab_fields import FieldsTab
 from gui.tabs.tab_journals import JournalsTab
+from gui.tabs.tab_results import ResultsExplorerTab
 from gui.tabs.tab_run import RunTab
 from gui.tabs.tab_scope import API_ONLY_PLATFORMS, ScopeTab
 from gui.widgets import (
@@ -151,10 +152,13 @@ class ScienceExtremeApp(ctk.CTk):
         self.lbl_sub.pack(anchor="w")
 
     def _build_tabs(self, parent):
-        self.tabview = ctk.CTkTabview(parent)
+        self.tabview = ctk.CTkTabview(parent, command=self._on_tab_changed)
         self.tabview.pack(fill="both", expand=True, padx=14, pady=(8, 12))
 
-        self._tab_keys = ["tab_scope", "tab_fields", "tab_classifiers", "tab_compliance", "tab_run", "tab_journals"]
+        self._tab_keys = [
+            "tab_scope", "tab_fields", "tab_classifiers",
+            "tab_compliance", "tab_run", "tab_journals", "tab_results",
+        ]
         self._tab_names = [self.tr.t(k) for k in self._tab_keys]
         for name in self._tab_names:
             self.tabview.add(name)
@@ -189,6 +193,14 @@ class ScienceExtremeApp(ctk.CTk):
         )
         self.tab_journals.pack(fill="both", expand=True)
 
+        self.tab_results = ResultsExplorerTab(
+            self.tabview.tab(self._tab_names[6]),
+            self.tr,
+            get_output_dir=lambda: self.tab_run.ent_outdir.get().strip(),
+            theme_name=self.theme_name,
+        )
+        self.tab_results.pack(fill="both", expand=True)
+
         self.google_login_row = ctk.CTkFrame(self.tab_run, fg_color="transparent")
         self.google_login_button = ctk.CTkButton(
             self.google_login_row,
@@ -201,6 +213,10 @@ class ScienceExtremeApp(ctk.CTk):
             variable=self.tab_compliance.var_persistent_profile,
         )
         self.google_profile_checkbox.pack(side="left")
+
+    def _on_tab_changed(self):
+        if len(self._tab_names) > 6 and self.tabview.get() == self._tab_names[6]:
+            self.tab_results.on_tab_activated()
 
     def _toggle_theme(self):
         new_theme = "light" if self.theme_name == "dark" else "dark"
@@ -254,6 +270,7 @@ class ScienceExtremeApp(ctk.CTk):
         self.tab_scope.set_theme(self.theme_name)
         self.tab_run.apply_theme(self.theme_name)
         self.tab_journals.apply_theme(self.theme_name)
+        self.tab_results.apply_theme(self.theme_name)
 
     def _update_theme_button_text(self):
         key = "theme_to_light" if self.theme_name == "dark" else "theme_to_dark"
@@ -288,6 +305,7 @@ class ScienceExtremeApp(ctk.CTk):
         self.tab_compliance.set_platform(self.connector_id)
         self.tab_run.set_platform(self.connector_id)
         self.tab_journals.set_platform(self.connector_id)
+        self.tab_results.set_platform(self.connector_id)
         self._sync_platform_tabs()
         if self.connector_id == "google_maps":
             self.google_login_row.pack(fill="x", padx=12, pady=(0, 4), before=self.tab_run.ctrl_row)
@@ -343,6 +361,7 @@ class ScienceExtremeApp(ctk.CTk):
         self.tab_compliance.refresh_texts()
         self.tab_run.refresh_texts()
         self.tab_journals.refresh_texts()
+        self.tab_results.refresh_texts()
         self.sidebar.set_hud_labels(
             {
                 "idle": t("hud_standby"),
@@ -534,6 +553,10 @@ class ScienceExtremeApp(ctk.CTk):
             self.tab_run.set_output_ready(session_dir)
             if self.connector_id == "nacid_ras" and session_dir:
                 self.tab_journals.load_catalog_path(session_dir, silent=True)
+            if session_dir:
+                self.tab_results.mark_session_completed(self.connector_id, session_dir)
+                if len(self._tab_names) > 6 and self.tabview.get() == self._tab_names[6]:
+                    self.tab_results.on_tab_activated()
             messagebox.showinfo(
                 self.tr.t("msg_done_title"),
                 f"{self.tr.t('msg_done_body')}{session_dir}",
