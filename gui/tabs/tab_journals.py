@@ -26,17 +26,30 @@ from gui.widgets import PlatformBadgeWidget, THEME_PALETTES
 
 
 TREE_COLUMNS = (
-    ("Primary_ID", "jrn_col_id", 132, "w"),
-    ("Venue_Sample_Name", "jrn_col_venue", 265, "w"),
-    ("Research_Areas", "jrn_col_areas", 86, "center"),
-    ("Records_Count", "jrn_col_records", 64, "e"),
-    ("Unique_Profiles_Count", "jrn_col_authors", 68, "e"),
-    ("MNI_Recognized_Count", "jrn_col_mni", 58, "e"),
-    ("Year_Span", "jrn_col_years", 88, "center"),
-    ("Index_Claims", "jrn_col_index", 165, "w"),
-    ("In_NRS", "jrn_col_nrs", 90, "center"),
-    ("Records_With_Errors", "jrn_col_errors", 64, "e"),
+    ("Primary_ID", "jrn_col_id", 175, "w"),
+    ("Venue_Sample_Name", "jrn_col_venue", 460, "w"),
+    ("Research_Areas", "jrn_col_areas", 100, "center"),
+    ("Records_Count", "jrn_col_records", 72, "e"),
+    ("Unique_Profiles_Count", "jrn_col_authors", 76, "e"),
+    ("MNI_Recognized_Count", "jrn_col_mni", 68, "e"),
+    ("Year_Span", "jrn_col_years", 100, "center"),
+    ("Index_Claims", "jrn_col_index", 260, "w"),
+    ("In_NRS", "jrn_col_nrs", 110, "center"),
+    ("Records_With_Errors", "jrn_col_errors", 74, "e"),
 )
+
+_TREE_COL_MAX_WIDTH = {
+    "Primary_ID": 230,
+    "Venue_Sample_Name": 640,
+    "Research_Areas": 150,
+    "Records_Count": 90,
+    "Unique_Profiles_Count": 95,
+    "MNI_Recognized_Count": 85,
+    "Year_Span": 120,
+    "Index_Claims": 420,
+    "In_NRS": 130,
+    "Records_With_Errors": 90,
+}
 
 _TREE_COL_TO_SORT_FIELD = {
     "Primary_ID": "Primary_ID",
@@ -244,7 +257,7 @@ class JournalsTab(ctk.CTkFrame):
             style=self._tree_style_name,
         )
         for col_id, _lkey, col_w, anchor in TREE_COLUMNS:
-            self.tree.column(col_id, width=col_w, minwidth=50, anchor=anchor, stretch=(col_id == "Venue_Sample_Name"))
+            self.tree.column(col_id, width=col_w, minwidth=60, anchor=anchor, stretch=False)
             self.tree.heading(col_id, text=col_id, command=lambda c=col_id: self._on_column_click(c))
 
         self._vsb = ttk.Scrollbar(tree_inner, orient="vertical", command=self.tree.yview)
@@ -258,6 +271,7 @@ class JournalsTab(ctk.CTkFrame):
         tree_inner.grid_columnconfigure(0, weight=1)
 
         self.tree.bind("<<TreeviewSelect>>", self._on_row_select)
+        self.tree.bind("<Shift-MouseWheel>", self._on_shift_mousewheel)
 
         # Bottom Detail Inspector Card
         self.detail_card = ctk.CTkFrame(
@@ -573,7 +587,30 @@ class JournalsTab(ctk.CTkFrame):
             )
             self.tree.insert("", "end", iid=iid, values=vals)
 
+        self._autofit_columns(view)
         self.lbl_detail_body.configure(text=self.tr.t("jrn_detail_hint"))
+
+    def _on_shift_mousewheel(self, event) -> str:
+        delta = getattr(event, "delta", 0)
+        if delta:
+            step = -3 if delta > 0 else 3
+            self.tree.xview_scroll(step, "units")
+        return "break"
+
+    def _autofit_columns(self, view_df: pd.DataFrame) -> None:
+        sample = view_df.head(150)
+        for col_id, _lkey, base_w, anchor in TREE_COLUMNS:
+            max_w = _TREE_COL_MAX_WIDTH.get(col_id, 260)
+            est_w = base_w
+            if col_id in sample.columns:
+                max_chars = 0
+                for val in sample[col_id].dropna().tolist():
+                    s = str(val).strip()
+                    if s:
+                        max_chars = max(max_chars, len(s))
+                if max_chars > 0:
+                    est_w = max(base_w, min(max_w, int(max_chars * 7.6) + 28))
+            self.tree.column(col_id, width=est_w, minwidth=60, anchor=anchor, stretch=False)
 
     def _repair_isbns(self) -> None:
         if self._df_full.empty:
