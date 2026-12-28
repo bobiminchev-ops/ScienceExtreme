@@ -10,8 +10,8 @@ ScienceExtreme implements the web-data extraction and reporting protocol synthes
 
 ## Privacy by Design & Legal Basis
 
-* **GDPR Art. 5(1)(c) Data Minimization:** Guest personal names and private identifiers are never collected; email addresses and phone numbers are stripped at parser level.
-* **Confidential Anonymization Mode:** When anonymization is enabled, property names and URLs are replaced with opaque identifiers in the public dataset while the mapping is stored separately in `Anonymization_Key_CONFIDENTIAL.xlsx`.
+* **GDPR Art. 5(1)(c) Data Minimization:** Guest personal names and private identifiers are never collected; email addresses and phone numbers are stripped at parser level; NACID RAS replaces personal researcher identifiers with opaque SHA-256 `Profile_Hash` digests so zero PII is persisted.
+* **Confidential Anonymization Mode:** When anonymization is enabled, property names and URLs are replaced with opaque identifiers in the public dataset (including `Ground_Truth_Audit_5pct`) while the mapping is stored separately in `Anonymization_Key_CONFIDENTIAL.xlsx`.
 * **EU Scientific TDM:** Designed for non-commercial academic research under Article 3 of Directive (EU) 2019/790.
 
 ## Geo-Scope & Numeric Data Hygiene
@@ -32,7 +32,7 @@ Each session writes its artifacts into a timestamped folder (`ScienceExtreme_YYY
 | `Anonymization_Key_CONFIDENTIAL.xlsx` | Generated only when anonymization is enabled; keep separate from public/blind-review files |
 | `Methodology_Summary.txt` | Session summary containing exact extraction parameters, counts, and APA 7 references (EN or BG) |
 
-*(API connectors emit tailored domain-specific CSV companions such as monthly, annual/SCI, and long raw panels alongside the unified Excel workbook and methodology summary.)*
+*(API connectors emit tailored domain-specific companions alongside the unified Excel workbook and methodology summary, such as monthly/annual Eurostat panels and the 6-sheet NACID RAS `Catalog_Venues` publication audit package.)*
 
 ## Methodological Note on Booking.com Review Streams
 

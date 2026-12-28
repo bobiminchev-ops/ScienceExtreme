@@ -7,7 +7,7 @@ The public programmatic interface is exported at the top level (`import sciencee
 ```python
 import scienceextreme as se
 
-# List all 9 registered connectors
+# List all 11 registered connectors
 print(se.list_connectors())
 
 # Inspect platform metadata, datasets, and output table names
@@ -50,7 +50,7 @@ exported = se.export_package(
 | Command | Purpose |
 |---|---|
 | `scienceextreme --version` | Print installed package version |
-| `scienceextreme list` | Display all 9 registered connectors and display names |
+| `scienceextreme list` | Display all 11 registered connectors and display names |
 | `scienceextreme info <connector_id>` | Print browser requirement, dataset codes, output tables, and defaults |
 | `scienceextreme-gui` | Launch the bilingual (EN/BG) CustomTkinter desktop GUI (requires `.[gui]`) |
 

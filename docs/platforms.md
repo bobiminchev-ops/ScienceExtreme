@@ -1,6 +1,6 @@
-# Integrated Data Platforms (9)
+# Integrated Data Platforms (11)
 
-ScienceExtreme unifies **9 empirical tourism and hospitality data sources** behind a common plugin contract (`BaseConnector`). Seven connectors query official public statistical APIs directly (**zero browser required**), while two use Playwright automation for OTA supply and review data.
+ScienceExtreme unifies **11 empirical tourism, hospitality, and academic publishing data sources** behind a common plugin contract (`BaseConnector`). Nine connectors query official public statistical and academic APIs directly (**zero browser required**), while two use Playwright automation for OTA supply and review data.
 
 | # | Platform | `connector_id` | Access Mode | Browser Required |
 |---|---|---|---|---|
@@ -13,6 +13,8 @@ ScienceExtreme unifies **9 empirical tourism and hospitality data sources** behi
 | 7 | **NSI Bulgaria (НСИ)** | `nsi_bulgaria` | Direct Open Data CSV (`cp1251`) | No |
 | 8 | **OECD Tourism (ОИСР)** | `oecd_tourism` | Direct SDMX REST API | No |
 | 9 | **EU Tourism Dashboard (EC / JRC)** | `eu_tourism_dashboard` | Direct UDP v2 CSV API | No |
+| 10 | **NACID RAS (НАЦИД РАС)** | `nacid_ras` | Direct HTTPS JSON API | No |
+| 11 | **NACID NRS (НАЦИД НРС)** | `nacid_nrs` | Direct HTTPS JSON API + 503-Safe Cache | No |
 
 ## OTA & Review Platforms (Playwright)
 
@@ -50,6 +52,16 @@ ScienceExtreme unifies **9 empirical tourism and hospitality data sources** behi
 ### 9. EU Tourism Dashboard (`eu_tourism_dashboard`)
 * **Source:** European Commission / JRC UDP v2 CSV API.
 * **Outputs:** All 36 official indicators across 4 policy pillars (*Green*, *Digital*, *Socio-Economic Resilience*, and *Basic Descriptors*) at NUTS 0, NUTS 2, and NUTS 3 levels.
+
+## Academic Publishing & Research Registry APIs (Zero-Browser)
+
+### 10. NACID RAS (`nacid_ras`)
+* **Source:** Direct HTTPS JSON API for the Bulgarian Register of Academic Staff (`ras.nacid.bg`), configured via `config/nacid_areas.json`.
+* **Outputs:** Academic publications across research areas, Parser v2.1 ISSN/ISBN-10/ISBN-13 checksum validation and anomaly flags, GDPR SHA-256 `Profile_Hash` (zero PII persisted), offline `checkpoint_profiles.jsonl` reprocessing, 6-sheet Excel export (`Catalog_Venues`, `Cleaned_Publications`, `Audit_Summary_By_Area`, `Error_Flags_Overview`, `Codebook`, `Audit_Log`), and integration with the interactive **Used Journals** GUI browser (Tab 6).
+
+### 11. NACID NRS (`nacid_nrs`)
+* **Source:** Direct HTTPS JSON API for the Bulgarian National Reference List (`nrs.nacid.bg`) with `probe_availability()` protecting existing `nrs_cache.json` byte-for-byte during `HTTP 503` outages, atomic cache writes, and automatic fallback.
+* **Outputs:** National Reference List records of contemporary peer-reviewed scientific journals with direct cross-check compatibility against `nacid_ras`.
 
 ## Inspecting Connector Capabilities Programmatically
 

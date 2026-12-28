@@ -1,7 +1,7 @@
 site_name: ScienceExtreme
 site_description: >-
-  Open-source bilingual (EN/BG) scientific research platform unifying 9 tourism
-  and hospitality data sources into reproducible analysis-ready packages.
+  Open-source bilingual (EN/BG) scientific research platform unifying 11 tourism,
+  hospitality, and academic publishing data sources into reproducible analysis-ready packages.
 site_author: Boris G. Minchev
 site_url: https://bobiminchev-ops.github.io/ScienceExtreme/
 repo_url: https://github.com/bobiminchev-ops/ScienceExtreme

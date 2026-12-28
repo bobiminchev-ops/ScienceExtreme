@@ -6,7 +6,7 @@ ScienceExtreme supports **Python 3.10, 3.11, and 3.12** on both **Linux** and **
 
 ### Headless API Installation (Recommended for Scripts & Servers)
 
-Installs the core engine, CLI, public Python API, and all 7 zero-browser statistical API connectors (`pandas` / `openpyxl` workflows) without browser or GUI dependencies:
+Installs the core engine, CLI, public Python API, and all 9 zero-browser statistical and academic API connectors (`pandas` / `openpyxl` workflows) without browser or GUI dependencies:
 
 ```bash
 pip install git+https://github.com/bobiminchev-ops/ScienceExtreme.git
@@ -59,7 +59,7 @@ scienceextreme --version
 scienceextreme list
 scienceextreme info eurostat_tourism
 
-# Unit tests for public API & CLI
+# Unit tests for public API, CLI, connectors, and GUI helpers
 pytest -v tests/
 
 # Core regression & connector offline self-test suite
@@ -99,4 +99,4 @@ pip install pyinstaller
 python build/build_exe.py
 ```
 
-The portable executable is created at `dist/ScienceExtreme.exe` (typically ~55–85 MB). It uses native Windows Edge or Chrome rather than bundling a ~300 MB Chromium binary.
+The portable executable is created at `dist/ScienceExtreme.exe` (typically ~80–90 MB). It uses native Windows Edge or Chrome rather than bundling a ~300 MB Chromium binary.
