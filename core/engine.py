@@ -28,7 +28,7 @@ DEFAULT_USER_AGENT = (
 
 
 class ScienceExtremeEngine:
-    SOFTWARE_VERSION = "2.0.0"
+    SOFTWARE_VERSION = "2.1.0"
 
     def __init__(
         self,
@@ -374,7 +374,7 @@ class ScienceExtremeEngine:
                 except OSError:
                     self.log_cb("[GOOGLE DIAGNOSTICS] Could not write diagnostic file.")
         if google_run and rev_enabled:
-            review_log("ScienceExtreme 2.0.0: rendered Google reviews only; no verified completeness or fixed date cutoff.")
+            review_log("ScienceExtreme 2.1.0: rendered Google reviews only; no verified completeness or fixed date cutoff.")
 
         checkpoint = CheckpointManager(session_dir / "_checkpoint.jsonl")
         existing_records = checkpoint.load_all()

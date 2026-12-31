@@ -147,12 +147,19 @@ def _extract_list_labels(val: Any) -> str:
     if isinstance(val, str):
         return normalize_text(val)
     if isinstance(val, dict):
+        # Support NACID NRS nested wrapper objects like {"item": {"name": "..."}}
+        if isinstance(val.get("item"), dict):
+            if val.get("delete") is True:
+                return ""
+            return _extract_list_labels(val["item"])
         code = str(val.get("code") or "").strip()
         name = str(val.get("name") or val.get("title") or val.get("label") or "").strip()
         return f"{code} {name}".strip() if code and name else (code or name)
     if isinstance(val, list):
         parts: List[str] = []
         for el in val:
+            if isinstance(el, dict) and el.get("delete") is True:
+                continue
             lbl = _extract_list_labels(el)
             if lbl and lbl not in parts:
                 parts.append(lbl)
@@ -160,9 +167,131 @@ def _extract_list_labels(val: Any) -> str:
     return str(val).strip()
 
 
+def _normalize_isbn_token(raw: str) -> Optional[str]:
+    clean = re.sub(r"[^0-9XxХх]", "", str(raw or "")).replace("Х", "X").replace("х", "X").upper()
+    if len(clean) == 13 and is_valid_isbn13(clean):
+        return clean
+    if len(clean) == 10 and is_valid_isbn10(clean):
+        return clean
+    return None
+
+
+def _extract_register_entry_numbers(
+    item: Dict[str, Any],
+) -> Tuple[Optional[str], Optional[str], List[str], List[str]]:
+    """Extract validated print/online ISSNs and ISBNs from live NRS `registerEntryNumbers`."""
+    entries = item.get("registerEntryNumbers")
+    if not isinstance(entries, list):
+        return None, None, [], []
+
+    issn_print: Optional[str] = None
+    issn_online: Optional[str] = None
+    issn_pdf_fallback: Optional[str] = None
+    issns_all: List[str] = []
+    isbns_all: List[str] = []
+
+    for entry in entries:
+        if not isinstance(entry, dict) or entry.get("delete") is True:
+            continue
+        raw_num = str(entry.get("number") or "").strip()
+        if not raw_num:
+            continue
+        num_type = entry.get("type")
+
+        fmt_names: Set[str] = set()
+        for ft in (entry.get("registerEntryNumberFormatTypes") or []):
+            if not isinstance(ft, dict) or ft.get("delete") is True:
+                continue
+            nm = str((ft.get("item") or {}).get("name") or ft.get("name") or "").strip().lower()
+            if nm:
+                fmt_names.add(nm)
+
+        if num_type == 1:
+            tok = _normalize_issn_token(raw_num)
+            if tok:
+                if tok not in issns_all:
+                    issns_all.append(tok)
+                if "print" in fmt_names and not issn_print:
+                    issn_print = tok
+                if "online" in fmt_names and not issn_online:
+                    issn_online = tok
+                elif "pdf" in fmt_names and not issn_pdf_fallback:
+                    issn_pdf_fallback = tok
+        elif num_type == 2:
+            tok = _normalize_isbn_token(raw_num)
+            if tok and tok not in isbns_all:
+                isbns_all.append(tok)
+        else:
+            # Fallback if type is unspecified: classify by checksum validity
+            tok_issn = _normalize_issn_token(raw_num)
+            if tok_issn:
+                if tok_issn not in issns_all:
+                    issns_all.append(tok_issn)
+            else:
+                tok_isbn = _normalize_isbn_token(raw_num)
+                if tok_isbn and tok_isbn not in isbns_all:
+                    isbns_all.append(tok_isbn)
+
+    if not issn_online and issn_pdf_fallback:
+        issn_online = issn_pdf_fallback
+    return issn_print, issn_online, issns_all, isbns_all
+
+
+def _parse_nrs_category(item: Dict[str, Any]) -> str:
+    """Map live NRS numeric `category` (1=Journal, 2=Proceedings/Collection) or flat type label."""
+    cat = item.get("category")
+    if isinstance(cat, int) and not isinstance(cat, bool):
+        if cat == 1:
+            return "Journal / Списание"
+        if cat == 2:
+            return "Proceedings / Collection / Сборник"
+        return str(cat)
+    return _extract_list_labels(
+        item.get("editionType") or item.get("publicationType") or item.get("type") or cat
+    )
+
+
+def _format_nrs_references(item: Dict[str, Any]) -> str:
+    """Format live NRS `registerEntryReferences` (1=Scopus, 2=Web of Science) or flat `indexedIn`."""
+    flat = _extract_list_labels(
+        item.get("indexedIn") or item.get("databases") or item.get("referenceDatabases") or item.get("indexing")
+    )
+    refs = item.get("registerEntryReferences")
+    if not isinstance(refs, list) or not refs:
+        return flat
+
+    db_map = {1: "Scopus", 2: "Web of Science"}
+    parts: List[str] = [p.strip() for p in flat.split(";") if p.strip()] if flat else []
+    for ref in refs:
+        if not isinstance(ref, dict) or ref.get("delete") is True:
+            continue
+        db_code = ref.get("internationalDb")
+        db_name = db_map.get(db_code, f"DB_{db_code}" if db_code is not None else "")
+        add_info = normalize_text(ref.get("additionalInfo") or "")
+        sy = ref.get("startYear")
+        ey = ref.get("endYear")
+        label = db_name
+        if add_info:
+            label = f"{label} [{add_info}]" if label else add_info
+        if sy is not None:
+            span = f"{sy}-{ey}" if ey is not None else f"{sy}-"
+            label = f"{label} ({span})" if label else span
+        if label and label not in parts:
+            parts.append(label)
+    return "; ".join(parts)
+
+
+def _format_year_or_date(val: Any) -> Optional[str]:
+    if val is None:
+        return None
+    if isinstance(val, int) and not isinstance(val, bool):
+        return str(val)
+    return _format_date_iso_or_bg(val)
+
+
 def _parse_active_flag(item: Dict[str, Any]) -> Tuple[Optional[int], str]:
-    """Determine normalized active status from boolean or textual status fields."""
-    for key in ("isActive", "active", "isValid", "isCurrent"):
+    """Determine normalized active status from live `activeInNrs` or boolean/textual status fields."""
+    for key in ("activeInNrs", "isActive", "active", "isValid", "isCurrent"):
         if key in item and item[key] is not None:
             v = item[key]
             if isinstance(v, bool):
@@ -194,7 +323,13 @@ def _parse_active_flag(item: Dict[str, Any]) -> Tuple[Optional[int], str]:
 
 
 def parse_nrs_item(item: Dict[str, Any]) -> Dict[str, Any]:
-    """Normalize one raw NRS JSON record into a clean scientific record (GDPR-safe)."""
+    """Normalize one raw NRS JSON record into a clean scientific record (GDPR-safe).
+
+    Supports both the live nested `nrs.nacid.bg` schema (`registerEntryNumbers`, `activeInNrs`,
+    `category`, `registerEntryPublishers`, `registerEntryPublishmentPlaces`, `publishmentYear`,
+    `registerEntryReferences`, `publisherUrl`) and legacy flat-field schemas.
+    Never extracts ISSN/ISBN from free-text `note` fields to prevent predecessor/successor pollution.
+    """
     nrs_id = (
         item.get("id")
         or item.get("nrsId")
@@ -217,23 +352,26 @@ def parse_nrs_item(item: Dict[str, Any]) -> Dict[str, Any]:
         or ""
     )
 
-    # Extract ISSN / ISBN from dedicated fields + full item fallback
-    issn_print = _normalize_issn_token(
+    # 1. Extract ISSN / ISBN strictly from structured `registerEntryNumbers` + dedicated flat ID fields
+    reg_print, reg_online, reg_issns, reg_isbns = _extract_register_entry_numbers(item)
+
+    issn_print = reg_print or _normalize_issn_token(
         item.get("issnPrint") or item.get("printIssn") or item.get("pIssn") or item.get("issn") or ""
     )
-    issn_online = _normalize_issn_token(
+    issn_online = reg_online or _normalize_issn_token(
         item.get("issnOnline") or item.get("onlineIssn") or item.get("eIssn") or item.get("eissn") or ""
     )
 
+    # Deliberately excludes `note` (which in live NRS contains historical predecessor/successor ISSNs)
     blob_for_ids = " ".join(
         str(item.get(k) or "")
         for k in (
             "issn", "issnPrint", "printIssn", "pIssn", "issnOnline", "onlineIssn",
             "eIssn", "eissn", "issns", "isbn", "isbnPrint", "isbnOnline", "isbns",
-            "identifiers", "code", "note",
+            "identifiers", "code",
         )
     )
-    issns_all: List[str] = []
+    issns_all: List[str] = list(reg_issns)
     for candidate in (issn_print, issn_online):
         if candidate and candidate not in issns_all:
             issns_all.append(candidate)
@@ -241,25 +379,56 @@ def parse_nrs_item(item: Dict[str, Any]) -> Dict[str, Any]:
         if tok not in issns_all:
             issns_all.append(tok)
 
-    isbns_all = _extract_valid_isbns(blob_for_ids)
+    isbns_all: List[str] = list(reg_isbns)
+    for tok in _extract_valid_isbns(blob_for_ids):
+        if tok not in isbns_all:
+            isbns_all.append(tok)
 
-    publisher = _extract_list_labels(item.get("publisher") or item.get("publisherName") or item.get("publishingHouse"))
+    # 2. Publisher, City, Country, Edition Type, Indexing & URL
+    publisher = (
+        _extract_list_labels(item.get("registerEntryPublishers"))
+        or _extract_list_labels(item.get("publishers"))
+        or normalize_text(item.get("newPublisherName") or "")
+        or _extract_list_labels(item.get("publisher") or item.get("publisherName") or item.get("publishingHouse"))
+        or _extract_list_labels(item.get("registerEntryOrganizations"))
+        or _extract_list_labels(item.get("organizations"))
+        or normalize_text(item.get("newOrganizationName") or "")
+    )
+    city = (
+        _extract_list_labels(item.get("registerEntryPublishmentPlaces"))
+        or _extract_list_labels(item.get("publishmentPlaces"))
+        or normalize_text(item.get("newPublishmentPlaceName") or "")
+        or _extract_list_labels(item.get("city") or item.get("place"))
+    )
     country = _extract_list_labels(item.get("country") or item.get("countryName"))
+    if not country and item.get("existInNrs") is True:
+        country = "България"
+
     research_areas = _extract_list_labels(
         item.get("researchAreas") or item.get("researchArea") or item.get("scientificAreas")
     )
-    indexed_in = _extract_list_labels(
-        item.get("indexedIn") or item.get("databases") or item.get("referenceDatabases") or item.get("indexing")
+    indexed_in = _format_nrs_references(item)
+    edition_type = _parse_nrs_category(item)
+    web_url = normalize_text(
+        item.get("publisherUrl") or item.get("url") or item.get("webUrl") or item.get("website") or ""
     )
-    edition_type = _extract_list_labels(item.get("editionType") or item.get("publicationType") or item.get("type"))
-    web_url = normalize_text(item.get("url") or item.get("webUrl") or item.get("website") or "")
 
     is_active, status_lbl = _parse_active_flag(item)
-    active_from = _format_date_iso_or_bg(
-        item.get("activeFrom") or item.get("fromDate") or item.get("startDate") or item.get("dateFrom") or item.get("includeDate")
+    active_from = _format_year_or_date(
+        item.get("activeFrom")
+        or item.get("fromDate")
+        or item.get("startDate")
+        or item.get("dateFrom")
+        or item.get("includeDate")
+        or item.get("publishmentYear")
     )
-    active_to = _format_date_iso_or_bg(
-        item.get("activeTo") or item.get("toDate") or item.get("endDate") or item.get("dateTo") or item.get("excludeDate")
+    active_to = _format_year_or_date(
+        item.get("activeTo")
+        or item.get("toDate")
+        or item.get("endDate")
+        or item.get("dateTo")
+        or item.get("excludeDate")
+        or item.get("publishmentEndYear")
     )
 
     primary_id = ""
@@ -281,6 +450,7 @@ def parse_nrs_item(item: Dict[str, Any]) -> Dict[str, Any]:
         "ISSN_All_Valid": "; ".join(issns_all),
         "ISBN_All_Valid": "; ".join(isbns_all),
         "Publisher": publisher,
+        "City": city,
         "Country": country,
         "Status": status_lbl,
         "Is_Active": is_active,
@@ -303,6 +473,7 @@ NRS_EDITION_COLUMNS = [
     "ISSN_All_Valid",
     "ISBN_All_Valid",
     "Publisher",
+    "City",
     "Country",
     "Status",
     "Is_Active",
@@ -333,7 +504,7 @@ def filter_nrs_records(
 
         haystack = " ".join(
             str(rec.get(k) or "")
-            for k in ("NRS_ID", "Title", "Title_Alt", "ISSN_Print", "ISSN_Online", "ISSN_All_Valid", "ISBN_All_Valid", "Publisher", "Research_Areas", "Indexed_In")
+            for k in ("NRS_ID", "Title", "Title_Alt", "Edition_Type", "ISSN_Print", "ISSN_Online", "ISSN_All_Valid", "ISBN_All_Valid", "Publisher", "City", "Research_Areas", "Indexed_In")
         ).lower()
         haystack_compact = re.sub(r"[\-\s]", "", haystack)
 

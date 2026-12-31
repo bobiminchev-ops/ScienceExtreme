@@ -279,12 +279,13 @@ NACID_NRS_CODEBOOK_META = {
     "ISSN_Online": ("Checksum-validated Online/Electronic ISSN", "Валидиран електронен e-ISSN (модул 11)", "String", "ISSN", "NACID NRS"),
     "ISSN_All_Valid": ("All checksum-validated ISSNs associated with the edition", "Всички валидни ISSN номера на изданието", "String", "Semicolon-delimited", "NACID NRS"),
     "ISBN_All_Valid": ("All checksum-validated ISBN-10/ISBN-13 codes associated with the edition", "Всички валидни ISBN-10/ISBN-13 кодове на изданието", "String", "Semicolon-delimited", "NACID NRS"),
-    "Publisher": ("Publisher name listed in NRS", "Издател по данни на НРС", "String", "Text", "NRS API"),
+    "Publisher": ("Publisher or organization listed in NRS", "Издател / организация по данни на НРС", "String", "Text", "NRS API"),
+    "City": ("City / place of publication listed in NRS", "Град / място на издаване по данни на НРС", "String", "Text", "NRS API"),
     "Country": ("Country of publication", "Държава на издаване", "String", "Text", "NRS API"),
     "Status": ("Normalized NRS inclusion status (Active / Inactive / Unknown)", "Нормализиран статус в НРС (Active / Inactive / Unknown)", "Category", "Enum", "NRS API"),
     "Is_Active": ("Binary active indicator (1 = Active, 0 = Inactive, blank = Unknown)", "Бинарен индикатор за активност (1 = Активно, 0 = Неактивно)", "Binary", "0/1", "Derived"),
-    "Active_From": ("Start date of NRS inclusion (YYYY-MM-DD)", "Начална дата на включване в НРС (YYYY-MM-DD)", "Date", "YYYY-MM-DD", "NRS API"),
-    "Active_To": ("End date of NRS inclusion for inactive editions (YYYY-MM-DD)", "Крайна дата в НРС за неактивни издания (YYYY-MM-DD)", "Date", "YYYY-MM-DD", "NRS API"),
+    "Active_From": ("Start year or date of publication / NRS inclusion (YYYY or YYYY-MM-DD)", "Начална година / дата на издаване в НРС (YYYY или YYYY-MM-DD)", "String", "YYYY / Date", "NRS API"),
+    "Active_To": ("End year or date for inactive editions (YYYY or YYYY-MM-DD)", "Крайна година / дата за неактивни издания (YYYY или YYYY-MM-DD)", "String", "YYYY / Date", "NRS API"),
     "Research_Areas": ("Associated Bulgarian professional fields / scientific areas", "Свързани професионални направления / научни области", "String", "Semicolon-delimited", "NRS API"),
     "Indexed_In": ("Reference databases listed in NRS", "Референтни бази данни по НРС", "String", "Semicolon-delimited", "NRS API"),
     "Web_URL": ("Official edition URL listed in NRS", "Официален уеб адрес на изданието в НРС", "String", "URL", "NRS API"),
@@ -309,7 +310,7 @@ NACID_RAS_CODEBOOK_META = {
     "Index_Claims": ("Author-declared indexing databases in RAS (requires independent Scopus/WoS verification)", "Декларирани от авторите бази за индексиране в РАС (изисква проверка в Scopus/WoS)", "String", "Semicolon-delimited", "RAS publicationIndex"),
     "MNI_Recognized_Count": ("Count of records linked to Minimum National Requirements (MNI) indicators", "Брой публикации, признати по Минимални национални изисквания (МНИ)", "Integer", "Count", "RAS MNI"),
     "MNI_Indicators": ("Distinct MNI indicator groups linked to this venue", "Групи показатели по МНИ, по които е отчетено изданието", "String", "Semicolon-delimited", "RAS MNI"),
-    "In_NRS": ("Presence in local NRS cache (YES / NO / NOT_CHECKED)", "Наличие в локалния кеш на НРС (YES / NO / NOT_CHECKED)", "Category", "Enum", "NRS Cross-Check"),
+    "In_NRS": ("Presence in local NRS cache (YES / INACTIVE / NO / NOT_CHECKED)", "Наличие в локалния кеш на НРС (YES / INACTIVE / NO / NOT_CHECKED)", "Category", "Enum", "NRS Cross-Check"),
     "NRS_Official_Title": ("Official edition title matched from NRS cache", "Официално заглавие от кеша на НРС", "String", "Text", "NRS Cross-Check"),
     "Records_With_Errors": ("Count of publication records carrying non-NRS metadata audit flags", "Брой записи с метаданни флагове за грешка (извън липсваща НРС връзка)", "Integer", "Count", "NACID RAS Auditor"),
     "Profile_Hash": ("Deterministic SHA-256 pseudonym of RAS lotId (GDPR Art. 5(1)(c))", "Детерминистичен SHA-256 псевдоним на профила (GDPR чл. 5(1)(c))", "String", "12-char Hex", "GDPR Privacy by Design"),
@@ -1026,7 +1027,7 @@ REFERENCES (APA 7):
             ws.column_dimensions[get_column_letter(c_idx)].width = width
 
     def _render_aviation_methodology(self, meta: Dict[str, Any], language: str = "bg") -> str:
-        ver = meta.get("Software_Version", "2.0.0")
+        ver = meta.get("Software_Version", "2.1.0")
         if language.lower().startswith("bg"):
             return f"""ПРОТОКОЛ ЗА АВТОМАТИЗИРАНО ИЗВЛИЧАНЕ НА АВИАЦИОННИ ДАННИ ОТ ЕВРОСТАТ (ScienceExtreme v{ver})
 ========================================================================================
@@ -1158,7 +1159,7 @@ DATA CITATIONS (APA 7):
         return out_files
 
     def _render_ntr_methodology(self, meta: Dict[str, Any], language: str = "bg") -> str:
-        ver = meta.get("Software_Version", "2.0.0")
+        ver = meta.get("Software_Version", "2.1.0")
         if language.lower().startswith("bg"):
             return f"""ПРОТОКОЛ ЗА АВТОМАТИЗИРАНО ИЗВЛИЧАНЕ ОТ НАЦИОНАЛНИЯ ТУРИСТИЧЕСКИ РЕГИСТЪР (ScienceExtreme v{ver})
 ========================================================================================================
@@ -1305,7 +1306,7 @@ SOURCE CITATION (APA 7):
         return out_files
 
     def _render_tourism_methodology(self, meta: Dict[str, Any], language: str = "bg") -> str:
-        ver = meta.get("Software_Version", "2.0.0")
+        ver = meta.get("Software_Version", "2.1.0")
         if language.lower().startswith("bg"):
             return f"""ПРОТОКОЛ ЗА АВТОМАТИЗИРАНО ИЗВЛИЧАНЕ НА ТУРИСТИЧЕСКИ ДАННИ ОТ ЕВРОСТАТ (ScienceExtreme v{ver})
 ====================================================================================================
@@ -1460,7 +1461,7 @@ DERIVED SCIENTIFIC INDICATORS:
         return out_files
 
     def _render_business_methodology(self, meta: Dict[str, Any], language: str = "bg") -> str:
-        ver = meta.get("Software_Version", "2.0.0")
+        ver = meta.get("Software_Version", "2.1.0")
         if language.lower().startswith("bg"):
             return f"""ПРОТОКОЛ ЗА АВТОМАТИЗИРАНО ИЗВЛИЧАНЕ НА БИЗНЕС И ГРАДСКИ ДАННИ ОТ ЕВРОСТАТ (ScienceExtreme v{ver})
 =========================================================================================================
@@ -1605,7 +1606,7 @@ All figures are retrieved verbatim from official Eurostat JSON-stat 2.0 feeds wi
         return out_files
 
     def _render_nsi_methodology(self, meta: Dict[str, Any], language: str = "bg") -> str:
-        ver = meta.get("Software_Version", "2.0.0")
+        ver = meta.get("Software_Version", "2.1.0")
         if language.lower().startswith("bg"):
             return f"""ПРОТОКОЛ ЗА АВТОМАТИЗИРАНО ИЗВЛИЧАНЕ ОТ НСИ — ОТВОРЕНИ ДАННИ (ScienceExtreme v{ver})
 ====================================================================================================
@@ -1728,7 +1729,7 @@ CURRENCY & INTEGRITY NOTE:
         return out_files
 
     def _render_oecd_methodology(self, meta: Dict[str, Any], language: str = "bg") -> str:
-        ver = meta.get("Software_Version", "2.0.0")
+        ver = meta.get("Software_Version", "2.1.0")
         if language.lower().startswith("bg"):
             return f"""ПРОТОКОЛ ЗА АВТОМАТИЗИРАНО ИЗВЛИЧАНЕ ОТ OECD DATA EXPLORER (ScienceExtreme v{ver})
 ====================================================================================================
@@ -1854,7 +1855,7 @@ Total Official SDMX Observations: {meta.get('Tidy_Rows')}
         return out_files
 
     def _render_eu_td_methodology(self, meta: Dict[str, Any], language: str = "bg") -> str:
-        ver = meta.get("Software_Version", "2.0.0")
+        ver = meta.get("Software_Version", "2.1.0")
         if language.lower().startswith("bg"):
             return f"""ПРОТОКОЛ ЗА АВТОМАТИЗИРАНО ИЗВЛИЧАНЕ ОТ EU TOURISM DASHBOARD (ScienceExtreme v{ver})
 ====================================================================================================
@@ -2131,7 +2132,7 @@ SOURCE CITATION (APA 7):
 Времеви печат (UTC): {meta.get('Start_UTC')} -> {meta.get('End_UTC')}
 Статус на наличност на сървъра (Probe): {meta.get('Availability_Status')}
 Произход на данните: {meta.get('Data_Origin')}
-Филтър (търсене / ISSN / област): {meta.get('Filter_Queries')}
+Филтър (заглавие / ISSN / ISBN / издател): {meta.get('Filter_Queries')}
 Само активни издания: {meta.get('Active_Only')}
 Общо записи в регистъра (преди филтър): {meta.get('Total_Raw_Items')}
 Експортирани издания (NRS_Editions): {meta.get('Editions_Exported')}
@@ -2150,7 +2151,7 @@ Official Source: Bulgarian National Reference List of Contemporary Peer-Reviewed
 Retrieval Window (UTC): {meta.get('Start_UTC')} -> {meta.get('End_UTC')}
 Server Availability Probe: {meta.get('Availability_Status')}
 Data Origin: {meta.get('Data_Origin')}
-Filter Queries (ISSN / Title / Area): {meta.get('Filter_Queries')}
+Filter Queries (Title / ISSN / ISBN / Publisher): {meta.get('Filter_Queries')}
 Active Editions Only: {meta.get('Active_Only')}
 Total Registry Items (Unfiltered): {meta.get('Total_Raw_Items')}
 Exported Editions (NRS_Editions): {meta.get('Editions_Exported')}

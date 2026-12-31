@@ -14,9 +14,11 @@ from core.isbn_utils import extract_copyable_id, repair_isbn_in_dataframe
 from core.nacid_catalog_browser import (
     INDEX_PRESET_KEYS,
     SORT_OPTIONS,
+    apply_nrs_cache_to_catalog,
     export_filtered_catalog,
     extract_filter_options,
     filter_catalog_venues,
+    find_latest_nrs_cache,
     find_latest_ras_catalog,
     format_year_span,
     load_catalog_venues,
@@ -141,7 +143,7 @@ class JournalsTab(ctk.CTkFrame):
 
         self.btn_fix_isbn = ctk.CTkButton(
             act_row,
-            width=150,
+            width=145,
             fg_color="#B45309",
             hover_color="#92400E",
             text_color="#FFFFFF",
@@ -149,6 +151,17 @@ class JournalsTab(ctk.CTkFrame):
             command=self._repair_isbns,
         )
         self.btn_fix_isbn.pack(side="left", padx=(0, 6))
+
+        self.btn_check_nrs = ctk.CTkButton(
+            act_row,
+            width=165,
+            fg_color="#1D4ED8",
+            hover_color="#1E40AF",
+            text_color="#FFFFFF",
+            state="disabled",
+            command=self._check_against_nrs_cache,
+        )
+        self.btn_check_nrs.pack(side="left", padx=(0, 6))
 
         self.btn_reset = ctk.CTkButton(
             act_row, width=125, fg_color=p["btn_secondary"], hover_color=p["btn_secondary_hover"], command=self._reset_filters
@@ -408,6 +421,7 @@ class JournalsTab(ctk.CTkFrame):
         self._nrs_values = ["ALL"] + opts["nrs_statuses"]
         self._refresh_dropdown_values()
         self.btn_fix_isbn.configure(state="normal" if not self._df_full.empty else "disabled")
+        self.btn_check_nrs.configure(state="normal" if not self._df_full.empty else "disabled")
         self._apply_filters()
         self._update_source_label()
         return True
@@ -628,6 +642,44 @@ class JournalsTab(ctk.CTkFrame):
         self.lbl_detail_title.configure(text=f"{self.tr.t('jrn_detail_title')} — {msg}")
         messagebox.showinfo("ScienceExtreme", msg)
 
+    def _check_against_nrs_cache(self) -> None:
+        if self._df_full.empty:
+            return
+        roots: List[Path] = []
+        if callable(self._get_output_dir):
+            out_dir = self._get_output_dir()
+            if out_dir:
+                roots.append(Path(out_dir))
+        roots.append(Path("outputs"))
+        roots.append(Path.cwd())
+        latest_nrs = find_latest_nrs_cache(roots)
+        init_dir = str(latest_nrs.parent) if latest_nrs else (str(roots[0]) if roots and roots[0].exists() else "")
+        path = filedialog.askopenfilename(
+            initialdir=init_dir or None,
+            initialfile=latest_nrs.name if latest_nrs else "nrs_cache.json",
+            filetypes=[("NACID NRS Cache (nrs_cache.json)", "*.json"), ("All files", "*.*")],
+        )
+        if not path:
+            return
+        try:
+            updated, stats = apply_nrs_cache_to_catalog(self._df_full, Path(path))
+        except Exception as exc:
+            messagebox.showerror("ScienceExtreme", f"{self.tr.t('jrn_nrs_check_err')}\n{exc}")
+            return
+
+        self._df_full = updated
+        opts = extract_filter_options(updated)
+        self._nrs_values = ["ALL"] + opts["nrs_statuses"]
+        self._refresh_dropdown_values()
+        self._apply_filters()
+        msg = self.tr.t("jrn_nrs_check_report").format(
+            active=stats["active"],
+            inactive=stats["inactive"],
+            not_in_nrs=stats["not_in_nrs"],
+        )
+        self.lbl_detail_title.configure(text=f"{self.tr.t('jrn_detail_title')} — {msg}")
+        messagebox.showinfo("ScienceExtreme", msg)
+
     def _on_row_select(self, _event=None) -> None:
         sel = self.tree.selection()
         if not sel:
@@ -733,6 +785,7 @@ class JournalsTab(ctk.CTkFrame):
         self.btn_latest.configure(text=t("jrn_btn_latest"))
         self.btn_export.configure(text=t("jrn_btn_export"))
         self.btn_fix_isbn.configure(text=t("isbn_btn_fix"))
+        self.btn_check_nrs.configure(text=t("jrn_btn_check_nrs"))
         self.btn_reset.configure(text=t("jrn_btn_reset"))
         self.lbl_query.configure(text=t("jrn_lbl_query"))
         self.lbl_issn.configure(text=t("jrn_lbl_issn"))
