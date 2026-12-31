@@ -504,3 +504,90 @@ def test_evaluate_geo_audit_four_tiers():
 def test_jitter_sleep_aborts_immediately_on_stop_check():
     delay = asyncio.run(jitter_sleep(min_seconds=1.0, max_seconds=2.0, stop_check=lambda: True))
     assert 1.0 <= delay <= 2.0
+
+
+def test_excel_literal_cells_with_leading_equals_never_emit_formula_tags(tmp_path: Path):
+    """Strings starting with '=' (e.g., RAS titles or guest reviews) must be written as text, never <f> tags."""
+    import zipfile
+
+    exporter = ScientificExporter()
+
+    # 1. API-style export via _write_df_to_sheet (NACID RAS Cleaned_Publications scenario)
+    df_cat = pd.DataFrame([{"Catalog_Key": "K1", "Venue_Sample_Name": "=Journal Title (Broken Formula"}])
+    df_clean = pd.DataFrame([
+        {
+            "Profile_Hash": "abc123",
+            "Title_Clean": "=A+B (2024) — Unbalanced formula title",
+            "Venue_Clean": "==Editorial Note\x0bWithCtrlChar",
+            "Year": 2024,
+        }
+    ])
+    df_raw = df_clean.copy()
+    df_area = pd.DataFrame([{"Research_Area": "3.9.", "Publications_N": 1}])
+    df_flags = pd.DataFrame([{"Audit_Flag": "NONE", "Count": 0}])
+
+    out_ras = exporter.export_nacid_ras_package(
+        df_catalog=df_cat,
+        df_cleaned=df_clean,
+        df_raw=df_raw,
+        df_area_summary=df_area,
+        df_flags=df_flags,
+        output_dir=tmp_path / "ras",
+        run_meta={"Software_Version": "2.1.0", "Note": "=AuditMetaLiteral"},
+        export_xlsx=True,
+        export_csv=False,
+    )
+    ras_xlsx = out_ras["xlsx"]
+    assert ras_xlsx is not None and ras_xlsx.exists()
+
+    # Raw OOXML check: zero <f> formula elements in any worksheet!
+    with zipfile.ZipFile(ras_xlsx) as zf:
+        for xml_name in zf.namelist():
+            if xml_name.startswith("xl/worksheets/sheet") and xml_name.endswith(".xml"):
+                xml_txt = zf.read(xml_name).decode("utf-8")
+                assert "<f>" not in xml_txt and "<f " not in xml_txt, f"Unexpected formula tag in {xml_name}"
+
+    wb_ras = openpyxl.load_workbook(ras_xlsx, data_only=False)
+    c_title = wb_ras["Cleaned_Publications"]["B2"]
+    assert c_title.value == "=A+B (2024) — Unbalanced formula title"
+    assert c_title.data_type == "s"
+    c_venue = wb_ras["Cleaned_Publications"]["C2"]
+    assert c_venue.value == "==Editorial NoteWithCtrlChar"
+    assert c_venue.data_type == "s"
+    wb_ras.close()
+
+    # 2. Supply/Demand export_package (Booking/Maps + ReviewExtreme): literal '=' stays text, B2 stays formula!
+    recs = _sample_records()
+    recs[0]["Property_Name"] = "=Hotel Formula Name"
+    revs = _sample_reviews()
+    revs["https://www.booking.com/hotel/bg/grand-burgas-secret.html"][0]["Review_Positive"] = "=Great stay (10/10"
+
+    out_bk = exporter.export_package(
+        records=recs,
+        output_dir=tmp_path / "bk",
+        run_meta=_sample_run_meta(anonymize=False),
+        selected_fields=["Property_Name", "ADR_EUR"],
+        export_xlsx=True,
+        export_csv=False,
+        include_ground_truth=True,
+        reviews_by_url=revs,
+        review_extreme_enabled=True,
+    )
+    wb_bk = openpyxl.load_workbook(out_bk["xlsx"], data_only=False)
+    # Data sheet literal '=' is stored as string
+    ws_d = wb_bk["Data"]
+    d_headers = [c.value for c in ws_d[1]]
+    p_cell = ws_d.cell(row=2, column=d_headers.index("Property_Name") + 1)
+    assert p_cell.value == "=Hotel Formula Name" and p_cell.data_type == "s"
+
+    # ReviewExtreme_Reviews literal '=' is stored as string
+    ws_r = wb_bk["ReviewExtreme_Reviews"]
+    r_headers = [c.value for c in ws_r[1]]
+    rev_cell = ws_r.cell(row=2, column=r_headers.index("Review_Positive") + 1)
+    assert rev_cell.value == "=Great stay (10/10" and rev_cell.data_type == "s"
+
+    # Ground_Truth_Audit_5pct B2 intentional accuracy formula MUST remain a real Excel formula
+    ws_gt = wb_bk["Ground_Truth_Audit_5pct"]
+    assert ws_gt["B2"].data_type == "f"
+    assert str(ws_gt["B2"].value).startswith("=IF(COUNTA(")
+    wb_bk.close()

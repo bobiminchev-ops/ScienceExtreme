@@ -302,3 +302,23 @@ def test_apply_nrs_cache_to_catalog_and_find_latest_nrs_cache(tmp_path: Path):
 
     opts = extract_filter_options(updated)
     assert opts["nrs_statuses"] == ["YES", "INACTIVE", "NO"]
+
+
+def test_export_filtered_catalog_escapes_leading_equals_as_literal_text(tmp_path: Path):
+    import zipfile
+
+    df = _sample_catalog_df().head(1).copy()
+    df.loc[0, "Venue_Sample_Name"] = "=Special Journal (2025"
+    out_xlsx = export_filtered_catalog(df, tmp_path / "eq_test.xlsx")
+
+    with zipfile.ZipFile(out_xlsx) as zf:
+        xml_txt = zf.read("xl/worksheets/sheet1.xml").decode("utf-8")
+        assert "<f>" not in xml_txt and "<f " not in xml_txt
+
+    wb = openpyxl.load_workbook(out_xlsx, data_only=False)
+    ws = wb["Catalog_Venues_Filtered"]
+    headers = [c.value for c in ws[1]]
+    cell = ws.cell(row=2, column=headers.index("Venue_Sample_Name") + 1)
+    assert cell.value == "=Special Journal (2025"
+    assert cell.data_type == "s"
+    wb.close()

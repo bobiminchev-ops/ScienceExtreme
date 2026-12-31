@@ -16,6 +16,7 @@ Generates:
 
 import math
 import random
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
@@ -129,6 +130,49 @@ THIN_BORDER = Border(
     top=Side(style="thin", color="D0D7DE"),
     bottom=Side(style="thin", color="D0D7DE"),
 )
+
+
+_EXCEL_ILLEGAL_XML_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+_EXCEL_MAX_CELL_CHARS = 32767
+
+
+def _sanitize_excel_scalar(val: Any) -> Any:
+    """Convert missing scalars to None, strip illegal XML control chars, and cap at Excel's 32,767 char limit."""
+    if val is None or val is pd.NA or val is pd.NaT:
+        return None
+    if isinstance(val, float):
+        return None if math.isnan(val) else val
+    if isinstance(val, str):
+        cleaned = _EXCEL_ILLEGAL_XML_RE.sub("", val)
+        if len(cleaned) > _EXCEL_MAX_CELL_CHARS:
+            cleaned = cleaned[:_EXCEL_MAX_CELL_CHARS]
+        return cleaned
+    if isinstance(val, (int, bool)):
+        return val
+    try:
+        if pd.isna(val) is True:
+            return None
+    except Exception:
+        pass
+    return val
+
+
+def set_cell_literal(cell, val: Any) -> None:
+    """Assign a value to an openpyxl cell while forcing leading '=' text to string literal (never a formula)."""
+    clean_val = _sanitize_excel_scalar(val)
+    cell.value = clean_val
+    if isinstance(clean_val, str) and clean_val.startswith("="):
+        cell.data_type = "s"
+
+
+def append_literal_row(ws, values: List[Any]) -> None:
+    """Append a row to an openpyxl worksheet treating all string values (including leading '=') as literal text."""
+    sanitized = [_sanitize_excel_scalar(v) for v in values]
+    ws.append(sanitized)
+    row_idx = ws.max_row
+    for col_idx, val in enumerate(sanitized, start=1):
+        if isinstance(val, str) and val.startswith("="):
+            ws.cell(row=row_idx, column=col_idx).data_type = "s"
 
 
 def _style_sheet(ws, freeze_cell: str = "A2", header_row: int = 1, header_fill=HEADER_FILL):
@@ -721,7 +765,7 @@ class ScientificExporter:
             headers = list(anon_key_rows[0].keys())
             ws_key.append(headers)
             for row in anon_key_rows:
-                ws_key.append([row[h] for h in headers])
+                append_literal_row(ws_key, [row[h] for h in headers])
             _style_sheet(ws_key)
             wb_key.save(key_path)
             out_files["anonymization_key"] = key_path
@@ -735,7 +779,7 @@ class ScientificExporter:
             ws_data.title = "Data"
             ws_data.append(ordered_cols)
             for _, row in df.iterrows():
-                ws_data.append([None if pd.isna(row[c]) else row[c] for c in ordered_cols])
+                append_literal_row(ws_data, [row[c] for c in ordered_cols])
             _style_sheet(ws_data)
 
             # Sheet 2: ReviewExtreme_Reviews (Demand-Side Guest Text Reviews & Hotel Replies)
@@ -743,7 +787,7 @@ class ScientificExporter:
                 ws_rev = wb.create_sheet("ReviewExtreme_Reviews")
                 ws_rev.append(REVIEW_EXPORT_COLUMNS)
                 for _, row in df_reviews.iterrows():
-                    ws_rev.append([None if pd.isna(row[c]) else row[c] for c in REVIEW_EXPORT_COLUMNS])
+                    append_literal_row(ws_rev, [row[c] for c in REVIEW_EXPORT_COLUMNS])
                 _style_sheet(ws_rev, header_fill=REV_HEADER_FILL)
 
             # Sheet 3: Ground_Truth_Audit_5pct (Dynamic columns matching active dataset)
@@ -785,7 +829,7 @@ class ScientificExporter:
                             row_out.append(None)
                         else:
                             row_out.append(r.get(col))
-                    ws_gt.append(row_out)
+                    append_literal_row(ws_gt, row_out)
                 _style_sheet(ws_gt, freeze_cell="A4", header_row=3)
 
             # Sheet 4: Codebook
@@ -808,7 +852,7 @@ class ScientificExporter:
             ws_log = wb.create_sheet("Audit_Log")
             ws_log.append(["Audit_Parameter", "Value"])
             for k, v in run_meta.items():
-                ws_log.append([str(k), str(v)])
+                append_literal_row(ws_log, [str(k), str(v)])
             ws_log.append(["Legal_Compliance_EU", "Article 3 of Directive (EU) 2019/790 (Scientific Text and Data Mining Exception)"])
             ws_log.append(["Privacy_Compliance_GDPR", "GDPR Art. 5(1)(c) Data Minimization - Guest names never collected; PII stripped at parser level"])
             ws_log.append(["Methodological_Framework", "Boegershausen et al. (2022); Han & Anderson (2021); Landers et al. (2016); Krotov et al. (2020)"])
@@ -1012,8 +1056,8 @@ REFERENCES (APA 7):
 
         for r_idx, row in enumerate(df.itertuples(index=False, name=None), start=2):
             for c_idx, val in enumerate(row, start=1):
-                clean_val = None if pd.isna(val) else val
-                cell = ws.cell(row=r_idx, column=c_idx, value=clean_val)
+                cell = ws.cell(row=r_idx, column=c_idx)
+                set_cell_literal(cell, val)
                 cell.font = cell_font
                 cell.border = border
 

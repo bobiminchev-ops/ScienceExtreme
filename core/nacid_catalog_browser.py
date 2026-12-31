@@ -15,6 +15,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 import pandas as pd
 
 from connectors.nacid_ras.connector import excel_safe, is_valid_isbn10, is_valid_isbn13, is_valid_issn, load_nrs_cache
+from core.exporter import append_literal_row
 
 
 CATALOG_COLUMNS: Tuple[str, ...] = (
@@ -570,7 +571,7 @@ def export_filtered_catalog(df: pd.DataFrame, target_path: Union[str, Path]) -> 
         cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
     for row in sanitized.itertuples(index=False, name=None):
-        ws.append([None if pd.isna(v) else v for v in row])
+        append_literal_row(ws, list(row))
 
     ws.freeze_panes = "A2"
     for col_idx, col_name in enumerate(headers, start=1):
