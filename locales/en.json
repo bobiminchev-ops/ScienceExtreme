@@ -287,11 +287,11 @@
   "ras_note": "GDPR Privacy by Design: personal names, emails, phones & UINs are never persisted (SHA-256 Profile_Hash only). Parser v2.1 validates ISSN/ISBN checksums & flags anomalies. Index_Claims reflects author-declared RAS entries — verify independently in Scopus/WoS before submission.",
   "msg_ras_live_title": "Confirm Live NACID RAS Extraction",
   "msg_ras_live_body": "You are starting a live extraction from ras.nacid.bg.\n\nSelected areas: {areas}\nHabilitated only: {hab}\nPolite single-threaded pacing: 0.7–1.5 sec/request.\n\nLarge research areas may take several minutes (Pause and automatic checkpoint_profiles.jsonl are active).\nProceed?",
-  "nrs_dest_title": "NACID NRS Filter — ISSN, ISBN, Journal Title, Research Area, or 'ALL' (one per line; blank = ALL)",
-  "nrs_dest_hint": "Examples: ALL | 1314-0930 | 0861-9344 | 3.9. | 4.4. | Tourism | Geologica Balcanica",
+  "nrs_dest_title": "NACID NRS Filter — Title, ISSN, ISBN, Publisher, City, or 'ALL' (blank = ALL; NRS has no PN area field)",
+  "nrs_dest_hint": "Examples: ALL | 0861-9344 | 1310-0343 | tourism | geograph | Geologica Balcanica (use NACID RAS for PN 3.9./4.4. filtering)",
   "nrs_params_title": "NACID NRS (nrs.nacid.bg) — National Reference List & HTTP 503-Safe Local Cache (No Browser)",
   "nrs_btn_all": "🛡 All NRS Editions (ALL)",
-  "nrs_btn_areas": "📚 Tourism, Economics & Earth (3.9., 3.8., 4.4.)",
+  "nrs_btn_areas": "🔎 Tourism, Economics, Geography (by title)",
   "nrs_probe_btn": "📡 Probe nrs.nacid.bg",
   "nrs_probe_checking": "Probing nrs.nacid.bg...",
   "nrs_probe_ok": "Online: {msg}",
@@ -301,7 +301,7 @@
   "nrs_fallback_chk": "Automatically fall back to local nrs_cache.json if nrs.nacid.bg returns HTTP 503",
   "nrs_cache_only_chk": "Offline cache-only mode (load strictly from local nrs_cache.json without HTTP calls)",
   "nrs_cache_path_lbl": "Local NRS cache (nrs_cache.json):",
-  "nrs_note": "Probes nrs.nacid.bg before fetching; on HTTP 503 or maintenance HTML, existing nrs_cache.json is preserved byte-for-byte. Successful refreshes write nrs_cache.json atomically for direct cross-checking in NACID RAS.",
+  "nrs_note": "nrs.nacid.bg has no professional-field (PN) column — download the full list (ALL) once into nrs_cache.json, then cross-check your PN venues directly in Tab 6 (Used Journals) or NACID RAS. Existing nrs_cache.json is preserved byte-for-byte on HTTP 503.",
   "stat_ras_publications": "Publications (RAS):",
   "stat_nrs_editions": "NRS Editions:",
   "run_xlsx_chk_ras": "Excel Scientific Package (.xlsx — Catalog_Venues, Cleaned_Publications, Audit_Summary_By_Area, Error_Flags_Overview, Codebook, Audit_Log)",
@@ -375,5 +375,8 @@
   "res_btn_copy_gps": "📋 Copy GPS",
   "res_btn_copy_row": "📋 Copy Row",
   "res_no_latest": "No previous session was found for the selected platform in the output folder.",
-  "res_load_err": "Could not load dataset table:"
+  "res_load_err": "Could not load dataset table:",
+  "jrn_btn_check_nrs": "🔍 Check in NRS",
+  "jrn_nrs_check_report": "Active in NRS (YES): {active}  |  Inactive (INACTIVE): {inactive}  |  Not in NRS (NO): {not_in_nrs}",
+  "jrn_nrs_check_err": "Could not cross-check against local NRS cache:"
 }

@@ -496,7 +496,7 @@ def extract_and_audit_identifiers(
                 matched_nrs = nrs_lookup[code]
                 break
         if matched_nrs:
-            in_nrs = "YES"
+            in_nrs = "INACTIVE" if matched_nrs.get("active") is False else "YES"
             nrs_title = str(matched_nrs.get("title") or "")
         else:
             in_nrs = "NO"
@@ -579,7 +579,13 @@ def extract_profile_context(profile: Dict[str, Any], search_areas: List[str]) ->
 
 
 def load_nrs_cache(path_str: Optional[str]) -> Optional[Dict[str, Dict[str, Any]]]:
-    """Load optional local NRS JSON cache for automatic ISSN/ISBN cross-checking."""
+    """Load optional local NRS JSON cache for accurate ISSN/ISBN cross-checking.
+
+    Reads live nested `registerEntryNumbers` (skipping deleted entries and avoiding
+    historical predecessor/successor ISSNs embedded in free-text `note` fields), while
+    retaining backward compatibility with flat-field NRS JSON caches.
+    When duplicate codes exist across active and inactive NRS entries, active entries win.
+    """
     if not path_str:
         return None
     p = Path(path_str)
@@ -588,13 +594,71 @@ def load_nrs_cache(path_str: Optional[str]) -> Optional[Dict[str, Dict[str, Any]
     raw = json.loads(p.read_text(encoding="utf-8"))
     items = raw if isinstance(raw, list) else (raw.get("result") or raw.get("items") or [])
     lookup: Dict[str, Dict[str, Any]] = {}
+
+    def _register(code: str, entry_meta: Dict[str, Any]) -> None:
+        existing = lookup.get(code)
+        # Prefer an active NRS record over an inactive one when both share an ISSN/ISBN
+        if existing is not None and existing.get("active") is True and entry_meta.get("active") is not True:
+            return
+        lookup[code] = entry_meta
+
     for item in items:
-        title = item.get("title") or item.get("name") or ""
-        blob = json.dumps(item, ensure_ascii=False)
-        for m in re.findall(r"\b\d{4}-\d{3}[\dX]\b", blob.upper()):
-            lookup[m] = {"title": title}
-        for m in re.findall(r"\b97[89]\d{10}\b", re.sub(r"[\-\s]", "", blob)):
-            lookup[m] = {"title": title}
+        if not isinstance(item, dict):
+            continue
+        title = normalize_text(item.get("title") or item.get("name") or "")
+        is_active: Optional[bool] = None
+        for ak in ("activeInNrs", "isActive", "active"):
+            if ak in item and isinstance(item[ak], bool):
+                is_active = item[ak]
+                break
+        meta: Dict[str, Any] = {"title": title, "active": is_active, "nrs_id": item.get("id")}
+
+        reg_nums = item.get("registerEntryNumbers")
+        if isinstance(reg_nums, list):
+            for num_obj in reg_nums:
+                if not isinstance(num_obj, dict) or num_obj.get("delete") is True:
+                    continue
+                raw_num = str(num_obj.get("number") or "").strip()
+                if not raw_num:
+                    continue
+                clean = (
+                    re.sub(r"[^0-9XxХх]", "", raw_num)
+                    .replace("Х", "X")
+                    .replace("х", "X")
+                    .upper()
+                )
+                if num_obj.get("type") == 1 or len(clean) == 8:
+                    if len(clean) == 8:
+                        fmt = f"{clean[:4]}-{clean[4:]}"
+                        if is_valid_issn(fmt):
+                            _register(fmt, meta)
+                elif len(clean) == 13 and is_valid_isbn13(clean):
+                    _register(clean, meta)
+                elif len(clean) == 10 and is_valid_isbn10(clean):
+                    _register(clean, meta)
+            continue
+
+        # Fallback for legacy flat-field NRS JSON fixtures (strictly excludes `note`)
+        flat_blob = " ".join(
+            str(item.get(k) or "")
+            for k in (
+                "issn", "issnPrint", "printIssn", "pIssn", "issnOnline", "onlineIssn",
+                "eIssn", "eissn", "issns", "isbn", "isbnPrint", "isbnOnline", "isbns",
+                "identifiers", "ISSN_Print", "ISSN_Online", "ISSN_All_Valid", "ISBN_All_Valid",
+            )
+        )
+        for m in re.findall(r"(?<![0-9])(\d{4})[\s\-–—]?(\d{3}[\dXxХх])(?![0-9])", flat_blob):
+            fmt = f"{m[0]}-{m[1].replace('Х', 'X').replace('х', 'X').upper()}"
+            if is_valid_issn(fmt):
+                _register(fmt, meta)
+        for m in re.findall(r"(?<![0-9])(97[89](?:[\s\-–—]?\d){10})(?![0-9])", flat_blob):
+            compact = re.sub(r"[^0-9]", "", m)
+            if is_valid_isbn13(compact):
+                _register(compact, meta)
+        for m in re.findall(r"(?<![0-9])([0-9][0-9\s\-–—]{8,13}[0-9Xx])(?![0-9])", flat_blob):
+            compact = re.sub(r"[^0-9Xx]", "", m).upper()
+            if len(compact) == 10 and is_valid_isbn10(compact):
+                _register(compact, meta)
     return lookup
 
 
@@ -787,7 +851,11 @@ def build_nacid_ras_dataframes(
             "Index_Claims": "; ".join(sorted({str(x) for x in grp["Index_Claim_Clean"].dropna() if str(x).strip()})),
             "MNI_Recognized_Count": mni_rec_cnt,
             "MNI_Indicators": "; ".join(mni_inds),
-            "In_NRS": grp["In_NRS"].iloc[0],
+            "In_NRS": (
+                "YES" if (grp["In_NRS"] == "YES").any()
+                else ("INACTIVE" if (grp["In_NRS"] == "INACTIVE").any()
+                      else ("NO" if (grp["In_NRS"] == "NO").any() else "NOT_CHECKED"))
+            ),
             "NRS_Official_Title": nrs_titles.index[0] if not nrs_titles.empty else "",
             "Records_With_Errors": int(grp["Has_Any_Error"].fillna(0).sum()),
         })

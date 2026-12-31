@@ -1112,7 +1112,12 @@ class ScopeTab(ctk.CTkScrollableFrame):
 
     def _load_nrs_areas(self):
         self.dest_text.delete("1.0", "end")
-        self.dest_text.insert("1.0", "3.9.;Туризъм;bg\n3.8.;Икономика;bg\n4.4.;Науки за земята;bg")
+        self.dest_text.insert(
+            "1.0",
+            "туриз;Туризъм (по заглавие);bg\n"
+            "икономик;Икономика (по заглавие);bg\n"
+            "географ;География (по заглавие);bg",
+        )
 
     def _browse_nrs_cache_path(self):
         path = filedialog.askopenfilename(filetypes=[("JSON cache", "*.json"), ("All files", "*.*")])
@@ -1198,6 +1203,7 @@ class ScopeTab(ctk.CTkScrollableFrame):
             or ("3.9.;" in cur_txt and "4.4.;" in cur_txt)
             or ("ALL;Всички професионални направления (РАС)" in cur_txt)
             or ("ALL;Всички издания в НРС" in cur_txt)
+            or ("туриз;Туризъм (по заглавие);bg" in cur_txt)
             or cur_txt in ("Бургас;Община Бургас;bg", "Област Бургас;Област Бургас;bg", "ALL;Цяла България;bg")
         )
 
@@ -1244,7 +1250,12 @@ class ScopeTab(ctk.CTkScrollableFrame):
         elif platform_id == "nacid_nrs":
             self.lbl_nrs_title.pack(anchor="w", padx=12, pady=(4, 4))
             self.nrs_frame.pack(fill="x", padx=12, pady=(0, 12))
-            if is_default_text:
+            # Live nrs.nacid.bg has no professional-field (PN) column: never carry over PN codes like "3.9." from RAS
+            cur_lines = [ln.strip() for ln in cur_txt.splitlines() if ln.strip()]
+            only_pn_codes = bool(cur_lines) and all(
+                re.match(r"^\d+\.\d+\.?(?:;|$)", ln) for ln in cur_lines
+            )
+            if is_default_text or prev == "nacid_ras" or only_pn_codes:
                 self._load_nrs_all()
         else:
             self.lbl_prop_search.pack(anchor="w", padx=12, pady=(4, 4))

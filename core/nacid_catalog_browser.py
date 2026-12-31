@@ -14,7 +14,7 @@ import openpyxl
 from openpyxl.styles import Alignment, Font, PatternFill
 import pandas as pd
 
-from connectors.nacid_ras.connector import excel_safe
+from connectors.nacid_ras.connector import excel_safe, is_valid_isbn10, is_valid_isbn13, is_valid_issn, load_nrs_cache
 
 
 CATALOG_COLUMNS: Tuple[str, ...] = (
@@ -246,7 +246,7 @@ def extract_filter_options(df: pd.DataFrame) -> Dict[str, List[str]]:
             return (int(m.group(1)), int(m.group(2)), code)
         return (999, 999, code)
 
-    ordered_nrs = [s for s in ("YES", "NO", "NOT_CHECKED") if s in nrs_set]
+    ordered_nrs = [s for s in ("YES", "INACTIVE", "NO", "NOT_CHECKED") if s in nrs_set]
     for extra in sorted(nrs_set):
         if extra not in ordered_nrs:
             ordered_nrs.append(extra)
@@ -415,6 +415,129 @@ def format_year_span(year_min: Any, year_max: Any) -> str:
     if y2 is not None:
         return str(y2)
     return "—"
+
+
+
+def find_latest_nrs_cache(search_roots: Sequence[Union[str, Path]]) -> Optional[Path]:
+    """Locate the most recently modified `nrs_cache.json` across search roots."""
+    candidates: List[Tuple[float, Path]] = []
+    seen: set = set()
+
+    for root_raw in search_roots:
+        if not root_raw:
+            continue
+        root = Path(root_raw)
+        if not root.exists():
+            continue
+        if root.is_file() and root.suffix.lower() == ".json":
+            rp = root.resolve()
+            if rp not in seen:
+                seen.add(rp)
+                candidates.append((rp.stat().st_mtime, rp))
+            continue
+        if root.is_dir():
+            direct = root / "nrs_cache.json"
+            if direct.is_file():
+                rp = direct.resolve()
+                if rp not in seen:
+                    seen.add(rp)
+                    candidates.append((rp.stat().st_mtime, rp))
+            for sub in root.glob("ScienceExtreme_nacid_nrs_*"):
+                if not sub.is_dir():
+                    continue
+                cand = sub / "nrs_cache.json"
+                if cand.is_file():
+                    rp = cand.resolve()
+                    if rp not in seen:
+                        seen.add(rp)
+                        candidates.append((rp.stat().st_mtime, rp))
+
+    if not candidates:
+        return None
+    candidates.sort(key=lambda pair: pair[0], reverse=True)
+    return candidates[0][1]
+
+
+def _extract_catalog_row_codes(row: pd.Series) -> List[str]:
+    """Extract normalized ISSN (XXXX-XXXX) and compact ISBN-10/13 lookup codes from a Catalog_Venues row."""
+    codes: List[str] = []
+    fields = [row.get("ISSN_All", ""), row.get("Primary_ID", "")]
+    if "Primary_ID_Raw" in row.index:
+        fields.append(row.get("Primary_ID_Raw", ""))
+    for raw_field in fields:
+        s = str(raw_field or "").strip()
+        if not s:
+            continue
+        for tok in re.split(r"[;,/\n]+", s):
+            t = re.sub(r"(?i)^\s*(?:ISSN_INVALID|ISBN_INVALID|ISSN|ISBN|DOI|NRS)\s*:\s*", "", tok.strip())
+            clean = re.sub(r"[^0-9XxХх]", "", t).replace("Х", "X").replace("х", "X").upper()
+            if len(clean) == 8:
+                fmt = f"{clean[:4]}-{clean[4:]}"
+                if is_valid_issn(fmt) and fmt not in codes:
+                    codes.append(fmt)
+            elif len(clean) == 13 and is_valid_isbn13(clean) and clean not in codes:
+                codes.append(clean)
+            elif len(clean) == 10 and is_valid_isbn10(clean) and clean not in codes:
+                codes.append(clean)
+    return codes
+
+
+def apply_nrs_cache_to_catalog(
+    df: pd.DataFrame,
+    cache_path: Union[str, Path],
+) -> Tuple[pd.DataFrame, Dict[str, int]]:
+    """Cross-check a loaded Catalog_Venues DataFrame directly against a local `nrs_cache.json`.
+
+    Updates `In_NRS` (`YES` for active NRS, `INACTIVE` for inactive NRS, `NO` if absent)
+    and `NRS_Official_Title` on a normalized copy without re-fetching NACID RAS.
+    """
+    nrs_lookup = load_nrs_cache(str(cache_path))
+    if nrs_lookup is None:
+        raise FileNotFoundError(f"NRS cache file not found: {cache_path}")
+    if not nrs_lookup:
+        raise ValueError(f"NRS cache contains 0 valid ISSN/ISBN entries: {cache_path}")
+
+    out = normalize_catalog_dataframe(df)
+    if out.empty:
+        return out, {"total": 0, "active": 0, "inactive": 0, "not_in_nrs": 0}
+
+    statuses: List[str] = []
+    titles: List[str] = []
+    active_cnt = 0
+    inactive_cnt = 0
+    no_cnt = 0
+
+    for _, row in out.iterrows():
+        matched: Optional[Dict[str, Any]] = None
+        for code in _extract_catalog_row_codes(row):
+            hit = nrs_lookup.get(code)
+            if hit is not None:
+                # Prefer an active hit if multiple ISSNs exist on the same venue row
+                if matched is None or (matched.get("active") is False and hit.get("active") is not False):
+                    matched = hit
+                if hit.get("active") is True:
+                    break
+        if matched is not None:
+            if matched.get("active") is False:
+                statuses.append("INACTIVE")
+                inactive_cnt += 1
+            else:
+                statuses.append("YES")
+                active_cnt += 1
+            titles.append(str(matched.get("title") or ""))
+        else:
+            statuses.append("NO")
+            titles.append("")
+            no_cnt += 1
+
+    out["In_NRS"] = statuses
+    out["NRS_Official_Title"] = titles
+    return out, {
+        "total": int(len(out)),
+        "active": active_cnt,
+        "inactive": inactive_cnt,
+        "not_in_nrs": no_cnt,
+    }
 
 
 def export_filtered_catalog(df: pd.DataFrame, target_path: Union[str, Path]) -> Path:

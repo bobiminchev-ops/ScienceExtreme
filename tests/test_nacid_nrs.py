@@ -240,3 +240,164 @@ def test_live_fetch_pagination_and_duplicate_page_guard(tmp_path: Path):
         )
         assert len(df_live) == 2
         assert set(df_live["Status"]) == {"Active"}
+
+
+# ---------------------------------------------------------------------------
+# 5. Live Nested nrs.nacid.bg Schema & Predecessor-Note Pollution Guard
+# ---------------------------------------------------------------------------
+def _live_nested_nrs_items() -> List[Dict[str, Any]]:
+    return [
+        {
+            "id": 5,
+            "regNumber": 5,
+            "existInNrs": True,
+            "activeInNrs": True,
+            "title": "АВТОМАТИКА и информатика",
+            "titleAlt": None,
+            "note": "Заб.: Продължение на Автоматика, изчислителна техника (1985-1990) - ISSN 0205-1745.",
+            "registerEntryOrganizations": [],
+            "registerEntryPublishmentPlaces": [
+                {"id": 5, "itemId": 2, "item": {"id": 2, "name": "София"}, "delete": False}
+            ],
+            "registerEntryPublishers": [
+                {"id": 5, "itemId": 8, "item": {"id": 8, "name": "Съюз по автоматика и информатика"}, "delete": False}
+            ],
+            "publishmentYear": 1991,
+            "publishmentEndYear": None,
+            "publisherUrl": "https://sai-bg.com/contents/",
+            "category": 1,
+            "registerEntryNumbers": [
+                {
+                    "id": 5,
+                    "type": 1,
+                    "number": "0861-7562 ",
+                    "registerEntryNumberFormatTypes": [{"item": {"name": "print"}, "delete": False}],
+                    "delete": False,
+                },
+                {
+                    "id": 6109,
+                    "type": 1,
+                    "number": " 2683-1279",
+                    "registerEntryNumberFormatTypes": [{"item": {"name": "online"}, "delete": False}],
+                    "delete": False,
+                },
+            ],
+            "registerEntryReferences": [],
+        },
+        {
+            "id": 4575,
+            "regNumber": 4532,
+            "existInNrs": True,
+            "activeInNrs": False,
+            "referencedInRandii": True,
+            "activeInRandii": False,
+            "title": "АГРАРНИ науки",
+            "titleAlt": "Agricultural sciences",
+            "note": "Заб.: Продължен от Agricultural sciences - ISSN 2603-4638.",
+            "registerEntryOrganizations": [],
+            "registerEntryPublishmentPlaces": [
+                {"id": 4575, "itemId": 3, "item": {"id": 3, "name": "Пловдив"}, "delete": False}
+            ],
+            "registerEntryPublishers": [
+                {"id": 4575, "itemId": 1489, "item": {"id": 1489, "name": "Акад. изд. на Аграрния университет"}, "delete": False}
+            ],
+            "publishmentYear": 2009,
+            "publishmentEndYear": 2016,
+            "publisherUrl": "http://agrarninauki.au-plovdiv.bg/",
+            "category": 1,
+            "registerEntryNumbers": [
+                {
+                    "id": 5762,
+                    "type": 1,
+                    "number": "1313-6577",
+                    "registerEntryNumberFormatTypes": [{"item": {"name": "print"}, "delete": False}],
+                    "delete": False,
+                },
+                {
+                    "id": 6392,
+                    "type": 1,
+                    "number": "2367-5772",
+                    "registerEntryNumberFormatTypes": [{"item": {"name": "online"}, "delete": False}],
+                    "delete": False,
+                },
+            ],
+            "registerEntryReferences": [
+                {"id": 459, "startYear": 2009, "endYear": 2016, "internationalDb": 2, "additionalInfo": "CABI", "delete": False}
+            ],
+        },
+        {
+            "id": 196,
+            "regNumber": 196,
+            "existInNrs": True,
+            "activeInNrs": True,
+            "title": "АЛТЕРНАТИВИ за развитие на съвременния туризъм",
+            "registerEntryOrganizations": [
+                {"id": 196, "item": {"name": "Икономически университет - Варна"}, "delete": False}
+            ],
+            "registerEntryPublishmentPlaces": [
+                {"id": 196, "item": {"name": "Варна"}, "delete": False}
+            ],
+            "registerEntryPublishers": [],
+            "publishmentYear": 2010,
+            "publishmentEndYear": None,
+            "publisherUrl": None,
+            "category": 2,
+            "registerEntryNumbers": [
+                {"id": 4228, "type": 2, "number": "978-954-21-0463-6 ", "registerEntryNumberFormatTypes": [], "delete": False}
+            ],
+            "registerEntryReferences": [],
+        },
+    ]
+
+
+def test_parse_live_nested_nrs_schema_and_ignore_note_issns(tmp_path: Path):
+    items = _live_nested_nrs_items()
+
+    p0 = parse_nrs_item(items[0])
+    assert p0["Status"] == "Active"
+    assert p0["Is_Active"] == 1
+    assert p0["Edition_Type"] == "Journal / Списание"
+    assert p0["ISSN_Print"] == "0861-7562"
+    assert p0["ISSN_Online"] == "2683-1279"
+    assert p0["ISSN_All_Valid"] == "0861-7562; 2683-1279"
+    # Predecessor ISSN from `note` MUST NOT pollute the journal's own ISSNs
+    assert "0205-1745" not in p0["ISSN_All_Valid"]
+    assert p0["Publisher"] == "Съюз по автоматика и информатика"
+    assert p0["City"] == "София"
+    assert p0["Country"] == "България"
+    assert p0["Active_From"] == "1991"
+    assert p0["Web_URL"] == "https://sai-bg.com/contents/"
+
+    p1 = parse_nrs_item(items[1])
+    assert p1["Status"] == "Inactive"
+    assert p1["Is_Active"] == 0
+    assert p1["ISSN_Print"] == "1313-6577"
+    assert p1["ISSN_Online"] == "2367-5772"
+    assert "2603-4638" not in p1["ISSN_All_Valid"]
+    assert p1["Active_From"] == "2009"
+    assert p1["Active_To"] == "2016"
+    assert "Web of Science [CABI] (2009-2016)" in p1["Indexed_In"]
+
+    p2 = parse_nrs_item(items[2])
+    assert p2["Edition_Type"] == "Proceedings / Collection / Сборник"
+    assert p2["Primary_ID"] == "ISBN:9789542104636"
+    assert p2["ISBN_All_Valid"] == "9789542104636"
+    assert p2["Publisher"] == "Икономически университет - Варна"
+    assert p2["City"] == "Варна"
+
+    df_all, df_sum = build_nacid_nrs_dataframes(items)
+    assert len(df_all) == 3
+    assert set(df_sum["Status"]) == {"Active", "Inactive"}
+    assert "City" in df_all.columns
+
+    # Verify RAS load_nrs_cache() reads nested registerEntryNumbers cleanly and ignores `note`
+    cache_file = tmp_path / "live_nrs_cache.json"
+    save_nrs_cache_atomic(cache_file, items, source_url="https://nrs.nacid.bg/api/Public/Nrs/GetInactiveAndActive")
+    ras_lookup = ras_load_nrs_cache(str(cache_file))
+    assert ras_lookup is not None
+    assert "0861-7562" in ras_lookup and ras_lookup["0861-7562"]["active"] is True
+    assert "2683-1279" in ras_lookup
+    assert "0205-1745" not in ras_lookup  # must not come from `note`
+    assert "1313-6577" in ras_lookup and ras_lookup["1313-6577"]["active"] is False
+    assert "2603-4638" not in ras_lookup  # must not come from `note`
+    assert "9789542104636" in ras_lookup and ras_lookup["9789542104636"]["active"] is True

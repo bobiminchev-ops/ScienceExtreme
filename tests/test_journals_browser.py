@@ -14,6 +14,8 @@ import pandas as pd
 
 from core.nacid_catalog_browser import (
     CATALOG_COLUMNS,
+    apply_nrs_cache_to_catalog,
+    find_latest_nrs_cache,
     export_filtered_catalog,
     extract_filter_options,
     filter_catalog_venues,
@@ -249,3 +251,54 @@ def test_journals_tab_wiring_and_locales_parity():
     assert "JournalsTab" in app_src
     assert '"tab_journals"' in app_src
     assert "self.tab_journals.load_catalog_path" in app_src
+
+
+def test_apply_nrs_cache_to_catalog_and_find_latest_nrs_cache(tmp_path: Path):
+    nrs_dir = tmp_path / "ScienceExtreme_nacid_nrs_20261231_142320"
+    nrs_dir.mkdir()
+    cache_path = nrs_dir / "nrs_cache.json"
+    cache_payload = {
+        "schema_version": "1.0.0",
+        "total_count": 3,
+        "result": [
+            {
+                "id": 10,
+                "activeInNrs": True,
+                "title": "Journal of Tourism Studies (NRS Active)",
+                "registerEntryNumbers": [{"type": 1, "number": "1314-0930 ", "delete": False}],
+            },
+            {
+                "id": 11,
+                "activeInNrs": False,
+                "title": "Научни трудове на УНСС (Архив)",
+                "registerEntryNumbers": [{"type": 1, "number": "0861-9344", "delete": False}],
+            },
+            {
+                "id": 12,
+                "activeInNrs": True,
+                "title": "Transport Logistics Conference Proceedings (NRS)",
+                "registerEntryNumbers": [{"type": 2, "number": "978-0-306-40615-7", "delete": False}],
+            },
+        ],
+    }
+    cache_path.write_text(json.dumps(cache_payload, ensure_ascii=False), encoding="utf-8")
+
+    found = find_latest_nrs_cache([tmp_path])
+    assert found is not None and found.resolve() == cache_path.resolve()
+
+    df_src = _sample_catalog_df().copy()
+    df_src["In_NRS"] = "NOT_CHECKED"
+    df_src["NRS_Official_Title"] = ""
+
+    updated, stats = apply_nrs_cache_to_catalog(df_src, cache_path)
+    assert stats == {"total": 4, "active": 2, "inactive": 1, "not_in_nrs": 1}
+
+    by_id = updated.set_index("Primary_ID")
+    assert by_id.loc["ISSN:1314-0930", "In_NRS"] == "YES"
+    assert "NRS Active" in by_id.loc["ISSN:1314-0930", "NRS_Official_Title"]
+    assert by_id.loc["ISSN:0861-9344", "In_NRS"] == "INACTIVE"
+    assert by_id.loc["ISBN:9780306406157", "In_NRS"] == "YES"
+    assert by_id.loc["ISSN:1310-1331", "In_NRS"] == "NO"
+
+    opts = extract_filter_options(updated)
+    assert opts["nrs_statuses"] == ["YES", "INACTIVE", "NO"]

@@ -616,7 +616,7 @@ def run_v134_gmaps_guard_tests():
     from core.engine import ScienceExtremeEngine
     import inspect, tempfile
 
-    assert ScienceExtremeEngine.SOFTWARE_VERSION == "2.0.0"
+    assert ScienceExtremeEngine.SOFTWARE_VERSION == "2.1.0"
     assert '"chromium_sandbox": True' in inspect.getsource(ScienceExtremeEngine._open_session_browser)
 
     with tempfile.TemporaryDirectory() as td:
