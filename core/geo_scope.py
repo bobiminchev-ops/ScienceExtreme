@@ -770,3 +770,76 @@ def score_property_name_match(
         precision_score = 0.0
 
     return round(0.65 * name_score + 0.20 * coverage_score + 0.15 * precision_score, 4)
+_CYRILLIC_CHAR_RE = re.compile(r"[А-Яа-яЁё]")
+
+COUNTRY_CODE_TO_EN = {
+    "bg": "Bulgaria",
+    "gr": "Greece",
+    "ro": "Romania",
+    "tr": "Turkey",
+    "rs": "Serbia",
+    "mk": "North Macedonia",
+    "de": "Germany",
+    "at": "Austria",
+    "it": "Italy",
+    "es": "Spain",
+    "fr": "France",
+    "pl": "Poland",
+    "hr": "Croatia",
+    "cz": "Czechia",
+    "hu": "Hungary",
+    "nl": "Netherlands",
+    "be": "Belgium",
+    "pt": "Portugal",
+    "ch": "Switzerland",
+    "gb": "United Kingdom",
+}
+
+
+def infer_property_search_country_code(
+    query: str,
+    explicit_code: Optional[str] = None,
+) -> Optional[str]:
+    """Infer target ISO-2 country code for Property Name Search to prevent foreign homonyms.
+
+    Priority:
+      1. Explicit country code from user scope (e.g. ';bg' or ';de').
+      2. Trailing comma-separated location qualifiers (e.g. 'Hotel Burgas, Germany' -> 'de',
+         'Hotel Italia, Burgas' -> 'bg').
+      3. Direct full-query match via infer_country_code().
+      4. Bulgarian Cyrillic queries: detect explicit trailing country mentions (e.g.
+         'Хотел Бургас Германия' -> 'de') when preceded by a non-stopword token; otherwise
+         default to 'bg' so Bulgarian queries never match foreign hotels like '/hotel/de/burgas.html'.
+    """
+    if explicit_code and str(explicit_code).strip():
+        return str(explicit_code).strip().lower()[:2]
+
+    raw = (query or "").strip()
+    if not raw:
+        return None
+
+    parts = [p.strip() for p in raw.split(",") if p.strip()]
+    if len(parts) >= 2:
+        for seg in reversed(parts[1:]):
+            seg_cc = infer_country_code(seg)
+            if seg_cc:
+                return seg_cc
+        if not _CYRILLIC_CHAR_RE.search(raw):
+            return None
+
+    direct_cc = infer_country_code(raw)
+    if direct_cc:
+        return direct_cc
+
+    if _CYRILLIC_CHAR_RE.search(raw):
+        norm_words = bg_to_latin(raw).split()
+        norm_sw = {bg_to_latin(sw) for sw in _PROPERTY_STOPWORDS}
+        for n_tok in (2, 1):
+            if len(norm_words) >= n_tok + 1:
+                tail = " ".join(norm_words[-n_tok:])
+                prev_word = norm_words[-(n_tok + 1)]
+                if tail in COUNTRY_NAME_TO_CODE and prev_word not in norm_sw:
+                    return COUNTRY_NAME_TO_CODE[tail]
+        return "bg"
+
+    return None

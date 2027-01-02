@@ -21,7 +21,14 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional
 from urllib.parse import quote, urlencode
 
 from connectors.base_connector import BaseConnector
-from core.geo_scope import bg_to_latin, build_geo_rules, evaluate_stage1_card, score_property_name_match
+from core.geo_scope import (
+    COUNTRY_CODE_TO_EN,
+    bg_to_latin,
+    build_geo_rules,
+    evaluate_stage1_card,
+    infer_property_search_country_code,
+    score_property_name_match,
+)
 from core.review_extreme import (
     make_review_fingerprint,
     sanitize_review_record,
@@ -40,29 +47,53 @@ PROPERTY_NAME_MATCH_THRESHOLD = 0.45
 _CYRILLIC_RE = re.compile(r"[А-Яа-яЁё]")
 
 
-def build_property_search_attempts(destination: str, site_lang: str = "en-us") -> List[tuple]:
+def _extract_booking_url_cc(url: str) -> Optional[str]:
+    m = re.search(r"/hotel/([a-z]{2})/", (url or "").lower())
+    return m.group(1) if m else None
+
+
+def build_property_search_attempts(
+    destination: str,
+    site_lang: str = "en-us",
+    expected_country_code: Optional[str] = None,
+) -> List[tuple]:
     """Build ordered (query, site_lang) attempts for Booking.com Property Name Search.
 
     When a Cyrillic query fails to match on Booking.com (e.g. 'Хотел Бургас' under lang=en-us),
-    automatically prepares a Latin transliteration fallback ('Hotel Burgas') and a Bulgarian-UI
-    retry ('bg-bg') while avoiding duplicate attempts.
+    automatically prepares a Latin transliteration fallback (country-qualified when
+    expected_country_code is set, e.g. 'Hotel Burgas, Bulgaria') and a Bulgarian-UI retry
+    ('bg-bg') while avoiding duplicate attempts.
     """
     raw_q = (destination or "").strip()
     lang = (site_lang or "en-us").strip() or "en-us"
     if not raw_q:
         return []
 
+    exp_cc = expected_country_code.strip().lower()[:2] if expected_country_code else None
+    country_en = COUNTRY_CODE_TO_EN.get(exp_cc) if exp_cc else None
+    norm_raw = bg_to_latin(raw_q)
+
+    def _qualify_latin(base_q: str) -> str:
+        if not base_q or not country_en:
+            return base_q
+        if country_en.lower() in bg_to_latin(base_q):
+            return base_q
+        return f"{base_q}, {country_en}"
+
     attempts: List[tuple] = [(raw_q, lang)]
     if _CYRILLIC_RE.search(raw_q):
-        latin_raw = bg_to_latin(raw_q)
+        latin_raw = norm_raw
         latin_q = " ".join(w.capitalize() for w in latin_raw.split()) if latin_raw else ""
+        latin_target = _qualify_latin(latin_q) if latin_q else ""
         if lang.lower().startswith("bg"):
-            if latin_q:
-                attempts.append((latin_q, "en-us"))
+            if latin_target:
+                attempts.append((latin_target, "en-us"))
         else:
-            if latin_q:
-                attempts.append((latin_q, lang))
+            if latin_target:
+                attempts.append((latin_target, lang))
             attempts.append((raw_q, "bg-bg"))
+    elif country_en and country_en.lower() not in norm_raw:
+        attempts.append((f"{raw_q}, {country_en}", lang))
 
     deduped: List[tuple] = []
     seen = set()
@@ -78,8 +109,12 @@ def select_best_property_card(
     query: str,
     card_items: List[Dict[str, Any]],
     threshold: float = PROPERTY_NAME_MATCH_THRESHOLD,
+    expected_country_code: Optional[str] = None,
 ) -> tuple:
     """Select the best matching search card for Property Name Search without blind fallback.
+
+    Enforces expected_country_code (if provided) by rejecting cards whose Booking.com URL
+    belongs to a different country (e.g. '/hotel/de/burgas.html' when expecting 'bg').
 
     Returns (matched_card_or_None, best_score, top_candidate_or_None).
     """
@@ -87,8 +122,20 @@ def select_best_property_card(
     if not valid_cards:
         return None, 0.0, None
 
+    exp_cc = expected_country_code.strip().lower()[:2] if expected_country_code else None
+    eligible_cards = []
+    for c in valid_cards:
+        if exp_cc:
+            card_cc = _extract_booking_url_cc(c.get("href") or "")
+            if card_cc and card_cc != exp_cc:
+                continue
+        eligible_cards.append(c)
+
+    if not eligible_cards:
+        return None, 0.0, None
+
     scored = []
-    for c_idx, c in enumerate(valid_cards):
+    for c_idx, c in enumerate(eligible_cards):
         sc = score_property_name_match(
             query=query,
             title_text=c.get("title_text") or "",
@@ -865,9 +912,15 @@ class BookingConnector(BaseConnector):
 
         is_prop_search = bool(filters.get("property_name_search", False))
         if is_prop_search:
-            attempts = build_property_search_attempts(destination, filters.get("site_lang", "en-us"))
+            target_cc = infer_property_search_country_code(destination, expected_cc)
+            attempts = build_property_search_attempts(
+                destination,
+                filters.get("site_lang", "en-us"),
+                expected_country_code=target_cc,
+            )
             best_rejected_sc = -1.0
             best_rejected_card: Optional[Dict[str, Any]] = None
+            foreign_rejected_count = 0
 
             for att_idx, (attempt_query, attempt_lang) in enumerate(attempts, start=1):
                 if stop_check and stop_check():
@@ -876,7 +929,8 @@ class BookingConnector(BaseConnector):
                 attempt_filters["site_lang"] = attempt_lang
                 search_url = self._build_search_url(attempt_query, attempt_filters, 0)
                 if log_fn:
-                    suffix = f" [retry {att_idx}/{len(attempts)}: '{attempt_query}', lang={attempt_lang}]" if att_idx > 1 else ""
+                    cc_tag = f", country={target_cc}" if target_cc else ""
+                    suffix = f" [retry {att_idx}/{len(attempts)}: '{attempt_query}', lang={attempt_lang}{cc_tag}]" if att_idx > 1 else (f" [country={target_cc}]" if target_cc else "")
                     log_fn(f"[{destination}] Property Name Search discovery{suffix}...")
 
                 try:
@@ -893,6 +947,15 @@ class BookingConnector(BaseConnector):
                     if not card_items:
                         current_url = (page.url or "").split("?")[0].split("#")[0]
                         if re.search(r"/hotel/[a-z]{2}/", current_url.lower()):
+                            redir_cc = self.extract_country_code(current_url)
+                            if target_cc and redir_cc and redir_cc != target_cc:
+                                foreign_rejected_count += 1
+                                if log_fn:
+                                    log_fn(
+                                        f"[{destination}] Direct redirect rejected (country '{redir_cc}' != "
+                                        f"expected '{target_cc}'): {current_url}"
+                                    )
+                                continue
                             if current_url not in seen_in_city:
                                 seen_in_city.add(current_url)
                                 discovered.append({
@@ -900,7 +963,7 @@ class BookingConnector(BaseConnector):
                                     "Search_Subquery": attempt_query,
                                     "Destination_Category": category,
                                     "Property_URL": current_url,
-                                    "Country_Code_URL": self.extract_country_code(current_url),
+                                    "Country_Code_URL": redir_cc,
                                     "Card_Distance_km": None,
                                     "Card_Address_Text": None,
                                     "Direct_Redirect": True,
@@ -911,10 +974,18 @@ class BookingConnector(BaseConnector):
                             return discovered
                         continue
 
+                    if target_cc:
+                        foreign_rejected_count += sum(
+                            1 for c in card_items
+                            if c.get("href")
+                            and (self.extract_country_code(c["href"]) not in (None, target_cc))
+                        )
+
                     matched_card, best_sc, top_card = select_best_property_card(
                         query=destination,
                         card_items=card_items,
                         threshold=PROPERTY_NAME_MATCH_THRESHOLD,
+                        expected_country_code=target_cc,
                     )
                     if matched_card is not None:
                         clean_url = matched_card["href"].split("?")[0]
@@ -943,7 +1014,7 @@ class BookingConnector(BaseConnector):
 
                     if log_fn and att_idx < len(attempts):
                         nxt_q, nxt_lang = attempts[att_idx]
-                        top_lbl = (top_card.get("title_text") or top_card.get("href")) if top_card else "none"
+                        top_lbl = (top_card.get("title_text") or top_card.get("href")) if top_card else "none (or foreign country)"
                         log_fn(
                             f"[{destination}] No card matched threshold {PROPERTY_NAME_MATCH_THRESHOLD:.2f} "
                             f"(top: '{top_lbl}', score={best_sc:.2f}). Retrying with '{nxt_q}' (lang={nxt_lang})..."
@@ -956,15 +1027,23 @@ class BookingConnector(BaseConnector):
             if isinstance(geo_stats, dict):
                 geo_stats["excluded_name_mismatch"] = geo_stats.get("excluded_name_mismatch", 0) + 1
             if log_fn:
+                foreign_note = (
+                    f"; rejected {foreign_rejected_count} foreign-country candidate(s) for expected country='{target_cc}'"
+                    if foreign_rejected_count and target_cc
+                    else ""
+                )
                 if best_rejected_card is not None:
                     top_lbl = best_rejected_card.get("title_text") or best_rejected_card.get("href")
                     log_fn(
                         f"[{destination}] [NAME_MISMATCH — SKIPPED] No Booking.com card matched query "
                         f"(best candidate: '{top_lbl}', score={best_rejected_sc:.2f} < "
-                        f"{PROPERTY_NAME_MATCH_THRESHOLD:.2f})."
+                        f"{PROPERTY_NAME_MATCH_THRESHOLD:.2f}{foreign_note})."
                     )
                 else:
-                    log_fn(f"[{destination}] [NAME_MISMATCH — SKIPPED] No Booking.com listings returned for query.")
+                    log_fn(
+                        f"[{destination}] [NAME_MISMATCH — SKIPPED] No eligible Booking.com listings returned "
+                        f"for query{foreign_note}."
+                    )
             return discovered
 
         # --- MAIN DISCOVERY FLOW ---

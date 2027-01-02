@@ -11,7 +11,7 @@ from connectors.booking.connector import (
     build_property_search_attempts,
     select_best_property_card,
 )
-from core.geo_scope import score_property_name_match
+from core.geo_scope import infer_property_search_country_code, score_property_name_match
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -306,3 +306,143 @@ def test_engine_audit_log_tracks_excluded_name_mismatch():
     src = eng_path.read_text(encoding="utf-8")
     assert '"excluded_name_mismatch": 0' in src
     assert '"Excluded_Name_Mismatch_Count": geo_stats["excluded_name_mismatch"]' in src
+
+
+# ---------------------------------------------------------------------------
+# 4. Country-code inference & foreign-homonym guard (e.g. /hotel/de/burgas.html)
+# ---------------------------------------------------------------------------
+
+def test_infer_property_search_country_code_cases():
+    assert infer_property_search_country_code("Хотел Бургас") == "bg"
+    assert infer_property_search_country_code("Хотел Бургас", explicit_code="de") == "de"
+    assert infer_property_search_country_code("Хотел Бургас, Германия") == "de"
+    assert infer_property_search_country_code("Хотел Бургас Германия") == "de"
+    assert infer_property_search_country_code("Хотел Атина Гърция") == "gr"
+    assert infer_property_search_country_code("Хотел Италия") == "bg"
+    assert infer_property_search_country_code("Hotel Burgas") is None
+    assert infer_property_search_country_code("Hotel Burgas", explicit_code="bg") == "bg"
+    assert infer_property_search_country_code("Hotel Burgas, Bulgaria") == "bg"
+    assert infer_property_search_country_code("Hotel Burgas, Germany") == "de"
+    assert infer_property_search_country_code("Hotel Sofia, Paris") is None
+
+
+def test_build_property_search_attempts_country_qualified():
+    assert build_property_search_attempts("Хотел Бургас", "en-us", expected_country_code="bg") == [
+        ("Хотел Бургас", "en-us"),
+        ("Hotel Burgas, Bulgaria", "en-us"),
+        ("Хотел Бургас", "bg-bg"),
+    ]
+    assert build_property_search_attempts("Hotel Burgas", "en-us", expected_country_code="bg") == [
+        ("Hotel Burgas", "en-us"),
+        ("Hotel Burgas, Bulgaria", "en-us"),
+    ]
+    assert build_property_search_attempts("Hotel Burgas, Bulgaria", "en-us", expected_country_code="bg") == [
+        ("Hotel Burgas, Bulgaria", "en-us"),
+    ]
+
+
+def test_select_best_property_card_rejects_foreign_homonym():
+    cards = [
+        {
+            "href": "https://www.booking.com/hotel/de/burgas.html",
+            "title_text": "Hotel Burgas",
+            "address_text": "Hohenerxlebener Straße 100, 39418 Staßfurt, Germany",
+            "distance_text": None,
+        },
+        {
+            "href": "https://www.booking.com/hotel/bg/burgas.html",
+            "title_text": "Hotel Burgas",
+            "address_text": "Burgas Center, Burgas, Bulgaria",
+            "distance_text": "0.5 km from center",
+        },
+    ]
+    matched, best_sc, _ = select_best_property_card(
+        "Хотел Бургас", cards, expected_country_code="bg"
+    )
+    assert matched is not None
+    assert matched["href"] == "https://www.booking.com/hotel/bg/burgas.html"
+    assert best_sc >= 0.99
+
+    # When ONLY the German homonym exists, must reject completely
+    matched_only_de, sc_only_de, top_only_de = select_best_property_card(
+        "Хотел Бургас", [cards[0]], expected_country_code="bg"
+    )
+    assert matched_only_de is None
+    assert sc_only_de == 0.0
+    assert top_only_de is None
+
+
+def test_discover_urls_rejects_german_hotel_burgas_for_cyrillic_query():
+    connector = BookingConnector()
+    german_card = [
+        {
+            "href": "https://www.booking.com/hotel/de/burgas.html",
+            "title_text": "Hotel Burgas",
+            "address_text": "Staßfurt, Germany",
+            "distance_text": None,
+        }
+    ]
+    fake_page = _FakePage([{"cards": german_card}, {"cards": german_card}, {"cards": german_card}])
+
+    async def _fake_extract(page, *args, **kwargs):
+        return page.current_cards()
+
+    connector._extract_search_cards = _fake_extract
+    geo_stats = {"excluded_stage1": 0, "excluded_stage2": 0, "excluded_name_mismatch": 0}
+    logs = []
+
+    res = asyncio.run(
+        connector.discover_urls(
+            destination="Хотел Бургас",
+            category="Property Name Search",
+            filters={
+                "property_name_search": True,
+                "site_lang": "en-us",
+                "geo_enforce": False,
+                "_geo_stats": geo_stats,
+            },
+            page=fake_page,
+            log_fn=logs.append,
+        )
+    )
+
+    assert res == []
+    assert geo_stats["excluded_name_mismatch"] == 1
+    assert "Bulgaria" in fake_page.visited_urls[1]
+    assert any("foreign-country" in ln for ln in logs)
+
+
+def test_discover_urls_rejects_foreign_direct_redirect():
+    connector = BookingConnector()
+    fake_page = _FakePage([
+        {"final_url": "https://www.booking.com/hotel/de/burgas.html", "cards": []},
+        {"final_url": "https://www.booking.com/hotel/bg/burgas.html", "cards": []},
+    ])
+
+    async def _fake_extract(page, *args, **kwargs):
+        return page.current_cards()
+
+    connector._extract_search_cards = _fake_extract
+    geo_stats = {"excluded_stage1": 0, "excluded_stage2": 0, "excluded_name_mismatch": 0}
+    logs = []
+
+    res = asyncio.run(
+        connector.discover_urls(
+            destination="Хотел Бургас",
+            category="Property Name Search",
+            filters={
+                "property_name_search": True,
+                "site_lang": "en-us",
+                "geo_enforce": False,
+                "_geo_stats": geo_stats,
+            },
+            page=fake_page,
+            log_fn=logs.append,
+        )
+    )
+
+    assert len(res) == 1
+    assert res[0]["Property_URL"] == "https://www.booking.com/hotel/bg/burgas.html"
+    assert res[0]["Country_Code_URL"] == "bg"
+    assert geo_stats["excluded_name_mismatch"] == 0
+    assert any("Direct redirect rejected" in ln for ln in logs)
