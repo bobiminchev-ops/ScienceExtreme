@@ -137,20 +137,33 @@ def expand_geo_aliases(token: str) -> Set[str]:
     return {x for x in expanded if len(x) >= 2}
 
 
+_MULTI_WORD_PROVINCES_RE = re.compile(
+    r"\b(?:veliko\s+tarnovo|stara\s+zagora|sofiy?a\s+grad|sofiy?a\s+city|sofiy?a\s+capital)\s+(?:province|region)\b"
+    r"|\b(?:oblast|provintsiya)\s+(?:veliko\s+tarnovo|stara\s+zagora|sofiy?a\s+grad|sofiy?a\s+city|sofiy?a\s+capital)\b"
+)
+
+
 def strip_province_phrases(text: str) -> str:
     """Remove province/region suffixes (e.g. 'Burgas Province', 'Област Бургас') before strict town matching.
 
-    Prevents a hotel in Obzor ('..., 8250 Obzor, Bulgaria, Burgas Province') from falsely matching
-    strict city query 'Burgas'.
+    Processes comma/semicolon-separated address clauses independently so 'Kraymorie, Burgas Province'
+    strips only 'Burgas Province' and preserves 'kraymorie', preventing false strict matches on 'Burgas'.
     """
-    norm = bg_to_latin(text)
-    if not norm:
+    if not text:
         return ""
-    cleaned = re.sub(r"\b[a-z]+(?:\s+[a-z]+)?\s+(?:province|region)\b", " ", norm)
-    cleaned = re.sub(r"\b(?:oblast|provintsiya)\s+[a-z]+(?:\s+[a-z]+)?\b", " ", cleaned)
-    cleaned = re.sub(r"\bsofiy?ska\s+oblast\b", " ", cleaned)
-    cleaned = re.sub(r"\s+", " ", cleaned).strip()
-    return cleaned
+    kept_parts: List[str] = []
+    for raw_clause in re.split(r"[,;|/\n]+", str(text)):
+        norm = bg_to_latin(raw_clause)
+        if not norm:
+            continue
+        cleaned = _MULTI_WORD_PROVINCES_RE.sub(" ", norm)
+        cleaned = re.sub(r"\bsofiy?ska\s+oblast\b", " ", cleaned)
+        cleaned = re.sub(r"\b[a-z]+\s+(?:province|region)\b", " ", cleaned)
+        cleaned = re.sub(r"\b(?:oblast|provintsiya)\s+[a-z]+\b", " ", cleaned)
+        cleaned = re.sub(r"\s+", " ", cleaned).strip()
+        if cleaned:
+            kept_parts.append(cleaned)
+    return " ".join(kept_parts)
 
 
 def token_matches_text(tokens: Set[str], normalized_text: str) -> bool:
@@ -216,6 +229,101 @@ def find_bg_province(query: str) -> Optional[Dict[str, Any]]:
         if norm in candidates:
             return p
     return None
+
+
+_RURAL_ONLY_MUNICIPALITY_IDS = frozenset({
+    "dobrichka_mun",
+    "maritsa_mun",
+    "rodopi_mun",
+    "tundzha_mun",
+})
+
+
+def resolve_bg_city_proper(municipality: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Derive a city-proper (no resorts/villages) Quick Select preset from a BG municipality entry.
+
+    Returns None for rural-only municipalities that have no homonymous city center
+    (Dobrichka, Maritsa, Rodopi, Tundzha). For disambiguated towns (e.g., Byala in Varna vs Ruse),
+    returns a comma-qualified search query ('Byala, Ruse') whose primary token ('Byala') stays
+    compatible with strict mode geo-auditing.
+    """
+    if not isinstance(municipality, dict):
+        return None
+    mun_id = str(municipality.get("id") or "").strip()
+    if mun_id in _RURAL_ONLY_MUNICIPALITY_IDS:
+        return None
+
+    en_raw = str(municipality.get("en") or "").strip()
+    bg_raw = str(municipality.get("bg") or "").strip()
+    if not en_raw or not bg_raw:
+        return None
+
+    cc = str(municipality.get("country_code") or "bg").strip().lower()[:2] or "bg"
+    prov_id = municipality.get("province_id")
+
+    if mun_id == "sofia_mun" or bg_raw == "Столична община":
+        return {
+            "id": mun_id or "sofia_mun",
+            "en": "Sofia",
+            "bg": "София",
+            "query": "Sofia",
+            "country_code": cc,
+            "province_id": prov_id,
+            "destination_line": f"Sofia;София;{cc}",
+        }
+
+    paren_en_m = re.search(r"\(([^)]+)\)", en_raw)
+    paren_bg_m = re.search(r"\(([^)]+)\)", bg_raw)
+    paren_en = paren_en_m.group(1).strip() if paren_en_m else ""
+    paren_bg = paren_bg_m.group(1).strip() if paren_bg_m else ""
+
+    en_base = re.sub(r"\s+City\s+Municipality\b.*$", "", en_raw).strip()
+    en_base = re.sub(r"\s+Municipality\b.*$", "", en_base).strip()
+    bg_base = re.sub(r"^Община\s+", "", bg_raw).strip()
+    bg_base = re.sub(r"\s*\([^)]*\)\s*$", "", bg_base).strip()
+
+    en_display = f"{en_base} ({paren_en})" if (paren_en and paren_en.lower() != "city") else en_base
+    bg_display = f"{bg_base} ({paren_bg})" if (paren_bg and paren_bg.lower() != "град") else bg_base
+
+    query = ""
+    if paren_en and paren_en.lower() != "city":
+        query = f"{en_base}, {paren_en}"
+    else:
+        targets = [str(t).strip() for t in municipality.get("query_targets", []) if str(t).strip()]
+        for t in targets:
+            if t.lower() == en_base.lower():
+                query = t
+                break
+        if not query:
+            prefix = en_base.lower() + " "
+            for t in targets:
+                if t.lower().startswith(prefix):
+                    qualifier = t[len(en_base):].strip()
+                    query = f"{en_base}, {qualifier}" if qualifier else en_base
+                    break
+        if not query:
+            query = en_base
+
+    return {
+        "id": mun_id,
+        "en": en_display,
+        "bg": bg_display,
+        "query": query,
+        "country_code": cc,
+        "province_id": prov_id,
+        "destination_line": f"{query};{bg_display};{cc}",
+    }
+
+
+def list_bg_city_presets(directory: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    """Return all city-proper Bulgarian Quick Select presets (excludes rural-only municipalities)."""
+    bg_dir = directory if directory is not None else load_bg_geo_directory()
+    presets: List[Dict[str, Any]] = []
+    for mun in bg_dir.get("municipalities", []):
+        city = resolve_bg_city_proper(mun)
+        if city is not None:
+            presets.append(city)
+    return presets
 
 
 def parse_allowlist_text(raw: Optional[str]) -> List[str]:
