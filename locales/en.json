@@ -386,5 +386,14 @@
   "ntr_kw_mode_exact": "Exact property name",
   "ntr_kw_mode_contains": "Name — contains",
   "ntr_kw_mode_full": "Full record (NTR API)",
-  "geo_city_only_chk": "City proper only (no resorts or villages — switches Quick Select to 1. Strict mode)"
+  "geo_city_only_chk": "City proper only (no resorts or villages — switches Quick Select to 1. Strict mode)",
+  "scope_stars_title": "Star Category (Booking.com — class= filter)",
+  "star_all": "All (no filter)",
+  "star_5": "5★",
+  "star_4": "4★",
+  "star_3": "3★",
+  "star_2": "2★",
+  "star_1": "1★",
+  "star_0": "Unrated (0★)",
+  "scope_stars_hint": "Applied directly in Booking.com Stage 1 search URLs (nflt=class=...) and enforced before ReviewExtreme so reviews are skipped for out-of-category properties."
 }

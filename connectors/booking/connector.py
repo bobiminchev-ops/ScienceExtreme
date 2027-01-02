@@ -35,6 +35,52 @@ PROPERTY_TYPE_CODES = {
     "all": [],
 }
 
+VALID_STAR_CATEGORIES = ("1", "2", "3", "4", "5", "0")
+
+
+def normalize_star_categories(raw: Any) -> List[str]:
+    """Normalize Booking.com star-category filter into canonical ordered codes ('1'..'5', '0').
+
+    Returns an empty list when unfiltered ('all', None, empty).
+    Code '0' corresponds to Booking.com's unrated property filter (nflt=class=0).
+    """
+    if raw is None or raw == "":
+        return []
+    if isinstance(raw, str):
+        tokens = [t.strip() for t in re.split(r"[,;\s]+", raw) if t.strip()]
+    elif isinstance(raw, (list, tuple, set)):
+        tokens = [str(t).strip() for t in raw if str(t).strip()]
+    else:
+        tokens = [str(raw).strip()]
+
+    found = set()
+    for tok in tokens:
+        low = tok.lower().replace("★", "").replace("*", "").strip()
+        if low in ("all", "всички", "any"):
+            return []
+        if low in ("unrated", "none", "без звезди"):
+            found.add("0")
+        elif low in VALID_STAR_CATEGORIES:
+            found.add(low)
+    return [c for c in VALID_STAR_CATEGORIES if c in found]
+
+
+def matches_star_category_filter(star_value: Any, allowed_stars: Any) -> bool:
+    """Return True if an extracted Star_Category satisfies the active star filter."""
+    allowed = normalize_star_categories(allowed_stars)
+    if not allowed:
+        return True
+    if star_value is None or str(star_value).strip() == "":
+        return "0" in allowed
+    try:
+        num = int(float(str(star_value).strip()))
+    except (ValueError, TypeError):
+        return False
+    if 0 <= num <= 5:
+        return str(num) in allowed
+    return False
+
+
 SORT_ORDER_MAP = {
     "default": "",
     "price_asc": "price",
@@ -310,6 +356,7 @@ class BookingConnector(BaseConnector):
             "platform_name": self.platform_name,
             "rating_scale_max": self.rating_scale_max,
             "property_types": list(PROPERTY_TYPE_CODES.keys()),
+            "star_categories": list(VALID_STAR_CATEGORIES),
             "sort_orders": list(SORT_ORDER_MAP.keys()),
             "supports_dates": True,
             "supports_no_dates": True,
@@ -335,14 +382,18 @@ class BookingConnector(BaseConnector):
 
         is_prop_search = bool(filters.get("property_name_search", False))
         if not is_prop_search:
+            nflt_parts: List[str] = []
             selected_types = filters.get("property_types", ["hotels"])
             ht_ids: List[str] = []
             if "all" not in selected_types:
                 for t in selected_types:
                     ht_ids.extend(PROPERTY_TYPE_CODES.get(t, []))
-            if ht_ids:
-                nflt = ";".join(f"ht_id={cid}" for cid in dict.fromkeys(ht_ids))
-                params.append(("nflt", nflt))
+            for cid in dict.fromkeys(ht_ids):
+                nflt_parts.append(f"ht_id={cid}")
+            for sc in normalize_star_categories(filters.get("star_categories")):
+                nflt_parts.append(f"class={sc}")
+            if nflt_parts:
+                params.append(("nflt", ";".join(nflt_parts)))
 
         if not filters.get("no_dates") and filters.get("checkin") and filters.get("checkout"):
             params.append(("checkin", filters["checkin"]))
@@ -1002,6 +1053,15 @@ class BookingConnector(BaseConnector):
                                     addr.get("addressLocality"),
                                     addr.get("addressRegion"),
                                 ])
+                            star_obj = item.get("starRating")
+                            if isinstance(star_obj, dict) and record["Star_Category"] is None:
+                                rv = star_obj.get("ratingValue")
+                                try:
+                                    rv_int = int(float(str(rv).strip()))
+                                    if 1 <= rv_int <= 5:
+                                        record["Star_Category"] = rv_int
+                                except (ValueError, TypeError):
+                                    pass
 
             if not record["Property_Name"]:
                 el = self._select_first(soup, profile_sel["name"])
@@ -1026,7 +1086,7 @@ class BookingConnector(BaseConnector):
                     if m:
                         record["Review_Count"] = parse_int_count(m.group(1))
 
-            if "Star_Category" in selected_fields:
+            if "Star_Category" in selected_fields or normalize_star_categories(filters.get("star_categories")):
                 for sel in profile_sel.get("star_rating", []):
                     stars = soup.select(sel)
                     if stars and 1 <= len(stars) <= 5:
