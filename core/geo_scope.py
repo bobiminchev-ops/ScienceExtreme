@@ -702,6 +702,40 @@ def _best_token_sim(qt: str, cand_tokens: List[str]) -> float:
     return best
 
 
+_GEO_PHONETIC_TOKENS: Optional[Set[str]] = None
+
+
+def _get_geo_phonetic_tokens() -> Set[str]:
+    """Return cached phonetic Latin forms of known country/city/resort aliases."""
+    global _GEO_PHONETIC_TOKENS
+    if _GEO_PHONETIC_TOKENS is None:
+        toks: Set[str] = set()
+        for cname in COUNTRY_NAME_TO_CODE:
+            p = _phonetic_latin(cname)
+            if p:
+                toks.add(p)
+        for grp in _ALIAS_GROUPS:
+            for alias in grp:
+                p = _phonetic_latin(alias)
+                if p:
+                    toks.add(p)
+        _GEO_PHONETIC_TOKENS = toks
+    return _GEO_PHONETIC_TOKENS
+
+
+def _is_geo_query_token(tok: str, addr_tokens: List[str]) -> bool:
+    """Return True if a phonetic query token represents a geographic place (city/province/country)."""
+    if not tok:
+        return False
+    if addr_tokens and _best_token_sim(tok, addr_tokens) >= 0.85:
+        return True
+    if tok in _get_geo_phonetic_tokens():
+        return True
+    if infer_country_code(tok) is not None:
+        return True
+    return False
+
+
 def score_property_name_match(
     query: str,
     title_text: str,
@@ -769,7 +803,22 @@ def score_property_name_match(
     else:
         precision_score = 0.0
 
-    return round(0.65 * name_score + 0.20 * coverage_score + 0.15 * precision_score, 4)
+    base_score = 0.65 * name_score + 0.20 * coverage_score + 0.15 * precision_score
+
+    # Guard for geographic-name-only queries (e.g. 'Хотел Бургас', 'Хотел България', 'Хотел София'):
+    # When every distinctive query word is a geographic/city/country name, any extra unmatched
+    # distinctive word in the candidate's title (e.g. 'Marina', 'Beach', 'Aqua', 'Balkan') signals
+    # a DIFFERENT hotel in that city/country rather than the exact queried property.
+    if title_distinct and name_score > 0.0:
+        if all(_is_geo_query_token(qt, addr_tokens) for qt in distinct):
+            extra_title_tokens = [
+                tt for tt in title_distinct
+                if _best_token_sim(tt, distinct) < 0.72
+            ]
+            if extra_title_tokens:
+                base_score *= 0.35
+
+    return round(base_score, 4)
 _CYRILLIC_CHAR_RE = re.compile(r"[А-Яа-яЁё]")
 
 COUNTRY_CODE_TO_EN = {
