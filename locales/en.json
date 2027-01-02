@@ -385,5 +385,6 @@
   "ntr_kw_mode_word": "Name — whole word",
   "ntr_kw_mode_exact": "Exact property name",
   "ntr_kw_mode_contains": "Name — contains",
-  "ntr_kw_mode_full": "Full record (NTR API)"
+  "ntr_kw_mode_full": "Full record (NTR API)",
+  "geo_city_only_chk": "City proper only (no resorts or villages — switches Quick Select to 1. Strict mode)"
 }

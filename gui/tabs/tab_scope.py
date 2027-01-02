@@ -11,7 +11,12 @@ from typing import Any, Dict, List
 
 import customtkinter as ctk
 
-from core.geo_scope import GEO_SCOPE_MODES, load_bg_geo_directory, parse_destination_line
+from core.geo_scope import (
+    GEO_SCOPE_MODES,
+    list_bg_city_presets,
+    load_bg_geo_directory,
+    parse_destination_line,
+)
 from gui.widgets import PlatformBadgeWidget, ScrollableDropdownCombo, reset_scroll_position
 from connectors.nacid_nrs.connector import NACIDNRSConnector
 from connectors.nacid_ras.connector import NACIDRASConnector
@@ -144,6 +149,14 @@ class ScopeTab(ctk.CTkScrollableFrame):
             command=lambda: self._apply_bg_preset(append=True),
         )
         self.btn_append_preset.pack(side="left")
+
+        self.var_city_only = ctk.BooleanVar(value=True)
+        self.chk_city_only = ctk.CTkCheckBox(
+            self.geo_frame,
+            variable=self.var_city_only,
+            command=self._on_city_only_toggle,
+        )
+        self.chk_city_only.pack(anchor="w", padx=12, pady=(2, 4))
 
         allow_row = ctk.CTkFrame(self.geo_frame, fg_color="transparent")
         allow_row.pack(fill="x", padx=12, pady=4)
@@ -1332,22 +1345,63 @@ class ScopeTab(ctk.CTkScrollableFrame):
         self.ent_checkin.configure(state=state)
         self.ent_checkout.configure(state=state)
 
+    def _current_preset_id(self):
+        sel = (self.cmb_bg_preset.get() or "").strip()
+        entry = self._preset_map.get(sel)
+        if entry and isinstance(entry.get("data"), dict):
+            return entry["data"].get("id")
+        return None
+
+    def _on_city_only_toggle(self):
+        cur_id = self._current_preset_id()
+        target_mode = "strict" if self.var_city_only.get() else "municipality"
+        self.geo_mode_var = target_mode
+        self.cmb_geo_mode.set(self.tr.t(f"geo_mode_{target_mode}"))
+        if target_mode == "strict":
+            self.ent_geo_allowlist.delete(0, "end")
+        self._refresh_bg_presets(preferred_id=cur_id)
+
     def _on_geo_mode_selected(self, label: str):
+        cur_id = self._current_preset_id()
         for mode in GEO_SCOPE_MODES:
             if self.tr.t(f"geo_mode_{mode}") == label:
                 self.geo_mode_var = mode
                 break
         if self.geo_mode_var in ("strict", "country"):
             self.ent_geo_allowlist.delete(0, "end")
-        self._refresh_bg_presets()
+        self._refresh_bg_presets(preferred_id=cur_id)
 
-    def _refresh_bg_presets(self):
+    def _refresh_bg_presets(self, preferred_id=None):
         self._preset_map.clear()
         self._all_preset_labels = []
         is_bg = self.tr.lang == "bg"
         mode = self.geo_mode_var
 
-        if mode == "municipality":
+        if mode == "strict":
+            self.var_city_only.set(True)
+            self.chk_city_only.configure(state="normal")
+            labels = []
+            for c in list_bg_city_presets(self.bg_dir):
+                lbl = f"{c['bg']} ({c['en']})" if is_bg else f"{c['en']} ({c['bg']})"
+                labels.append(lbl)
+                self._preset_map[lbl] = {"type": "city", "data": c}
+            self._all_preset_labels = list(labels)
+            self.cmb_bg_preset.configure(values=labels or ["—"], state="normal")
+            if labels:
+                picked = None
+                if preferred_id:
+                    picked = next(
+                        (lbl for lbl, meta in self._preset_map.items() if meta["data"].get("id") == preferred_id),
+                        None,
+                    )
+                if not picked:
+                    picked = next((x for x in labels if "Бургас" in x or "Burgas" in x), labels[0])
+                self.cmb_bg_preset.set(picked)
+            self.btn_apply_preset.configure(state="normal")
+            self.btn_append_preset.configure(state="normal")
+        elif mode == "municipality":
+            self.var_city_only.set(False)
+            self.chk_city_only.configure(state="normal")
             labels = []
             for m in self.bg_dir.get("municipalities", []):
                 lbl = f"{m['bg']} ({m['en']})" if is_bg else f"{m['en']} ({m['bg']})"
@@ -1356,12 +1410,20 @@ class ScopeTab(ctk.CTkScrollableFrame):
             self._all_preset_labels = list(labels)
             self.cmb_bg_preset.configure(values=labels or ["—"], state="normal")
             if labels:
-                # Default to Burgas Municipality if present, else first entry
-                default_lbl = next((x for x in labels if "Бургас" in x or "Burgas" in x), labels[0])
-                self.cmb_bg_preset.set(default_lbl)
+                picked = None
+                if preferred_id:
+                    picked = next(
+                        (lbl for lbl, meta in self._preset_map.items() if meta["data"].get("id") == preferred_id),
+                        None,
+                    )
+                if not picked:
+                    picked = next((x for x in labels if "Бургас" in x or "Burgas" in x), labels[0])
+                self.cmb_bg_preset.set(picked)
             self.btn_apply_preset.configure(state="normal")
             self.btn_append_preset.configure(state="normal")
         elif mode == "province":
+            self.var_city_only.set(False)
+            self.chk_city_only.configure(state="disabled")
             labels = []
             for p in self.bg_dir.get("provinces", []):
                 lbl = f"{p['bg']} ({p['en']})" if is_bg else f"{p['en']} ({p['bg']})"
@@ -1370,10 +1432,18 @@ class ScopeTab(ctk.CTkScrollableFrame):
             self._all_preset_labels = list(labels)
             self.cmb_bg_preset.configure(values=labels or ["—"], state="normal")
             if labels:
-                self.cmb_bg_preset.set(labels[0])
+                picked = None
+                if preferred_id:
+                    picked = next(
+                        (lbl for lbl, meta in self._preset_map.items() if meta["data"].get("id") == preferred_id),
+                        None,
+                    )
+                self.cmb_bg_preset.set(picked or labels[0])
             self.btn_apply_preset.configure(state="normal")
             self.btn_append_preset.configure(state="normal")
         elif mode == "country":
+            self.var_city_only.set(False)
+            self.chk_city_only.configure(state="disabled")
             lbl = "България — 28 области (Extreme Mode)" if is_bg else "Bulgaria — 28 provinces (Extreme Mode)"
             self._preset_map[lbl] = {"type": "country", "data": self.bg_dir.get("country", {})}
             self._all_preset_labels = [lbl]
@@ -1382,6 +1452,8 @@ class ScopeTab(ctk.CTkScrollableFrame):
             self.btn_apply_preset.configure(state="normal")
             self.btn_append_preset.configure(state="normal")
         else:
+            self.var_city_only.set(False)
+            self.chk_city_only.configure(state="disabled")
             none_lbl = self.tr.t("geo_preset_none")
             self._all_preset_labels = []
             self.cmb_bg_preset.configure(values=[none_lbl], state="disabled")
@@ -1390,7 +1462,7 @@ class ScopeTab(ctk.CTkScrollableFrame):
             self.btn_append_preset.configure(state="disabled")
 
     def _on_preset_filter(self, _event=None):
-        """Live-filter the 265-municipality dropdown as the user types BG or EN text."""
+        """Live-filter the BG Quick Select dropdown as the user types BG or EN text."""
         if not self._all_preset_labels:
             return
         typed = (self.cmb_bg_preset.get() or "").strip().lower()
@@ -1413,7 +1485,15 @@ class ScopeTab(ctk.CTkScrollableFrame):
             return
         etype = entry["type"]
         data = entry["data"]
-        if etype == "municipality":
+        if etype == "city":
+            line = data["destination_line"]
+            if append:
+                self._append_destination_line(line)
+            else:
+                self.dest_text.delete("1.0", "end")
+                self.dest_text.insert("1.0", line)
+                self.ent_geo_allowlist.delete(0, "end")
+        elif etype == "municipality":
             line = f"{data['en']};{data['bg']};bg"
             if append:
                 self._append_destination_line(line)
@@ -1683,13 +1763,15 @@ class ScopeTab(ctk.CTkScrollableFrame):
         mode_labels = [t(f"geo_mode_{m}") for m in GEO_SCOPE_MODES]
         self.cmb_geo_mode.configure(values=mode_labels)
         self.cmb_geo_mode.set(t(f"geo_mode_{self.geo_mode_var}"))
+        prev_preset_id = self._current_preset_id()
         self.lbl_geo_preset.configure(text=t("geo_preset_label"))
         self.btn_apply_preset.configure(text=t("geo_preset_apply"))
         self.btn_append_preset.configure(text=t("geo_preset_append"))
+        self.chk_city_only.configure(text=t("geo_city_only_chk"))
         self.lbl_geo_allow.configure(text=t("geo_allowlist_label"))
         self.chk_geo_enforce.configure(text=t("geo_enforce_chk"))
         self.chk_auto_split.configure(text=t("geo_autosplit_chk"))
-        self._refresh_bg_presets()
+        self._refresh_bg_presets(preferred_id=prev_preset_id)
 
         self.lbl_types_title.configure(text=t("scope_types_title"))
         self.chk_hotels.configure(text=t("type_hotels"))
