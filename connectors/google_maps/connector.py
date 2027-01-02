@@ -62,6 +62,82 @@ _PLACE_TRACKING_PARAMS = {
     "entry", "g_ep", "coh", "tts", "authuser", "utm_source", "utm_medium", "utm_campaign"
 }
 
+_WEBSITE_TRACKING_PARAMS = {
+    "gclid", "fbclid", "mc_cid", "mc_eid", "yclid", "msclkid", "_ga", "_gl",
+}
+
+PROPERTY_NAME_MATCH_THRESHOLD = 0.45
+MAX_REVIEW_EXPAND_RETRIES = 2
+
+
+def clean_official_website_url(raw_url: Optional[str]) -> Optional[str]:
+    """Strip marketing/tracking query parameters (utm_*, gclid, fbclid, etc.) from Official_Website.
+
+    Also unwraps Google outbound redirect links (/url?q=...) while preserving functional
+    query parameters (e.g. ?lang=bg or ?id=123).
+    """
+    if not raw_url:
+        return None
+    cleaned = str(raw_url).strip()
+    if not cleaned:
+        return None
+
+    parsed = urlparse(cleaned)
+    host = (parsed.netloc or "").lower()
+
+    # Unwrap Google outbound redirect links like https://www.google.com/url?q=https://hotel.bg/?utm_source=...
+    if "google." in host and parsed.path == "/url":
+        qs_wrap = parse_qs(parsed.query, keep_blank_values=False)
+        inner = (qs_wrap.get("q") or qs_wrap.get("url") or [None])[0]
+        if inner:
+            cleaned = str(inner).strip()
+            parsed = urlparse(cleaned)
+
+    if not parsed.scheme or not parsed.netloc:
+        return cleaned
+
+    if not parsed.query:
+        return cleaned
+
+    qs = parse_qs(parsed.query, keep_blank_values=True)
+    kept_qs = {
+        k: v
+        for k, v in qs.items()
+        if not k.lower().startswith("utm_") and k.lower() not in _WEBSITE_TRACKING_PARAMS
+    }
+    new_query = urlencode(kept_qs, doseq=True)
+    return urlunparse((parsed.scheme, parsed.netloc, parsed.path, parsed.params, new_query, parsed.fragment))
+
+
+def select_best_gmaps_candidate(
+    query: str,
+    candidates: List[Dict[str, Any]],
+    threshold: float = PROPERTY_NAME_MATCH_THRESHOLD,
+) -> Tuple[Optional[Dict[str, Any]], float, Optional[Dict[str, Any]]]:
+    """Select the best matching Google Maps place candidate without blind fallback.
+
+    Returns (matched_candidate_or_None, best_score, top_candidate_or_None).
+    """
+    valid_cands = [c for c in (candidates or []) if c.get("href")]
+    if not valid_cands:
+        return None, 0.0, None
+
+    scored = []
+    for c_idx, c in enumerate(valid_cands):
+        sc = score_property_name_match(
+            query=query,
+            title_text=c.get("title") or "",
+            url_text=c.get("href") or "",
+            address_text=c.get("card_text") or "",
+        )
+        scored.append((sc, -c_idx, c))
+
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    best_sc, _, top_c = scored[0]
+    if best_sc >= threshold:
+        return top_c, best_sc, top_c
+    return None, best_sc, top_c
+
 
 def normalize_google_hotel_url(raw_url: str, hl: Optional[str] = None) -> str:
     """Normalize Google Maps / Search / Travel / Short URLs without destroying essential query params."""
@@ -842,6 +918,7 @@ class GoogleMapsConnector(BaseConnector):
                 return discovered
 
             if is_prop_search:
+                geo_stats = filters.get("_geo_stats")
                 candidates = await page.locator(link_union).evaluate_all(
                     """els => els
                         .filter(e => e.href && e.href.includes('/maps/place/'))
@@ -851,21 +928,13 @@ class GoogleMapsConnector(BaseConnector):
                             card_text: (e.parentElement ? (e.parentElement.innerText || '') : '').slice(0, 240)
                         }))"""
                 )
-                if candidates:
-                    scored = []
-                    for c_idx, c in enumerate(candidates):
-                        sc = score_property_name_match(
-                            query=destination,
-                            title_text=c.get("title") or "",
-                            url_text=c.get("href") or "",
-                            address_text=c.get("card_text") or "",
-                        )
-                        scored.append((sc, -c_idx, c))
-                    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
-                    best_sc, _, best_c = scored[0]
-                    if best_sc < 0.45:
-                        best_c = candidates[0]
-                    clean_u = normalize_google_hotel_url(best_c["href"])
+                matched_c, best_sc, top_c = select_best_gmaps_candidate(
+                    query=destination,
+                    candidates=candidates,
+                    threshold=PROPERTY_NAME_MATCH_THRESHOLD,
+                )
+                if matched_c is not None:
+                    clean_u = normalize_google_hotel_url(matched_c["href"])
                     discovered.append({
                         "Destination_Query": logical_dest,
                         "Search_Subquery": destination,
@@ -874,18 +943,31 @@ class GoogleMapsConnector(BaseConnector):
                         "Country_Code_URL": None,
                         "Card_Distance_km": None,
                         "Property_Name_Search": True,
+                        "Name_Match_Score": best_sc,
                     })
                     if log_fn:
                         log_fn(
                             f"[Google Maps | {destination}] Property Name Search matched: "
-                            f"'{best_c.get('title') or clean_u}' (score={best_sc:.2f}) -> {clean_u}"
+                            f"'{matched_c.get('title') or clean_u}' (score={best_sc:.2f}) -> {clean_u}"
                         )
-                elif log_fn:
-                    h1_dbg = last_probe_info.get("h1", "") if isinstance(last_probe_info, dict) else ""
-                    log_fn(
-                        f"[Google Maps | {destination}] No matching place found "
-                        f"(url={page.url or ''}, h1='{h1_dbg}')."
-                    )
+                else:
+                    # Variant A: Reject mismatched candidates instead of blindly accepting candidates[0]
+                    if isinstance(geo_stats, dict):
+                        geo_stats["excluded_name_mismatch"] = geo_stats.get("excluded_name_mismatch", 0) + 1
+                    if log_fn:
+                        if top_c is not None:
+                            top_lbl = top_c.get("title") or top_c.get("href")
+                            log_fn(
+                                f"[Google Maps | {destination}] [NAME_MISMATCH — SKIPPED] No place matched query "
+                                f"(best candidate: '{top_lbl}', score={best_sc:.2f} < "
+                                f"{PROPERTY_NAME_MATCH_THRESHOLD:.2f})."
+                            )
+                        else:
+                            h1_dbg = last_probe_info.get("h1", "") if isinstance(last_probe_info, dict) else ""
+                            log_fn(
+                                f"[Google Maps | {destination}] [NAME_MISMATCH — SKIPPED] No matching place found "
+                                f"(url={page.url or ''}, h1='{h1_dbg}')."
+                            )
                 return discovered
 
             prev_count = 0
@@ -1091,7 +1173,8 @@ class GoogleMapsConnector(BaseConnector):
             el_web = _select_first_node(soup, profile_sel["website"])
             if el_web:
                 href = el_web.get("href")
-                record["Official_Website"] = href.strip() if href else el_web.get_text(" ", strip=True)
+                raw_web = href.strip() if href else el_web.get_text(" ", strip=True)
+                record["Official_Website"] = clean_official_website_url(raw_web)
 
             try:
                 record["_raw_body_text"] = (await page.inner_text("body")).lower()
@@ -1449,11 +1532,101 @@ class GoogleMapsConnector(BaseConnector):
                 log(f"Layout counts: {counts}")
                 return []
 
+            async def click_expand_controls(skip_ids: set, target_ids: Optional[List[str]] = None, scroll_first: bool = False) -> List[str]:
+                """Click ONLY genuine 'More / Още' controls inside review cards (excluding translation/action buttons)."""
+                return await page.evaluate(r"""({sel, skipList, targetList, scrollFirst}) => {
+                    const skip = new Set(skipList || []);
+                    const targets = targetList ? new Set(targetList) : null;
+                    const excludeRe = /see translation|see original|translate|оригинал|превод|tripadvisor|trip\.com|booking|expedia|agoda|hotels\.com|read more on|like|share|report|useful|helpful|харесвам|споделяне|подаване на сигнал|полезно/i;
+                    const exactMoreRe = /^(?:…|\.\.\.)?\s*(?:more|see more|read more|още|вижте още|прочетете още)$/i;
+                    const isGenuineMore = (b) => {
+                        if (!b || b.offsetParent === null) return false;
+                        if (b.classList.contains('kyuRq')) return false;
+                        const label = (b.getAttribute('aria-label') || b.innerText || '').replace(/\s+/g, ' ').trim();
+                        if (excludeRe.test(label)) return false;
+                        if (b.classList.contains('w8nwRe')) return true;
+                        if (exactMoreRe.test(label)) return true;
+                        if (b.getAttribute('aria-expanded') === 'false' && /(?:more|още)/i.test(label)) return true;
+                        return false;
+                    };
+
+                    let cards = document.querySelectorAll('div.jftiEf[data-review-id]');
+                    if (!cards.length) cards = document.querySelectorAll(sel);
+                    const clicked = [];
+                    for (let i = 0; i < cards.length; i++) {
+                        const card = cards[i];
+                        const rid = card.getAttribute('data-review-id');
+                        if (!rid || card.offsetParent === null) continue;
+                        if (targets !== null) {
+                            if (!targets.has(rid)) continue;
+                        } else if (skip.has(rid)) {
+                            continue;
+                        }
+                        let clickedAny = false;
+                        const btns = card.querySelectorAll('button, [role="button"]');
+                        for (let j = 0; j < btns.length; j++) {
+                            const b = btns[j];
+                            if (!isGenuineMore(b)) continue;
+                            if (scrollFirst) {
+                                try { b.scrollIntoView({ behavior: 'instant', block: 'nearest' }); } catch (e) {}
+                            }
+                            try {
+                                b.click();
+                                clickedAny = true;
+                            } catch (e) {}
+                        }
+                        if (clickedAny) clicked.push(rid);
+                    }
+                    return clicked;
+                }""", {"sel": card_union, "skipList": list(skip_ids), "targetList": target_ids, "scrollFirst": scroll_first})
+
+            async def pending_expand_controls(target_ids: Optional[List[str]] = None, skip_ids: Optional[set] = None) -> List[str]:
+                """Return review IDs among target_ids (or unparsed visible cards) that STILL show a 'More / Още' control."""
+                return await page.evaluate(r"""({sel, targetList, skipList}) => {
+                    const targets = targetList ? new Set(targetList) : null;
+                    const skip = new Set(skipList || []);
+                    const excludeRe = /see translation|see original|translate|оригинал|превод|tripadvisor|trip\.com|booking|expedia|agoda|hotels\.com|read more on|like|share|report|useful|helpful|харесвам|споделяне|подаване на сигнал|полезно/i;
+                    const exactMoreRe = /^(?:…|\.\.\.)?\s*(?:more|see more|read more|още|вижте още|прочетете още)$/i;
+                    const isGenuineMore = (b) => {
+                        if (!b || b.offsetParent === null) return false;
+                        if (b.classList.contains('kyuRq')) return false;
+                        const label = (b.getAttribute('aria-label') || b.innerText || '').replace(/\s+/g, ' ').trim();
+                        if (excludeRe.test(label)) return false;
+                        if (b.classList.contains('w8nwRe')) return true;
+                        if (exactMoreRe.test(label)) return true;
+                        if (b.getAttribute('aria-expanded') === 'false' && /(?:more|още)/i.test(label)) return true;
+                        return false;
+                    };
+
+                    let cards = document.querySelectorAll('div.jftiEf[data-review-id]');
+                    if (!cards.length) cards = document.querySelectorAll(sel);
+                    const pending = [];
+                    for (let i = 0; i < cards.length; i++) {
+                        const card = cards[i];
+                        const rid = card.getAttribute('data-review-id');
+                        if (!rid || card.offsetParent === null) continue;
+                        if (targets !== null) {
+                            if (!targets.has(rid)) continue;
+                        } else if (skip.has(rid)) {
+                            continue;
+                        }
+                        const btns = card.querySelectorAll('button, [role="button"]');
+                        for (let j = 0; j < btns.length; j++) {
+                            if (isGenuineMore(btns[j])) {
+                                pending.push(rid);
+                                break;
+                            }
+                        }
+                    }
+                    return pending;
+                }""", {"sel": card_union, "targetList": target_ids, "skipList": list(skip_ids or ())})
+
             batch = 0
             no_growth = 0
             no_new_at_end = 0
             seen_card_ids = set()
             parsed_card_ids = set()
+            expand_retries: Dict[str, int] = {}
             cumulative_rejected: Dict[str, int] = {}
             while True:
                 if await stopped():
@@ -1466,39 +1639,40 @@ class GoogleMapsConnector(BaseConnector):
                     break
                 batch += 1
 
-                # Expand ONLY genuine "More / Още" buttons inside NOT-YET-PARSED cards.
-                # Strictly exclude translation toggles (kyuRq / See translation / See original).
-                expanded_ids = await page.evaluate(r"""({sel, skipList}) => {
-                    const skip = new Set(skipList);
-                    let cards = document.querySelectorAll('div.jftiEf[data-review-id]');
-                    if (!cards.length) cards = document.querySelectorAll(sel);
-                    const expanded = [];
-                    for (let i = 0; i < cards.length; i++) {
-                        const card = cards[i];
-                        const rid = card.getAttribute('data-review-id');
-                        if (!rid || skip.has(rid) || card.offsetParent === null) continue;
-                        let clickedAny = false;
-                        const btns = card.querySelectorAll('button');
-                        for (let j = 0; j < btns.length; j++) {
-                            const b = btns[j];
-                            if (b.offsetParent === null) continue;
-                            const label = (b.getAttribute('aria-label') || b.innerText || '').trim();
-                            if (/see translation|see original|translate|оригинал|превод|tripadvisor|trip\.com|booking|expedia|read more on/i.test(label)) {
-                                continue;
-                            }
-                            if (b.classList.contains('w8nwRe') || /^(more|see more|read more|още|вижте още|прочетете още)$/i.test(label)) {
-                                b.click();
-                                clickedAny = true;
-                            }
-                        }
-                        if (clickedAny) expanded.push(rid);
-                    }
-                    return expanded;
-                }""", {"sel": card_union, "skipList": list(parsed_card_ids)})
+                # Expand ONLY genuine "More / Още" controls inside NOT-YET-PARSED cards,
+                # then actively poll until expanded (up to ~1.5s) instead of a fixed 260ms sleep.
+                retry_targets = [
+                    cid for cid, cnt in expand_retries.items()
+                    if cid not in parsed_card_ids and 0 < cnt < MAX_REVIEW_EXPAND_RETRIES
+                ]
+                expanded_ids = await click_expand_controls(parsed_card_ids, scroll_first=bool(retry_targets))
                 if expanded_ids:
                     parsed_card_ids.difference_update(expanded_ids)
-                    if await interruptible_wait(260):
-                        reason = "STOP_REQUESTED"
+                    still_pending = list(expanded_ids)
+                    for _ in range(10):
+                        if await interruptible_wait(150):
+                            reason = "STOP_REQUESTED"
+                            break
+                        still_pending = await pending_expand_controls(target_ids=still_pending)
+                        if not still_pending:
+                            break
+                    if reason == "STOP_REQUESTED":
+                        break
+
+                    # One immediate in-batch scrollIntoView retry for stubborn cards before scrolling away
+                    if still_pending:
+                        retry_clicked = await click_expand_controls(
+                            parsed_card_ids, target_ids=still_pending, scroll_first=True
+                        )
+                        if retry_clicked:
+                            for _ in range(6):
+                                if await interruptible_wait(150):
+                                    reason = "STOP_REQUESTED"
+                                    break
+                                still_pending = await pending_expand_controls(target_ids=retry_clicked)
+                                if not still_pending:
+                                    break
+                    if reason == "STOP_REQUESTED":
                         break
 
                 snap = await snapshot_incremental(parsed_card_ids)
@@ -1519,7 +1693,17 @@ class GoogleMapsConnector(BaseConnector):
                     rows = []
                 for rk, rv in rejected.items():
                     cumulative_rejected[rk] = cumulative_rejected.get(rk, 0) + rv
-                parsed_card_ids.update(snap['ids'])
+
+                # Hold back cards that still show a visible 'More / Още' control (up to MAX_REVIEW_EXPAND_RETRIES)
+                # so the next batch can re-attempt expansion and merge longer text + hidden subscores.
+                unexpanded_visible = set(await pending_expand_controls(skip_ids=parsed_card_ids))
+                deferred_ids = set()
+                for cid in unexpanded_visible:
+                    attempts_so_far = expand_retries.get(cid, 0) + 1
+                    expand_retries[cid] = attempts_so_far
+                    if attempts_so_far < MAX_REVIEW_EXPAND_RETRIES:
+                        deferred_ids.add(cid)
+                parsed_card_ids.update(set(snap['ids']) - deferred_ids)
 
                 added = 0
                 for row in rows:
