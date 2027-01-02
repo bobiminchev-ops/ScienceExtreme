@@ -606,6 +606,85 @@ def build_ntr_dataframes(
     return df_main, df_mun, df_ts
 
 
+def parse_ntr_keywords(raw_keyword: Optional[str]) -> List[str]:
+    """Split a semicolon- or newline-delimited NTR hotel name query into deduplicated terms."""
+    if not raw_keyword:
+        return []
+    out: List[str] = []
+    seen = set()
+    for chunk in re.split(r"[;\r\n]+", str(raw_keyword)):
+        term = re.sub(r"\s+", " ", chunk).strip()
+        if not term:
+            continue
+        key = term.lower()
+        if key not in seen:
+            seen.add(key)
+            out.append(term)
+    return out
+
+
+NTR_KEYWORD_MATCH_MODES = ("name_word", "name_exact", "name_contains", "full_record")
+
+_NTR_QUOTES_RE = re.compile(r"""[„“"'«»`]""")
+_NTR_TYPE_PREFIX_RE = re.compile(
+    r"^(?:"
+    r"апартаментен\s+туристически\s+комплекс|"
+    r"апартаменти\s+за\s+гости|"
+    r"апартамент\s+за\s+гости|"
+    r"къща\s+за\s+гости|"
+    r"стаи\s+за\s+гости|"
+    r"стая\s+за\s+гости|"
+    r"семеен\s+хотел|"
+    r"почивна\s+станция|"
+    r"туристическа\s+спалня|"
+    r"хотел|хостел|мотел|бунгала|бунгало|къмпинг|хижа"
+    r")\s+",
+    re.IGNORECASE,
+)
+
+
+def _normalize_ntr_property_name(name: Optional[str]) -> str:
+    if not name:
+        return ""
+    cleaned = _NTR_QUOTES_RE.sub(" ", str(name))
+    return re.sub(r"\s+", " ", cleaned).strip().lower()
+
+
+def _strip_ntr_type_prefix(norm_name: str) -> str:
+    stripped = _NTR_TYPE_PREFIX_RE.sub("", norm_name).strip()
+    return stripped or norm_name
+
+
+def matches_ntr_keyword(
+    property_name: Optional[str],
+    keyword: Optional[str],
+    mode: str = "name_word",
+) -> bool:
+    """Evaluate whether an NTR Property_Name matches a single keyword under the chosen match mode."""
+    norm_mode = (mode or "name_word").strip().lower()
+    if norm_mode == "full_record":
+        return True
+    norm_kw = _normalize_ntr_property_name(keyword)
+    if not norm_kw:
+        return True
+    norm_name = _normalize_ntr_property_name(property_name)
+    if not norm_name:
+        return False
+
+    if norm_mode == "name_contains":
+        return norm_kw in norm_name
+    if norm_mode == "name_word":
+        pat = rf"(?<![А-Яа-яЁёA-Za-z0-9]){re.escape(norm_kw)}(?![А-Яа-яЁёA-Za-z0-9])"
+        return bool(re.search(pat, norm_name))
+    if norm_mode == "name_exact":
+        if norm_name == norm_kw:
+            return True
+        stripped_name = _strip_ntr_type_prefix(norm_name)
+        stripped_kw = _strip_ntr_type_prefix(norm_kw)
+        return stripped_name == norm_kw or stripped_name == stripped_kw
+    return True
+
+
 class NTRBulgariaConnector(BaseConnector):
     """Official Bulgarian National Tourism Register (НТР) direct HTTPS REST API + Detail Card connector."""
 
@@ -735,8 +814,13 @@ class NTRBulgariaConnector(BaseConnector):
         elif beds_to is not None:
             filters.append(f"[TOBedsGiven < {int(beds_to)}]")
 
-        kw = (keyword or "").strip()
-        prefix = f"(*{kw}*)" if kw else ""
+        kws = parse_ntr_keywords(keyword)
+        if len(kws) == 1:
+            prefix = f"(*{kws[0]}*)"
+        elif len(kws) > 1:
+            prefix = "(" + " OR ".join(f"(*{k}*)" for k in kws) + ")"
+        else:
+            prefix = ""
         if prefix and filters:
             return f"{prefix} AND " + " AND ".join(filters)
         if filters:

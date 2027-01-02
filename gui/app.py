@@ -415,7 +415,13 @@ class ScienceExtremeApp(ctk.CTk):
 
     def _start_session(self):
         scope_cfg = self.tab_scope.get_config()
-        if not scope_cfg["destinations"] and self.connector_id not in ("nacid_ras", "nacid_nrs"):
+        ntr_cfg_pre = self.tab_scope.get_ntr_config() if self.connector_id == "ntr_bulgaria" else {}
+        ntr_has_direct_filter = bool(ntr_cfg_pre.get("keyword") or ntr_cfg_pre.get("settlement"))
+        if (
+            not scope_cfg["destinations"]
+            and self.connector_id not in ("nacid_ras", "nacid_nrs")
+            and not ntr_has_direct_filter
+        ):
             messagebox.showwarning("ScienceExtreme", self.tr.t("msg_no_dest"))
             return
 
