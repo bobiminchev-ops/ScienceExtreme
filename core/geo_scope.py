@@ -711,8 +711,9 @@ def score_property_name_match(
     """Score how closely a search-result card matches a named accommodation query (0.0 to 1.0).
 
     Bridges Bulgarian Cyrillic and English spellings (e.g., 'Хотел Луксор Бургас' <-> 'Hotel Luxor',
-    'Хотел Аква' <-> 'Aqua Hotel', 'Сирена Палас' <-> 'Sirena Palace') and weights title/URL hits
-    heavily over city-only address matches.
+    'Хотел Аква' <-> 'Aqua Hotel', 'Сирена Палас' <-> 'Sirena Palace'), evaluates title_text
+    separately from URL slugs (preventing false 1.0 matches on city suffixes like '-burgas.html'),
+    and rewards title precision so exact names outrank partial matches.
     """
     q_words = [w for w in _phonetic_latin(query).split() if len(w) >= 2]
     if not q_words:
@@ -732,20 +733,25 @@ def score_property_name_match(
         elif m_gm:
             slug_raw = unquote_plus(m_gm.group(1)).replace("+", " ")
 
-    title_tokens = [w for w in _phonetic_latin(f"{title_text} {slug_raw}").split() if len(w) >= 2]
+    raw_title_tokens = [w for w in _phonetic_latin(title_text).split() if len(w) >= 2]
+    slug_tokens = [w for w in _phonetic_latin(slug_raw).split() if len(w) >= 2]
     addr_tokens = [w for w in _phonetic_latin(address_text).split() if len(w) >= 2]
-    all_tokens = title_tokens + addr_tokens
+
+    # Use title_text as primary identity signal; fall back to URL slug only when title_text is absent.
+    title_tokens = raw_title_tokens if raw_title_tokens else slug_tokens
+    support_tokens = addr_tokens + (slug_tokens if raw_title_tokens else [])
+    all_tokens = title_tokens + support_tokens
 
     if not all_tokens:
         return 0.0
 
-    # Identify which query tokens appear to be place/city tokens vs actual property name tokens
     title_scores = [_best_token_sim(qt, title_tokens) for qt in distinct]
-    all_scores = [_best_token_sim(qt, all_tokens) for qt in distinct]
+    support_scores = [_best_token_sim(qt, support_tokens) for qt in distinct]
+    all_scores = [max(t_sc, s_sc) for t_sc, s_sc in zip(title_scores, support_scores)]
 
-    # Tokens that only match address (city) vs tokens that match title/slug (property name)
+    # Tokens that only match address (city qualifiers) vs tokens that must match the property title
     non_addr_only = [
-        t_sc for t_sc, a_sc, qt in zip(title_scores, all_scores, distinct)
+        t_sc for t_sc, qt in zip(title_scores, distinct)
         if not (t_sc == 0.0 and _best_token_sim(qt, addr_tokens) >= 0.85)
     ]
     if non_addr_only:
@@ -754,5 +760,13 @@ def score_property_name_match(
         name_score = 0.0
 
     coverage_score = sum(all_scores) / len(all_scores)
-    # Strong emphasis on matching the actual property name in the title/URL slug
-    return round(0.75 * name_score + 0.25 * coverage_score, 4)
+
+    # Title precision: reward exact property titles over titles with extra distinctive words
+    title_distinct = [w for w in title_tokens if w not in norm_sw] or title_tokens
+    if title_distinct and name_score > 0.0:
+        prec_scores = [_best_token_sim(tt, distinct) for tt in title_distinct]
+        precision_score = sum(prec_scores) / len(prec_scores)
+    else:
+        precision_score = 0.0
+
+    return round(0.65 * name_score + 0.20 * coverage_score + 0.15 * precision_score, 4)

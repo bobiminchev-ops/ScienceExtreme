@@ -21,7 +21,7 @@ from typing import Any, Awaitable, Callable, Dict, List, Optional
 from urllib.parse import quote, urlencode
 
 from connectors.base_connector import BaseConnector
-from core.geo_scope import build_geo_rules, evaluate_stage1_card, score_property_name_match
+from core.geo_scope import bg_to_latin, build_geo_rules, evaluate_stage1_card, score_property_name_match
 from core.review_extreme import (
     make_review_fingerprint,
     sanitize_review_record,
@@ -36,6 +36,72 @@ PROPERTY_TYPE_CODES = {
 }
 
 VALID_STAR_CATEGORIES = ("1", "2", "3", "4", "5", "0")
+PROPERTY_NAME_MATCH_THRESHOLD = 0.45
+_CYRILLIC_RE = re.compile(r"[А-Яа-яЁё]")
+
+
+def build_property_search_attempts(destination: str, site_lang: str = "en-us") -> List[tuple]:
+    """Build ordered (query, site_lang) attempts for Booking.com Property Name Search.
+
+    When a Cyrillic query fails to match on Booking.com (e.g. 'Хотел Бургас' under lang=en-us),
+    automatically prepares a Latin transliteration fallback ('Hotel Burgas') and a Bulgarian-UI
+    retry ('bg-bg') while avoiding duplicate attempts.
+    """
+    raw_q = (destination or "").strip()
+    lang = (site_lang or "en-us").strip() or "en-us"
+    if not raw_q:
+        return []
+
+    attempts: List[tuple] = [(raw_q, lang)]
+    if _CYRILLIC_RE.search(raw_q):
+        latin_raw = bg_to_latin(raw_q)
+        latin_q = " ".join(w.capitalize() for w in latin_raw.split()) if latin_raw else ""
+        if lang.lower().startswith("bg"):
+            if latin_q:
+                attempts.append((latin_q, "en-us"))
+        else:
+            if latin_q:
+                attempts.append((latin_q, lang))
+            attempts.append((raw_q, "bg-bg"))
+
+    deduped: List[tuple] = []
+    seen = set()
+    for q_val, l_val in attempts:
+        key = (q_val.lower(), l_val.lower())
+        if key not in seen:
+            seen.add(key)
+            deduped.append((q_val, l_val))
+    return deduped
+
+
+def select_best_property_card(
+    query: str,
+    card_items: List[Dict[str, Any]],
+    threshold: float = PROPERTY_NAME_MATCH_THRESHOLD,
+) -> tuple:
+    """Select the best matching search card for Property Name Search without blind fallback.
+
+    Returns (matched_card_or_None, best_score, top_candidate_or_None).
+    """
+    valid_cards = [c for c in card_items if c.get("href")]
+    if not valid_cards:
+        return None, 0.0, None
+
+    scored = []
+    for c_idx, c in enumerate(valid_cards):
+        sc = score_property_name_match(
+            query=query,
+            title_text=c.get("title_text") or "",
+            url_text=c.get("href") or "",
+            address_text=c.get("address_text") or "",
+        )
+        scored.append((sc, -c_idx, c))
+
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    best_sc, _, top_card = scored[0]
+    if best_sc >= threshold:
+        return top_card, best_sc, top_card
+    return None, best_sc, top_card
 
 
 def normalize_star_categories(raw: Any) -> List[str]:
@@ -799,7 +865,107 @@ class BookingConnector(BaseConnector):
 
         is_prop_search = bool(filters.get("property_name_search", False))
         if is_prop_search:
-            max_pages = 1
+            attempts = build_property_search_attempts(destination, filters.get("site_lang", "en-us"))
+            best_rejected_sc = -1.0
+            best_rejected_card: Optional[Dict[str, Any]] = None
+
+            for att_idx, (attempt_query, attempt_lang) in enumerate(attempts, start=1):
+                if stop_check and stop_check():
+                    break
+                attempt_filters = dict(filters)
+                attempt_filters["site_lang"] = attempt_lang
+                search_url = self._build_search_url(attempt_query, attempt_filters, 0)
+                if log_fn:
+                    suffix = f" [retry {att_idx}/{len(attempts)}: '{attempt_query}', lang={attempt_lang}]" if att_idx > 1 else ""
+                    log_fn(f"[{destination}] Property Name Search discovery{suffix}...")
+
+                try:
+                    await page.goto(search_url, timeout=60000, wait_until="domcontentloaded")
+                    try:
+                        await page.wait_for_selector(card_union, timeout=12000)
+                    except Exception:
+                        pass
+                    await page.wait_for_timeout(2200)
+                    await self._dismiss_search_overlays(page, overlay_sels)
+
+                    card_items = await self._extract_search_cards(page, card_union, link_sels, dist_sels, addr_sels)
+
+                    if not card_items:
+                        current_url = (page.url or "").split("?")[0].split("#")[0]
+                        if re.search(r"/hotel/[a-z]{2}/", current_url.lower()):
+                            if current_url not in seen_in_city:
+                                seen_in_city.add(current_url)
+                                discovered.append({
+                                    "Destination_Query": logical_dest,
+                                    "Search_Subquery": attempt_query,
+                                    "Destination_Category": category,
+                                    "Property_URL": current_url,
+                                    "Country_Code_URL": self.extract_country_code(current_url),
+                                    "Card_Distance_km": None,
+                                    "Card_Address_Text": None,
+                                    "Direct_Redirect": True,
+                                    "Property_Name_Search": True,
+                                })
+                                if log_fn:
+                                    log_fn(f"[{destination}] Direct redirect to property page detected: {current_url}")
+                            return discovered
+                        continue
+
+                    matched_card, best_sc, top_card = select_best_property_card(
+                        query=destination,
+                        card_items=card_items,
+                        threshold=PROPERTY_NAME_MATCH_THRESHOLD,
+                    )
+                    if matched_card is not None:
+                        clean_url = matched_card["href"].split("?")[0]
+                        discovered.append({
+                            "Destination_Query": logical_dest,
+                            "Search_Subquery": attempt_query,
+                            "Destination_Category": category,
+                            "Property_URL": clean_url,
+                            "Country_Code_URL": self.extract_country_code(clean_url),
+                            "Card_Distance_km": parse_distance_km(matched_card.get("distance_text")),
+                            "Card_Address_Text": matched_card.get("address_text"),
+                            "Property_Name_Search": True,
+                            "Name_Match_Score": best_sc,
+                        })
+                        if log_fn:
+                            log_fn(
+                                f"[{destination}] Property Name Search matched: "
+                                f"'{matched_card.get('title_text') or clean_url}' "
+                                f"(score={best_sc:.2f}) -> {clean_url}"
+                            )
+                        return discovered
+
+                    if top_card is not None and best_sc > best_rejected_sc:
+                        best_rejected_sc = best_sc
+                        best_rejected_card = top_card
+
+                    if log_fn and att_idx < len(attempts):
+                        nxt_q, nxt_lang = attempts[att_idx]
+                        top_lbl = (top_card.get("title_text") or top_card.get("href")) if top_card else "none"
+                        log_fn(
+                            f"[{destination}] No card matched threshold {PROPERTY_NAME_MATCH_THRESHOLD:.2f} "
+                            f"(top: '{top_lbl}', score={best_sc:.2f}). Retrying with '{nxt_q}' (lang={nxt_lang})..."
+                        )
+                except Exception as exc:
+                    if log_fn:
+                        log_fn(f"[{destination}] Network/timeout issue on Property Name Search attempt {att_idx}: {exc}")
+
+            # Variant A: Reject mismatched cards instead of blindly accepting valid_cards[0]
+            if isinstance(geo_stats, dict):
+                geo_stats["excluded_name_mismatch"] = geo_stats.get("excluded_name_mismatch", 0) + 1
+            if log_fn:
+                if best_rejected_card is not None:
+                    top_lbl = best_rejected_card.get("title_text") or best_rejected_card.get("href")
+                    log_fn(
+                        f"[{destination}] [NAME_MISMATCH — SKIPPED] No Booking.com card matched query "
+                        f"(best candidate: '{top_lbl}', score={best_rejected_sc:.2f} < "
+                        f"{PROPERTY_NAME_MATCH_THRESHOLD:.2f})."
+                    )
+                else:
+                    log_fn(f"[{destination}] [NAME_MISMATCH — SKIPPED] No Booking.com listings returned for query.")
+            return discovered
 
         # --- MAIN DISCOVERY FLOW ---
         for page_idx in range(max_pages):
@@ -842,41 +1008,6 @@ class BookingConnector(BaseConnector):
                         break
                     if log_fn:
                         log_fn(f"[{destination}] No more listings found at page {page_idx + 1}.")
-                    break
-
-                if is_prop_search:
-                    valid_cards = [c for c in card_items if c.get("href")]
-                    if valid_cards:
-                        scored = []
-                        for c_idx, c in enumerate(valid_cards):
-                            sc = score_property_name_match(
-                                query=destination,
-                                title_text=c.get("title_text") or "",
-                                url_text=c.get("href") or "",
-                                address_text=c.get("address_text") or "",
-                            )
-                            scored.append((sc, -c_idx, c))
-                        scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
-                        best_sc, _, best_card = scored[0]
-                        if best_sc < 0.45:
-                            best_card = valid_cards[0]
-                        clean_url = best_card["href"].split("?")[0]
-                        discovered.append({
-                            "Destination_Query": logical_dest,
-                            "Search_Subquery": destination,
-                            "Destination_Category": category,
-                            "Property_URL": clean_url,
-                            "Country_Code_URL": self.extract_country_code(clean_url),
-                            "Card_Distance_km": parse_distance_km(best_card.get("distance_text")),
-                            "Card_Address_Text": best_card.get("address_text"),
-                            "Property_Name_Search": True,
-                        })
-                        if log_fn:
-                            log_fn(
-                                f"[{destination}] Property Name Search matched: "
-                                f"'{best_card.get('title_text') or clean_url}' "
-                                f"(score={best_sc:.2f}) -> {clean_url}"
-                            )
                     break
 
                 if page_idx == 0:
