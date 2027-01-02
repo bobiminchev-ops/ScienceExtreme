@@ -169,7 +169,7 @@
   "scope_prop_search_title": "Accommodation: Search by Name",
   "scope_prop_search_placeholder": "e.g., Hotel Luxor Burgas  (or multiple separated by ';')",
   "scope_prop_search_hint": "Enter exact property name and city (for Booking.com and Google Maps). When this field is filled, only the named properties are extracted — the destinations list and strict geo-filter are bypassed.",
-  "ntr_dest_title": "NTR Scope — Municipalities, Provinces, or 'ALL' for all of Bulgaria (one per line)",
+  "ntr_dest_title": "NTR Scope — Municipalities, Provinces, 'ALL' (or blank when searching by name below)",
   "ntr_dest_hint": "Examples: Burgas  |  Nesebar  |  Burgas Province  |  ALL (whole Bulgaria — ~42,000 properties)",
   "ntr_params_title": "National Tourism Register (NTR Bulgaria) — Accommodations (Direct API, No Browser)",
   "ntr_btn_burgas_mun": "🏛 Burgas Municipality",
@@ -182,7 +182,7 @@
   "ntr_star_label": "Star Category:",
   "ntr_star_all": "All",
   "ntr_city_label": "Settlement (optional):",
-  "ntr_kw_label": "Name search (optional):",
+  "ntr_kw_label": "Name search / list (;):",
   "ntr_beds_label": "Beds from – to (optional):",
   "ntr_details_chk": "Enrich full dossier (detail.xsp: Owner, Operator, EIK, UIK, Seasonality, Province)",
   "ntr_contacts_chk": "Include public contacts (Phone / E-mail) — excluded by default per GDPR",
@@ -378,5 +378,12 @@
   "res_load_err": "Could not load dataset table:",
   "jrn_btn_check_nrs": "🔍 Check in NRS",
   "jrn_nrs_check_report": "Active in NRS (YES): {active}  |  Inactive (INACTIVE): {inactive}  |  Not in NRS (NO): {not_in_nrs}",
-  "jrn_nrs_check_err": "Could not cross-check against local NRS cache:"
+  "jrn_nrs_check_err": "Could not cross-check against local NRS cache:",
+  "ntr_kw_placeholder": "e.g., Аква; България; Приморец (in Cyrillic, separated by ';')",
+  "ntr_kw_hint": "Enter property names in Cyrillic (as registered in NTR). Separate multiple names with ';'. Leave the scope box above empty to search across all of Bulgaria.",
+  "ntr_kw_mode_label": "Name match mode:",
+  "ntr_kw_mode_word": "Name — whole word",
+  "ntr_kw_mode_exact": "Exact property name",
+  "ntr_kw_mode_contains": "Name — contains",
+  "ntr_kw_mode_full": "Full record (NTR API)"
 }

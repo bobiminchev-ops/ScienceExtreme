@@ -1081,7 +1081,13 @@ class ScienceExtremeEngine:
         """Direct HTTPS JSON REST API + Concurrent Detail Card Enrichment + Checkpoint for Bulgaria's NTR."""
         import json as _json
         import random
-        from connectors.ntr_bulgaria.connector import build_ntr_dataframes, parse_ntr_api_row
+        from connectors.ntr_bulgaria.connector import (
+            NTR_KEYWORD_MATCH_MODES,
+            build_ntr_dataframes,
+            matches_ntr_keyword,
+            parse_ntr_api_row,
+            parse_ntr_keywords,
+        )
 
         start_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
         out_cfg = config.get("output", {})
@@ -1092,6 +1098,9 @@ class ScienceExtremeEngine:
         star_cat = (ntr_cfg.get("star_category") or "").strip()
         settlement_filter = (ntr_cfg.get("settlement") or "").strip()
         keyword_filter = (ntr_cfg.get("keyword") or "").strip()
+        keyword_match_mode = (ntr_cfg.get("keyword_match_mode") or "name_word").strip().lower()
+        if keyword_match_mode not in NTR_KEYWORD_MATCH_MODES:
+            keyword_match_mode = "name_word"
         beds_from = ntr_cfg.get("beds_from")
         beds_to = ntr_cfg.get("beds_to")
         fetch_details = bool(ntr_cfg.get("fetch_details", True))
@@ -1135,33 +1144,53 @@ class ScienceExtremeEngine:
         if not scope_queries:
             scope_queries = [{"label": "Цяла България", "municipality": None, "city": None}]
 
+        keyword_list = parse_ntr_keywords(keyword_filter)
+        keyword_targets = keyword_list if keyword_list else [""]
+        search_jobs: List[Tuple[Dict[str, Optional[str]], str]] = [
+            (q_item, kw) for q_item in scope_queries for kw in keyword_targets
+        ]
+        keyword_display = "; ".join(keyword_list) if keyword_list else "NONE"
+
+        latin_only_kws = [
+            kw for kw in keyword_list
+            if re.search(r"[A-Za-z]", kw) and not re.search(r"[А-Яа-яЁё]", kw)
+        ]
+
         self.log_cb(
-            f"[NTR] Queries ({len(scope_queries)}): "
+            f"[NTR] Queries ({len(search_jobs)}): "
             + ", ".join(q["label"] or "ALL" for q in scope_queries[:15])
             + (" ..." if len(scope_queries) > 15 else "")
+            + (f" x {len(keyword_list)} name(s)" if keyword_list else "")
         )
         self.log_cb(
             f"[NTR] Filters -> Type: {prop_type_lbl} | Stars: {star_cat or 'ALL'} | "
-            f"Settlement: {settlement_filter or 'ALL'} | Keyword: {keyword_filter or 'NONE'} | "
+            f"Settlement: {settlement_filter or 'ALL'} | Keyword: {keyword_display} (mode={keyword_match_mode}) | "
             f"Beds: {beds_from if beds_from is not None else '*'}..{beds_to if beds_to is not None else '*'} | "
             f"Detail Cards: {'ON (5x parallel)' if fetch_details else 'OFF'} | "
             f"GDPR Mask Persons: {'ON' if anonymize_persons else 'OFF'}"
         )
+        if latin_only_kws:
+            self.log_cb(
+                f"[NTR] Tip: {', '.join(latin_only_kws)} contain(s) no Cyrillic letters — "
+                f"official NTR property names are primarily registered in Bulgarian Cyrillic."
+            )
 
         all_records: List[Dict[str, Any]] = []
         seen_keys = set()
         api_errors: List[str] = []
+        total_filtered_out = 0
         detail_url_tpl = self.connector.catalog.get(
             "detail_url_template",
             "https://ntr.tourism.government.bg/CategoryzationAll.nsf/detail.xsp?id={unid}&idb={idb}",
         )
 
-        # STAGE 1: Fast JSON API collection retrieval
-        for q_idx, q_item in enumerate(scope_queries, start=1):
+        # STAGE 1: Fast JSON API collection retrieval (one query per scope x hotel name, deduplicated by UNID)
+        for q_idx, (q_item, kw_item) in enumerate(search_jobs, start=1):
             if await self._check_pause_stop():
                 break
             mun = q_item.get("municipality")
             city = settlement_filter or q_item.get("city")
+            job_label = f"{q_item['label']} | {kw_item}" if kw_item else str(q_item["label"])
             search_expr = self.connector.build_search_expression(
                 municipality=mun,
                 city=city,
@@ -1169,13 +1198,15 @@ class ScienceExtremeEngine:
                 star_category=star_cat,
                 beds_from=beds_from,
                 beds_to=beds_to,
-                keyword=keyword_filter,
+                keyword=kw_item,
             )
-            self.log_cb(f"[NTR | {q_idx}/{len(scope_queries)}] Querying {q_item['label']} (search={search_expr or 'ALL'})...")
+            self.log_cb(f"[NTR | {q_idx}/{len(search_jobs)}] Querying {job_label} (search={search_expr or 'ALL'})...")
 
             page_size = 100
             page_idx = 0
             q_added = 0
+            q_filtered_out = 0
+            job_seen_keys = set()
             total_expected: Optional[int] = None
 
             while True:
@@ -1188,8 +1219,8 @@ class ScienceExtremeEngine:
                         search_expr=search_expr,
                     )
                 except Exception as exc:
-                    api_errors.append(f"{q_item['label']} p{page_idx}: {exc}")
-                    self.log_cb(f"   [ERROR] {q_item['label']} page {page_idx}: {exc}")
+                    api_errors.append(f"{job_label} p{page_idx}: {exc}")
+                    self.log_cb(f"   [ERROR] {job_label} page {page_idx}: {exc}")
                     break
 
                 if total_cnt is not None and total_expected is None:
@@ -1198,7 +1229,7 @@ class ScienceExtremeEngine:
                 if not items:
                     break
 
-                page_new = 0
+                page_seen_new = 0
                 for raw_it in items:
                     rec = parse_ntr_api_row(
                         raw_it,
@@ -1206,13 +1237,24 @@ class ScienceExtremeEngine:
                         detail_url_tpl=detail_url_tpl,
                     )
                     key = rec.get("UNID") or f"{rec.get('Certificate_Number')}|{rec.get('Property_Name')}|{rec.get('Municipality')}"
+                    if key in job_seen_keys:
+                        continue
+                    job_seen_keys.add(key)
+                    page_seen_new += 1
+
+                    # Filter by Property_Name match mode BEFORE Stage 2 detail-card enrichment
+                    if kw_item and keyword_match_mode != "full_record":
+                        if not matches_ntr_keyword(rec.get("Property_Name"), kw_item, mode=keyword_match_mode):
+                            q_filtered_out += 1
+                            total_filtered_out += 1
+                            continue
+
                     if key not in seen_keys:
                         seen_keys.add(key)
                         # Reuse already-enriched checkpoint record if resuming
                         if key in restored_by_key and restored_by_key[key].get("_detail_enriched"):
                             rec = dict(restored_by_key[key])
                         all_records.append(rec)
-                        page_new += 1
                         q_added += 1
 
                 self.stats_cb({
@@ -1220,11 +1262,11 @@ class ScienceExtremeEngine:
                     "partial": 0,
                     "error": len(api_errors),
                     "geo_flag": 0,
-                    "excluded": 0,
+                    "excluded": total_filtered_out,
                     "reviews": sum(1 for r in all_records if r.get("_detail_enriched")),
                 })
 
-                if page_new == 0 or len(items) < page_size:
+                if page_seen_new == 0 or len(items) < page_size:
                     break
                 if total_expected is not None and (page_idx + 1) * page_size >= total_expected:
                     break
@@ -1232,13 +1274,14 @@ class ScienceExtremeEngine:
                 await asyncio.sleep(0.15)
 
             self.log_cb(
-                f"   -> {q_item['label']}: +{q_added} records"
+                f"   -> {job_label}: +{q_added} records"
+                + (f" (filtered out {q_filtered_out} by {keyword_match_mode})" if q_filtered_out else "")
                 + (f" (NTR total reported: {total_expected})" if total_expected is not None else "")
                 + f" | Running total: {len(all_records)}"
             )
-            self.progress_cb(q_idx, len(scope_queries), "discovery")
+            self.progress_cb(q_idx, len(search_jobs), "discovery")
             base_frac = 0.20 if fetch_details else 0.90
-            self.fraction_cb(0.05 + base_frac * (q_idx / max(1, len(scope_queries))), "discovery")
+            self.fraction_cb(0.05 + base_frac * (q_idx / max(1, len(search_jobs))), "discovery")
 
         # STAGE 2: Fast 5x Concurrent Detail Card Enrichment + Live Checkpoint
         details_ok = sum(1 for r in all_records if r.get("_detail_enriched"))
@@ -1350,7 +1393,7 @@ class ScienceExtremeEngine:
             "Start_UTC": start_utc,
             "End_UTC": end_utc,
             "Scope_Queries": ", ".join(q["label"] or "ALL" for q in scope_queries),
-            "Filters_Applied": f"Type={prop_type_lbl}; Stars={star_cat or 'ALL'}; Settlement={settlement_filter or 'ALL'}; Keyword={keyword_filter or 'NONE'}; Beds={beds_from or ''}..{beds_to or ''}",
+            "Filters_Applied": f"Type={prop_type_lbl}; Stars={star_cat or 'ALL'}; Settlement={settlement_filter or 'ALL'}; Keyword={keyword_display}; MatchMode={keyword_match_mode if keyword_list else 'N/A'}; Beds={beds_from or ''}..{beds_to or ''}",
             "Details_Enriched": fetch_details,
             "Details_Enriched_Count": details_ok,
             "Anonymize_Natural_Persons": anonymize_persons,

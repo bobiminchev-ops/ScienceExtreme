@@ -46,6 +46,7 @@ class ScopeTab(ctk.CTkScrollableFrame):
         self._ras_conn = NACIDRASConnector()
         self._nrs_conn = NACIDNRSConnector()
         self._ntr_type_label_to_val: Dict[str, str] = {}
+        self._ntr_kw_mode_label_to_val: Dict[str, str] = {}
         self._platform_id = "booking"
         self._theme_name = "dark"
         self._build()
@@ -343,10 +344,36 @@ class ScopeTab(ctk.CTkScrollableFrame):
         self.ent_ntr_city = ctk.CTkEntry(ntr_grid, width=270)
         self.ent_ntr_city.grid(row=1, column=1, sticky="w", padx=(6, 16), pady=4)
 
-        self.lbl_ntr_kw = ctk.CTkLabel(ntr_grid, width=140, anchor="w")
-        self.lbl_ntr_kw.grid(row=1, column=2, sticky="w", pady=4)
-        self.ent_ntr_kw = ctk.CTkEntry(ntr_grid, width=180)
-        self.ent_ntr_kw.grid(row=1, column=3, sticky="w", padx=(6, 0), pady=4)
+        ntr_kw_row = ctk.CTkFrame(self.ntr_frame, fg_color="transparent")
+        ntr_kw_row.pack(fill="x", padx=12, pady=(4, 2))
+        self.lbl_ntr_kw = ctk.CTkLabel(ntr_kw_row, width=195, anchor="w")
+        self.lbl_ntr_kw.pack(side="left")
+        self.ent_ntr_kw = ctk.CTkEntry(ntr_kw_row)
+        self.ent_ntr_kw.pack(side="left", fill="x", expand=True, padx=(6, 8))
+        self.btn_ntr_clear_kw = ctk.CTkButton(
+            ntr_kw_row,
+            width=84,
+            fg_color="#555555",
+            hover_color="#444444",
+            command=self._clear_ntr_kw,
+        )
+        self.btn_ntr_clear_kw.pack(side="left")
+
+        ntr_kw_mode_row = ctk.CTkFrame(self.ntr_frame, fg_color="transparent")
+        ntr_kw_mode_row.pack(fill="x", padx=12, pady=(2, 2))
+        self.lbl_ntr_kw_mode = ctk.CTkLabel(ntr_kw_mode_row, width=195, anchor="w")
+        self.lbl_ntr_kw_mode.pack(side="left")
+        self.cmb_ntr_kw_mode = ctk.CTkOptionMenu(ntr_kw_mode_row, values=["name_word"], width=250)
+        self.cmb_ntr_kw_mode.pack(side="left", padx=(6, 0))
+
+        self.lbl_ntr_kw_hint = ctk.CTkLabel(
+            self.ntr_frame,
+            text_color="gray",
+            wraplength=760,
+            justify="left",
+            font=ctk.CTkFont(size=11),
+        )
+        self.lbl_ntr_kw_hint.pack(anchor="w", padx=12, pady=(0, 4))
 
         beds_row = ctk.CTkFrame(self.ntr_frame, fg_color="transparent")
         beds_row.pack(fill="x", padx=12, pady=4)
@@ -840,12 +867,15 @@ class ScopeTab(ctk.CTkScrollableFrame):
             bt = int(self.ent_ntr_beds_to.get().strip())
         except ValueError:
             bt = None
+        sel_kw_mode_lbl = (self.cmb_ntr_kw_mode.get() or "").strip()
+        kw_mode_val = self._ntr_kw_mode_label_to_val.get(sel_kw_mode_lbl, "name_word")
         return {
             "property_type_val": type_val,
             "property_type_label": sel_type_lbl,
             "star_category": star_val,
             "settlement": self.ent_ntr_city.get().strip(),
             "keyword": self.ent_ntr_kw.get().strip(),
+            "keyword_match_mode": kw_mode_val,
             "beds_from": bf,
             "beds_to": bt,
             "fetch_details": bool(self.var_ntr_details.get()),
@@ -1446,6 +1476,9 @@ class ScopeTab(ctk.CTkScrollableFrame):
     def _clear_prop_search(self):
         self.ent_prop_search.delete(0, "end")
 
+    def _clear_ntr_kw(self):
+        self.ent_ntr_kw.delete(0, "end")
+
     def _load_destinations_file(self):
         path = filedialog.askopenfilename(filetypes=[("CSV / TXT", "*.csv *.txt"), ("All files", "*.*")])
         if not path:
@@ -1596,6 +1629,9 @@ class ScopeTab(ctk.CTkScrollableFrame):
         self.lbl_ntr_star.configure(text=t("ntr_star_label"))
         self.lbl_ntr_city.configure(text=t("ntr_city_label"))
         self.lbl_ntr_kw.configure(text=t("ntr_kw_label"))
+        self.ent_ntr_kw.configure(placeholder_text=t("ntr_kw_placeholder"))
+        self.btn_ntr_clear_kw.configure(text=t("scope_clear_btn"))
+        self.lbl_ntr_kw_hint.configure(text=t("ntr_kw_hint"))
         self.lbl_ntr_beds.configure(text=t("ntr_beds_label"))
         self.chk_ntr_details.configure(text=t("ntr_details_chk"))
         self.chk_ntr_anon_persons.configure(text=t("ntr_anon_persons_chk"))
@@ -1620,6 +1656,19 @@ class ScopeTab(ctk.CTkScrollableFrame):
         star_vals = [all_s_lbl, "1", "2", "3", "4", "5"]
         self.cmb_ntr_star.configure(values=star_vals)
         self.cmb_ntr_star.set(prev_star if prev_star in ("1", "2", "3", "4", "5") else all_s_lbl)
+
+        self.lbl_ntr_kw_mode.configure(text=t("ntr_kw_mode_label"))
+        prev_kw_mode = self._ntr_kw_mode_label_to_val.get((self.cmb_ntr_kw_mode.get() or "").strip(), "name_word")
+        kw_mode_pairs = [
+            (t("ntr_kw_mode_word"), "name_word"),
+            (t("ntr_kw_mode_exact"), "name_exact"),
+            (t("ntr_kw_mode_contains"), "name_contains"),
+            (t("ntr_kw_mode_full"), "full_record"),
+        ]
+        self._ntr_kw_mode_label_to_val = {lbl: val for lbl, val in kw_mode_pairs}
+        self.cmb_ntr_kw_mode.configure(values=[lbl for lbl, _ in kw_mode_pairs])
+        restored_kw_mode = next((lbl for lbl, val in kw_mode_pairs if val == prev_kw_mode), kw_mode_pairs[0][0])
+        self.cmb_ntr_kw_mode.set(restored_kw_mode)
         self.btn_load.configure(text=t("scope_load_btn"))
         self.btn_paste.configure(text=t("scope_paste_btn"))
         self.btn_clear.configure(text=t("scope_clear_btn"))
