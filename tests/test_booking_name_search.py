@@ -101,8 +101,8 @@ def test_build_property_search_attempts_cyrillic_en_ui():
     attempts = build_property_search_attempts("Хотел Бургас", "en-us")
     assert attempts == [
         ("Хотел Бургас", "en-us"),
-        ("Hotel Burgas", "en-us"),
         ("Хотел Бургас", "bg-bg"),
+        ("Hotel Burgas", "en-us"),
     ]
 
 
@@ -223,7 +223,7 @@ def test_discover_urls_property_search_retries_transliterated_and_matches():
     assert res[0]["Name_Match_Score"] >= 0.99
     assert geo_stats["excluded_name_mismatch"] == 0
     assert len(fake_page.visited_urls) == 2
-    assert "Hotel%20Burgas" in fake_page.visited_urls[1]
+    assert "lang=bg-bg" in fake_page.visited_urls[1]
 
 
 def test_discover_urls_property_search_variant_a_skips_all_mismatches():
@@ -262,7 +262,7 @@ def test_discover_urls_property_search_variant_a_skips_all_mismatches():
 
     assert res == []
     assert geo_stats["excluded_name_mismatch"] == 1
-    assert len(fake_page.visited_urls) == 3
+    assert len(fake_page.visited_urls) >= 4
     assert any("NAME_MISMATCH" in ln for ln in logs)
 
 
@@ -329,8 +329,9 @@ def test_infer_property_search_country_code_cases():
 def test_build_property_search_attempts_country_qualified():
     assert build_property_search_attempts("Хотел Бургас", "en-us", expected_country_code="bg") == [
         ("Хотел Бургас", "en-us"),
-        ("Hotel Burgas, Bulgaria", "en-us"),
         ("Хотел Бургас", "bg-bg"),
+        ("Hotel Burgas, Bulgaria", "en-us"),
+        ("Hotel Burgas", "en-us"),
     ]
     assert build_property_search_attempts("Hotel Burgas", "en-us", expected_country_code="bg") == [
         ("Hotel Burgas", "en-us"),
@@ -408,7 +409,7 @@ def test_discover_urls_rejects_german_hotel_burgas_for_cyrillic_query():
 
     assert res == []
     assert geo_stats["excluded_name_mismatch"] == 1
-    assert "Bulgaria" in fake_page.visited_urls[1]
+    assert any("Bulgaria" in u for u in fake_page.visited_urls)
     assert any("foreign-country" in ln for ln in logs)
 
 
@@ -446,3 +447,126 @@ def test_discover_urls_rejects_foreign_direct_redirect():
     assert res[0]["Country_Code_URL"] == "bg"
     assert geo_stats["excluded_name_mismatch"] == 0
     assert any("Direct redirect rejected" in ln for ln in logs)
+
+
+# ---------------------------------------------------------------------------
+# 5. Geo-name-only guard (rejecting Marina Burgas Hotel / Burgas Beach Hotel)
+#    + real Hotel Burgas (/hotel/bg/burgas.bg.html) + date-free Stage 1 fallback
+# ---------------------------------------------------------------------------
+
+def test_score_rejects_extra_brand_words_for_geo_named_queries():
+    exact_bg = score_property_name_match(
+        query="Хотел Бургас",
+        title_text="Хотел Бургас",
+        url_text="https://www.booking.com/hotel/bg/burgas.bg.html",
+        address_text="Център, Бургас, България",
+    )
+    exact_en = score_property_name_match(
+        query="Хотел Бургас",
+        title_text="Hotel Burgas",
+        url_text="https://www.booking.com/hotel/bg/burgas.bg.html",
+        address_text="Burgas Center, Burgas, Bulgaria",
+    )
+    assert exact_bg >= 0.99
+    assert exact_en >= 0.99
+
+    for wrong_title, wrong_slug, wrong_addr in [
+        ("Marina Burgas Hotel", "das-marina-burgas.html", "Пристанище Бургас, 8000 Burgas, Bulgaria"),
+        ("Burgas Beach Hotel", "burgas-beach.html", "Sunny Beach, Burgas Province"),
+        ("Aqua Hotel Burgas", "aqua-burgas.html", "Burgas, Bulgaria"),
+        ("Avenue Hotel Burgas", "avenue-burgas.html", "Burgas, Bulgaria"),
+        ("Hotel Burgas 1910", "burgas-1910.html", "Burgas, Bulgaria"),
+    ]:
+        sc = score_property_name_match(
+            query="Хотел Бургас",
+            title_text=wrong_title,
+            url_text=f"https://www.booking.com/hotel/bg/{wrong_slug}",
+            address_text=wrong_addr,
+        )
+        assert sc < PROPERTY_NAME_MATCH_THRESHOLD, f"False match for {wrong_title}: {sc}"
+
+    assert score_property_name_match(
+        "Хотел България", "Hotel Bulgaria", "https://www.booking.com/hotel/bg/bulgaria-burgas.html", "Burgas"
+    ) >= 0.85
+    assert score_property_name_match(
+        "Хотел България", "Marina Bulgaria Hotel", "https://www.booking.com/hotel/bg/marina-bulgaria.html", "Burgas"
+    ) < PROPERTY_NAME_MATCH_THRESHOLD
+    assert score_property_name_match(
+        "Хотел София", "Sofia Hotel Balkan", "https://www.booking.com/hotel/bg/sofia-balkan.html", "Sofia"
+    ) < PROPERTY_NAME_MATCH_THRESHOLD
+
+
+def test_score_still_matches_non_geo_brand_queries_with_city_suffix():
+    assert score_property_name_match(
+        "Хотел Аква", "Aqua Hotel Burgas", "https://www.booking.com/hotel/bg/aqua-burgas.html", "Burgas"
+    ) >= 0.85
+    assert score_property_name_match(
+        "Хотел Марина Бургас", "Marina Burgas Hotel", "https://www.booking.com/hotel/bg/das-marina-burgas.html", "Burgas"
+    ) >= 0.95
+    assert score_property_name_match(
+        "Хотел София Балкан", "Sofia Hotel Balkan", "https://www.booking.com/hotel/bg/sofia-balkan.html", "Sofia"
+    ) >= 0.95
+
+
+def test_discover_urls_skips_marina_burgas_and_finds_real_hotel_burgas_on_date_free_fallback():
+    connector = BookingConnector()
+    marina_card = [
+        {
+            "href": "https://www.booking.com/hotel/bg/das-marina-burgas.html",
+            "title_text": "Marina Burgas Hotel",
+            "address_text": "Пристанище Бургас, 8000 Burgas, Bulgaria",
+            "distance_text": None,
+        }
+    ]
+    real_burgas_card = [
+        {
+            "href": "https://www.booking.com/hotel/bg/burgas.bg.html?aid=356980",
+            "title_text": "Хотел Бургас",
+            "address_text": "Бургас, България",
+            "distance_text": "0.3 km from center",
+        }
+    ]
+    # Simulate all 4 dated attempts returning only Marina Burgas Hotel (Hotel Burgas sold out on those dates),
+    # then 5th attempt (date-free fallback with bg-bg) returning the real Хотел Бургас!
+    fake_page = _FakePage([
+        {"cards": marina_card},
+        {"cards": marina_card},
+        {"cards": marina_card},
+        {"cards": marina_card},
+        {"cards": real_burgas_card},
+    ])
+
+    async def _fake_extract(page, *args, **kwargs):
+        return page.current_cards()
+
+    connector._extract_search_cards = _fake_extract
+    geo_stats = {"excluded_stage1": 0, "excluded_stage2": 0, "excluded_name_mismatch": 0}
+    logs = []
+
+    res = asyncio.run(
+        connector.discover_urls(
+            destination="Хотел Бургас",
+            category="Property Name Search",
+            filters={
+                "property_name_search": True,
+                "site_lang": "en-us",
+                "no_dates": False,
+                "checkin": "2027-02-01",
+                "checkout": "2027-02-02",
+                "geo_enforce": False,
+                "_geo_stats": geo_stats,
+            },
+            page=fake_page,
+            log_fn=logs.append,
+        )
+    )
+
+    assert len(res) == 1
+    assert res[0]["Property_URL"] == "https://www.booking.com/hotel/bg/burgas.bg.html"
+    assert res[0]["Country_Code_URL"] == "bg"
+    assert res[0]["Name_Match_Score"] >= 0.99
+    assert geo_stats["excluded_name_mismatch"] == 0
+    # Verify attempt 1 had dates, and attempt 5 was date-free (no checkin/checkout)
+    assert "checkin=2027-02-01" in fake_page.visited_urls[0]
+    assert "checkin=" not in fake_page.visited_urls[4]
+    assert "lang=bg-bg" in fake_page.visited_urls[4]

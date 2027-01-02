@@ -59,10 +59,10 @@ def build_property_search_attempts(
 ) -> List[tuple]:
     """Build ordered (query, site_lang) attempts for Booking.com Property Name Search.
 
-    When a Cyrillic query fails to match on Booking.com (e.g. 'Хотел Бургас' under lang=en-us),
-    automatically prepares a Latin transliteration fallback (country-qualified when
-    expected_country_code is set, e.g. 'Hotel Burgas, Bulgaria') and a Bulgarian-UI retry
-    ('bg-bg') while avoiding duplicate attempts.
+    For Bulgarian Cyrillic queries under an English UI (e.g. 'Хотел Бургас' with lang=en-us),
+    prioritizes native Bulgarian-UI search ('bg-bg') before Latin transliteration fallbacks
+    ('Hotel Burgas, Bulgaria' and 'Hotel Burgas') so Booking.com matches local property names
+    directly while the country and geo-name guards block foreign homonyms and wrong hotels.
     """
     raw_q = (destination or "").strip()
     lang = (site_lang or "en-us").strip() or "en-us"
@@ -82,16 +82,19 @@ def build_property_search_attempts(
 
     attempts: List[tuple] = [(raw_q, lang)]
     if _CYRILLIC_RE.search(raw_q):
-        latin_raw = norm_raw
-        latin_q = " ".join(w.capitalize() for w in latin_raw.split()) if latin_raw else ""
-        latin_target = _qualify_latin(latin_q) if latin_q else ""
+        latin_q = " ".join(w.capitalize() for w in norm_raw.split()) if norm_raw else ""
+        latin_qualified = _qualify_latin(latin_q) if latin_q else ""
         if lang.lower().startswith("bg"):
-            if latin_target:
-                attempts.append((latin_target, "en-us"))
+            if latin_qualified:
+                attempts.append((latin_qualified, "en-us"))
+            if latin_q and latin_q != latin_qualified:
+                attempts.append((latin_q, "en-us"))
         else:
-            if latin_target:
-                attempts.append((latin_target, lang))
             attempts.append((raw_q, "bg-bg"))
+            if latin_qualified:
+                attempts.append((latin_qualified, lang))
+            if latin_q and latin_q != latin_qualified:
+                attempts.append((latin_q, lang))
     elif country_en and country_en.lower() not in norm_raw:
         attempts.append((f"{raw_q}, {country_en}", lang))
 
@@ -913,24 +916,53 @@ class BookingConnector(BaseConnector):
         is_prop_search = bool(filters.get("property_name_search", False))
         if is_prop_search:
             target_cc = infer_property_search_country_code(destination, expected_cc)
-            attempts = build_property_search_attempts(
+            base_attempts = build_property_search_attempts(
                 destination,
                 filters.get("site_lang", "en-us"),
                 expected_country_code=target_cc,
             )
+            # Build (query, lang, stage1_no_dates) schedule:
+            # If user requested specific dates and all dated attempts miss the exact hotel
+            # (e.g. sold-out / closed on those dates), fall back to date-free Stage 1 URL
+            # discovery so Stage 2 can still open the exact property profile with the user's dates.
+            scheduled_attempts: List[tuple] = [
+                (q_val, l_val, no_dates) for q_val, l_val in base_attempts
+            ]
+            if not no_dates and base_attempts:
+                fallback_pairs: List[tuple] = []
+                if _CYRILLIC_RE.search(destination):
+                    for q_val, l_val in base_attempts:
+                        if l_val.lower().startswith("bg"):
+                            fallback_pairs.append((q_val, l_val))
+                            break
+                    for q_val, l_val in base_attempts:
+                        if not _CYRILLIC_RE.search(q_val):
+                            fallback_pairs.append((q_val, l_val))
+                            break
+                if not fallback_pairs:
+                    fallback_pairs.append(base_attempts[0])
+                for q_val, l_val in fallback_pairs:
+                    scheduled_attempts.append((q_val, l_val, True))
+
             best_rejected_sc = -1.0
             best_rejected_card: Optional[Dict[str, Any]] = None
             foreign_rejected_count = 0
 
-            for att_idx, (attempt_query, attempt_lang) in enumerate(attempts, start=1):
+            for att_idx, (attempt_query, attempt_lang, attempt_no_dates) in enumerate(scheduled_attempts, start=1):
                 if stop_check and stop_check():
                     break
                 attempt_filters = dict(filters)
                 attempt_filters["site_lang"] = attempt_lang
+                attempt_filters["no_dates"] = attempt_no_dates
                 search_url = self._build_search_url(attempt_query, attempt_filters, 0)
                 if log_fn:
                     cc_tag = f", country={target_cc}" if target_cc else ""
-                    suffix = f" [retry {att_idx}/{len(attempts)}: '{attempt_query}', lang={attempt_lang}{cc_tag}]" if att_idx > 1 else (f" [country={target_cc}]" if target_cc else "")
+                    date_tag = ", date-free fallback" if (attempt_no_dates and not no_dates) else ""
+                    suffix = (
+                        f" [retry {att_idx}/{len(scheduled_attempts)}: '{attempt_query}', lang={attempt_lang}{cc_tag}{date_tag}]"
+                        if att_idx > 1
+                        else (f" [country={target_cc}]" if target_cc else "")
+                    )
                     log_fn(f"[{destination}] Property Name Search discovery{suffix}...")
 
                 try:
@@ -1012,12 +1044,13 @@ class BookingConnector(BaseConnector):
                         best_rejected_sc = best_sc
                         best_rejected_card = top_card
 
-                    if log_fn and att_idx < len(attempts):
-                        nxt_q, nxt_lang = attempts[att_idx]
+                    if log_fn and att_idx < len(scheduled_attempts):
+                        nxt_q, nxt_lang, nxt_nd = scheduled_attempts[att_idx]
+                        nxt_nd_tag = ", date-free" if (nxt_nd and not no_dates) else ""
                         top_lbl = (top_card.get("title_text") or top_card.get("href")) if top_card else "none (or foreign country)"
                         log_fn(
                             f"[{destination}] No card matched threshold {PROPERTY_NAME_MATCH_THRESHOLD:.2f} "
-                            f"(top: '{top_lbl}', score={best_sc:.2f}). Retrying with '{nxt_q}' (lang={nxt_lang})..."
+                            f"(top: '{top_lbl}', score={best_sc:.2f}). Retrying with '{nxt_q}' (lang={nxt_lang}{nxt_nd_tag})..."
                         )
                 except Exception as exc:
                     if log_fn:
