@@ -353,6 +353,27 @@ class ScienceExtremeEngine:
         manual_allow = parse_allowlist_text(filters.get("geo_allowlist_text", ""))
         no_dates = bool(filters.get("no_dates", False))
 
+        from connectors.booking.connector import matches_star_category_filter, normalize_star_categories
+
+        is_booking_run = getattr(self.connector, "platform_id", "") == "booking"
+        star_categories = normalize_star_categories(filters.get("star_categories")) if is_booking_run else []
+        star_filter_active = bool(star_categories)
+        star_filter_display = (
+            ", ".join("Unrated (0★)" if c == "0" else f"{c}★" for c in star_categories)
+            if star_filter_active
+            else "ALL"
+        )
+        star_excluded_count = 0
+
+        def _is_star_excluded(rec_obj: Dict[str, Any], item_obj: Dict[str, Any]) -> bool:
+            if not star_filter_active:
+                return False
+            if item_obj.get("Direct_URL") or item_obj.get("Property_Name_Search"):
+                return False
+            if rec_obj.get("Extraction_Status") == "EXTRACTION_ERROR":
+                return False
+            return not matches_star_category_filter(rec_obj.get("Star_Category"), star_categories)
+
         for custom_file in cls_cfg.get("custom_files", []):
             loaded = self.classifiers.load_custom_file(Path(custom_file))
             self.log_cb(f"[CLASSIFIERS] Loaded custom dictionaries: {loaded}")
@@ -444,9 +465,10 @@ class ScienceExtremeEngine:
                 if direct_url_dests:
                     self.log_cb(f"[DIRECT URL MODE] {len(direct_url_dests)} single-property URL(s) queued directly (skipping search discovery).")
                 if expanded_destinations:
+                    star_tag = f" | Stars={star_filter_display}" if star_filter_active else ""
                     self.log_cb(
                         f"=== STAGE 1: URL DISCOVERY ({len(expanded_destinations)} queries | "
-                        f"Geo Scope={geo_scope_mode.upper()} | ReviewExtreme={'ON' if rev_enabled else 'OFF'}) ==="
+                        f"Geo Scope={geo_scope_mode.upper()}{star_tag} | ReviewExtreme={'ON' if rev_enabled else 'OFF'}) ==="
                     )
                     self.progress_cb(0, max(1, len(expanded_destinations)), "discovery")
                     self.fraction_cb(0.01, "discovery")
@@ -537,9 +559,25 @@ class ScienceExtremeEngine:
                     )
 
                     if already_extracted:
+                        rec_prev = records_by_url[url]
+                        if _is_star_excluded(rec_prev, item):
+                            excluded_urls.add(url)
+                            star_excluded_count += 1
+                            self.log_cb(
+                                f"[{idx}/{total_targets}] [STAR-EXCLUDED: {rec_prev.get('Star_Category') or 'Unrated'} not in {star_filter_display}] "
+                                f"{rec_prev.get('Property_Name') or url} (skipping ReviewExtreme)"
+                            )
+                            self._emit_stats(
+                                records_by_url,
+                                excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count,
+                                reviews_total=sum(len(v) for v in reviews_by_url.values()),
+                            )
+                            self.progress_cb(idx, total_targets, "extraction")
+                            self.fraction_cb(min(0.985, (idx / max(1, total_targets)) * 0.98), "extraction")
+                            continue
                         # Resume edge case: profile saved previously, but ReviewExtreme reviews not yet collected
                         if rev_enabled and url not in reviews_by_url:
-                            rec = records_by_url[url]
+                            rec = rec_prev
                             if rec.get("Review_Count") == 0:
                                 reviews_by_url[url] = []
                                 rev_checkpoint.append_property_reviews(url, [])
@@ -553,7 +591,7 @@ class ScienceExtremeEngine:
                                         _c[0] += added_n
                                         self._emit_stats(
                                             records_by_url,
-                                            excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"],
+                                            excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count,
                                             reviews_total=_b + _c[0],
                                         )
                                         if _exp and _exp > 0:
@@ -583,7 +621,7 @@ class ScienceExtremeEngine:
                             checkpoint.append(rec)
                             self._emit_stats(
                                 records_by_url,
-                                excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"],
+                                excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count,
                                 reviews_total=sum(len(v) for v in reviews_by_url.values()),
                             )
                         self.progress_cb(idx, total_targets, "extraction")
@@ -613,6 +651,13 @@ class ScienceExtremeEngine:
                                 f"[{idx}/{total_targets}] [GEO-EXCLUDED: {rec.get('Geo_Audit_Flag')}] "
                                 f"{rec.get('Property_Name') or resolved_url} | Addr={rec.get('Location_Area')}"
                             )
+                        elif _is_star_excluded(rec, item):
+                            excluded_urls.add(resolved_url)
+                            star_excluded_count += 1
+                            self.log_cb(
+                                f"[{idx}/{total_targets}] [STAR-EXCLUDED: Star={rec.get('Star_Category') or 'Unrated'} "
+                                f"not in {star_filter_display}] {rec.get('Property_Name') or resolved_url}"
+                            )
                         else:
                             # Run ReviewExtreme on the SAME already-loaded property page (zero redundant page loads!)
                             if rev_enabled and rec.get("Extraction_Status") != "EXTRACTION_ERROR":
@@ -631,7 +676,7 @@ class ScienceExtremeEngine:
                                         _c[0] += added_n
                                         self._emit_stats(
                                             records_by_url,
-                                            excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"],
+                                            excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count,
                                             reviews_total=_b + _c[0],
                                         )
                                         if _exp and _exp > 0:
@@ -675,7 +720,7 @@ class ScienceExtremeEngine:
 
                     self._emit_stats(
                         records_by_url,
-                        excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"],
+                        excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count,
                         reviews_total=sum(len(v) for v in reviews_by_url.values()),
                     )
                     self.progress_cb(idx, total_targets, "extraction")
@@ -719,6 +764,15 @@ class ScienceExtremeEngine:
                                     excluded_urls.add(resolved_url)
                                     geo_stats["excluded_stage2"] += 1
                                     self.log_cb(f"[RETRY {r_idx}/{len(error_items)}] [GEO-EXCLUDED: {rec.get('Geo_Audit_Flag')}] {rec.get('Property_Name') or resolved_url}")
+                                elif _is_star_excluded(rec, item):
+                                    records_by_url.pop(resolved_url, None)
+                                    reviews_by_url.pop(resolved_url, None)
+                                    excluded_urls.add(resolved_url)
+                                    star_excluded_count += 1
+                                    self.log_cb(
+                                        f"[RETRY {r_idx}/{len(error_items)}] [STAR-EXCLUDED: Star={rec.get('Star_Category') or 'Unrated'} "
+                                        f"not in {star_filter_display}] {rec.get('Property_Name') or resolved_url}"
+                                    )
                                 else:
                                     if rev_enabled and rec.get("Extraction_Status") != "EXTRACTION_ERROR":
                                         prop_revs = await self.connector.extract_reviews(
@@ -749,7 +803,7 @@ class ScienceExtremeEngine:
 
                             self._emit_stats(
                                 records_by_url,
-                                excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"],
+                                excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count,
                                 reviews_total=sum(len(v) for v in reviews_by_url.values()),
                             )
                             self.progress_cb(r_idx, len(error_items), "retry")
@@ -802,11 +856,13 @@ class ScienceExtremeEngine:
             "Geo_Scope_Mode": geo_scope_mode,
             "Geo_Filter_Enforced": effective_geo_enforce,
             "Geo_Manual_Allowlist": ", ".join(manual_allow) if manual_allow else "AUTO",
+            "Star_Category_Filter": star_filter_display if is_booking_run else "N/A",
             "Total_Stage1_Queries": len(expanded_destinations),
             "Total_Discovered_URLs": len(discovered_all),
             "Excluded_Stage1_Cards": geo_stats["excluded_stage1"],
             "Excluded_Stage2_Records": geo_stats["excluded_stage2"],
-            "Excluded_Out_Of_Scope_Count": total_excluded,
+            "Excluded_Star_Category_Count": star_excluded_count,
+            "Excluded_Out_Of_Scope_Count": total_excluded + star_excluded_count,
             "Total_Extracted_Records": len(final_records),
             "Status_OK_Count": sum(1 for r in final_records if r.get("Extraction_Status") == "OK"),
             "Status_Partial_Count": sum(1 for r in final_records if r.get("Extraction_Status") == "PARTIAL"),

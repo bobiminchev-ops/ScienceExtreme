@@ -194,6 +194,45 @@ class ScopeTab(ctk.CTkScrollableFrame):
         self.chk_all = ctk.CTkCheckBox(self.types_frame, variable=self.var_all, command=self._on_all_types)
         self.chk_all.grid(row=1, column=1, sticky="w", padx=12, pady=6)
 
+        # Booking.com Star Category Filter section (shown ONLY when platform == booking)
+        self.lbl_stars_title = ctk.CTkLabel(self, font=ctk.CTkFont(size=14, weight="bold"))
+        self.lbl_stars_title.pack(anchor="w", padx=12, pady=(4, 4))
+
+        self.stars_frame = ctk.CTkFrame(self)
+        self.stars_frame.pack(fill="x", padx=12, pady=(0, 10))
+
+        stars_row = ctk.CTkFrame(self.stars_frame, fg_color="transparent")
+        stars_row.pack(fill="x", padx=12, pady=(8, 2))
+
+        self.var_stars_all = ctk.BooleanVar(value=True)
+        self.chk_stars_all = ctk.CTkCheckBox(
+            stars_row, variable=self.var_stars_all, command=self._on_all_stars
+        )
+        self.chk_stars_all.pack(side="left", padx=(0, 14))
+
+        self._star_vars: Dict[str, ctk.BooleanVar] = {}
+        self._star_chks: Dict[str, ctk.CTkCheckBox] = {}
+        for star_code in ("5", "4", "3", "2", "1", "0"):
+            var = ctk.BooleanVar(value=False)
+            chk = ctk.CTkCheckBox(
+                stars_row,
+                variable=var,
+                width=72 if star_code != "0" else 135,
+                command=self._on_specific_star,
+            )
+            chk.pack(side="left", padx=(0, 10))
+            self._star_vars[star_code] = var
+            self._star_chks[star_code] = chk
+
+        self.lbl_stars_hint = ctk.CTkLabel(
+            self.stars_frame,
+            text_color="gray",
+            wraplength=760,
+            justify="left",
+            font=ctk.CTkFont(size=11),
+        )
+        self.lbl_stars_hint.pack(anchor="w", padx=12, pady=(2, 8))
+
         # Temporal window, currency, pagination
         self.lbl_params_title = ctk.CTkLabel(self, font=ctk.CTkFont(size=14, weight="bold"))
         self.lbl_params_title.pack(anchor="w", padx=12, pady=(4, 4))
@@ -1217,6 +1256,7 @@ class ScopeTab(ctk.CTkScrollableFrame):
             self.lbl_prop_search, self.prop_search_frame,
             self.lbl_geo_title, self.geo_frame,
             self.lbl_types_title, self.types_frame,
+            self.lbl_stars_title, self.stars_frame,
             self.lbl_params_title, self.grid_frame,
             self.lbl_eu_title, self.eu_frame,
             self.lbl_ntr_title, self.ntr_frame,
@@ -1307,6 +1347,9 @@ class ScopeTab(ctk.CTkScrollableFrame):
             self.geo_frame.pack(fill="x", padx=12, pady=(0, 10))
             self.lbl_types_title.pack(anchor="w", padx=12, pady=(4, 4))
             self.types_frame.pack(fill="x", padx=12, pady=(0, 10))
+            if platform_id == "booking":
+                self.lbl_stars_title.pack(anchor="w", padx=12, pady=(4, 4))
+                self.stars_frame.pack(fill="x", padx=12, pady=(0, 10))
             self.lbl_params_title.pack(anchor="w", padx=12, pady=(4, 4))
             self.grid_frame.pack(fill="x", padx=12, pady=(0, 12))
             if prev in API_ONLY_PLATFORMS and is_default_text:
@@ -1529,6 +1572,19 @@ class ScopeTab(ctk.CTkScrollableFrame):
     def _on_specific_type(self):
         if self.var_hotels.get() or self.var_apartments.get() or self.var_guesthouses.get():
             self.var_all.set(False)
+
+    def _on_all_stars(self):
+        if self.var_stars_all.get():
+            for var in self._star_vars.values():
+                var.set(False)
+        elif not any(var.get() for var in self._star_vars.values()):
+            self.var_stars_all.set(True)
+
+    def _on_specific_star(self):
+        if any(var.get() for var in self._star_vars.values()):
+            self.var_stars_all.set(False)
+        else:
+            self.var_stars_all.set(True)
 
     def _on_sort_selected(self, label: str):
         for k in SORT_KEYS:
@@ -1778,6 +1834,11 @@ class ScopeTab(ctk.CTkScrollableFrame):
         self.chk_apartments.configure(text=t("type_apartments"))
         self.chk_guesthouses.configure(text=t("type_guesthouses"))
         self.chk_all.configure(text=t("type_all"))
+        self.lbl_stars_title.configure(text=t("scope_stars_title"))
+        self.chk_stars_all.configure(text=t("star_all"))
+        for star_code, chk in self._star_chks.items():
+            chk.configure(text=t(f"star_{star_code}"))
+        self.lbl_stars_hint.configure(text=t("scope_stars_hint"))
         self.lbl_params_title.configure(text=t("scope_params_title"))
         self.chk_no_dates.configure(text=t("no_dates_chk"))
         self.lbl_checkin.configure(text=t("checkin_label"))
@@ -1847,6 +1908,11 @@ class ScopeTab(ctk.CTkScrollableFrame):
             "destinations": destinations,
             "filters": {
                 "property_types": ptypes,
+                "star_categories": (
+                    []
+                    if (self._platform_id != "booking" or self.var_stars_all.get())
+                    else [c for c in ("1", "2", "3", "4", "5", "0") if self._star_vars[c].get()]
+                ),
                 "no_dates": no_dates,
                 "checkin": "" if no_dates else self.ent_checkin.get().strip(),
                 "checkout": "" if no_dates else self.ent_checkout.get().strip(),
