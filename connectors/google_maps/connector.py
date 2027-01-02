@@ -1541,7 +1541,6 @@ class GoogleMapsConnector(BaseConnector):
                     const exactMoreRe = /^(?:…|\.\.\.)?\s*(?:more|see more|read more|още|вижте още|прочетете още)$/i;
                     const isGenuineMore = (b) => {
                         if (!b || b.offsetParent === null) return false;
-                        if (b.classList.contains('kyuRq')) return false;
                         const label = (b.getAttribute('aria-label') || b.innerText || '').replace(/\s+/g, ' ').trim();
                         if (excludeRe.test(label)) return false;
                         if (b.classList.contains('w8nwRe')) return true;
@@ -1589,7 +1588,6 @@ class GoogleMapsConnector(BaseConnector):
                     const exactMoreRe = /^(?:…|\.\.\.)?\s*(?:more|see more|read more|още|вижте още|прочетете още)$/i;
                     const isGenuineMore = (b) => {
                         if (!b || b.offsetParent === null) return false;
-                        if (b.classList.contains('kyuRq')) return false;
                         const label = (b.getAttribute('aria-label') || b.innerText || '').replace(/\s+/g, ' ').trim();
                         if (excludeRe.test(label)) return false;
                         if (b.classList.contains('w8nwRe')) return true;

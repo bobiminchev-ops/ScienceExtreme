@@ -157,7 +157,7 @@ def _make_card_html(rid: str, text: str, expanded: bool, rooms: int | None = Non
         if (expanded and rooms is not None)
         else ""
     )
-    more_btn = "" if expanded else '<button class="w8nwRe">More</button>'
+    more_btn = "" if expanded else '<button class="w8nwRe kyuRq">More</button>'
     return (
         f'<div class="jftiEf" data-review-id="{rid}">'
         f'  <span class="kvMYJc" aria-label="5 stars"></span>'
@@ -327,3 +327,10 @@ def test_extract_reviews_polls_and_retries_stubborn_more_buttons():
     assert fake_page.state["r2"]["scroll_retried"] is True
     assert fake_page.pending_calls >= 3
     assert MAX_REVIEW_EXPAND_RETRIES == 2
+
+
+def test_gmaps_connector_does_not_block_kyuRq_more_buttons():
+    conn_file = Path(__file__).resolve().parent.parent / "connectors" / "google_maps" / "connector.py"
+    src = conn_file.read_text(encoding="utf-8")
+    assert "classList.contains('kyuRq')" not in src
+    assert 'classList.contains("kyuRq")' not in src
