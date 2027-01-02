@@ -427,7 +427,7 @@ class ScienceExtremeEngine:
             auto_split_subqueries=auto_split,
         )
 
-        geo_stats = {"excluded_stage1": 0, "excluded_stage2": 0}
+        geo_stats = {"excluded_stage1": 0, "excluded_stage2": 0, "excluded_name_mismatch": 0}
         discovered_all: List[Dict[str, Any]] = []
         seen_urls = set()
 
@@ -516,7 +516,7 @@ class ScienceExtremeEngine:
 
                     self._emit_stats(
                         existing_records,
-                        excluded_total=geo_stats["excluded_stage1"],
+                        excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_name_mismatch"],
                         reviews_total=sum(len(v) for v in reviews_by_url.values()),
                     )
                     self.progress_cb(idx, len(expanded_destinations), "discovery")
@@ -524,9 +524,14 @@ class ScienceExtremeEngine:
                     if idx < len(expanded_destinations) and not self._stop_requested:
                         await jitter_sleep(jitter_min, jitter_max, stop_check=lambda: self._stop_requested)
 
+                mismatch_suffix = (
+                    f" | Skipped name-mismatch queries: {geo_stats['excluded_name_mismatch']}"
+                    if geo_stats["excluded_name_mismatch"]
+                    else ""
+                )
                 self.log_cb(
                     f"[STAGE 1 COMPLETE] In-scope unique URLs: {len(discovered_all)} | "
-                    f"Excluded out-of-scope cards: {geo_stats['excluded_stage1']}"
+                    f"Excluded out-of-scope cards: {geo_stats['excluded_stage1']}{mismatch_suffix}"
                 )
 
                 # STAGE 2: SUPPLY-SIDE EXTRACTION + REVIEWEXTREME DEMAND-SIDE EXTRACTION
@@ -541,7 +546,7 @@ class ScienceExtremeEngine:
                 excluded_urls = set()
                 self._emit_stats(
                     records_by_url,
-                    excluded_total=geo_stats["excluded_stage1"],
+                    excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_name_mismatch"],
                     reviews_total=sum(len(v) for v in reviews_by_url.values()),
                 )
                 total_targets = len(discovered_all)
@@ -569,7 +574,7 @@ class ScienceExtremeEngine:
                             )
                             self._emit_stats(
                                 records_by_url,
-                                excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count,
+                                excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count + geo_stats["excluded_name_mismatch"],
                                 reviews_total=sum(len(v) for v in reviews_by_url.values()),
                             )
                             self.progress_cb(idx, total_targets, "extraction")
@@ -591,7 +596,7 @@ class ScienceExtremeEngine:
                                         _c[0] += added_n
                                         self._emit_stats(
                                             records_by_url,
-                                            excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count,
+                                            excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count + geo_stats["excluded_name_mismatch"],
                                             reviews_total=_b + _c[0],
                                         )
                                         if _exp and _exp > 0:
@@ -621,7 +626,7 @@ class ScienceExtremeEngine:
                             checkpoint.append(rec)
                             self._emit_stats(
                                 records_by_url,
-                                excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count,
+                                excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count + geo_stats["excluded_name_mismatch"],
                                 reviews_total=sum(len(v) for v in reviews_by_url.values()),
                             )
                         self.progress_cb(idx, total_targets, "extraction")
@@ -676,7 +681,7 @@ class ScienceExtremeEngine:
                                         _c[0] += added_n
                                         self._emit_stats(
                                             records_by_url,
-                                            excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count,
+                                            excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count + geo_stats["excluded_name_mismatch"],
                                             reviews_total=_b + _c[0],
                                         )
                                         if _exp and _exp > 0:
@@ -720,7 +725,7 @@ class ScienceExtremeEngine:
 
                     self._emit_stats(
                         records_by_url,
-                        excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count,
+                        excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count + geo_stats["excluded_name_mismatch"],
                         reviews_total=sum(len(v) for v in reviews_by_url.values()),
                     )
                     self.progress_cb(idx, total_targets, "extraction")
@@ -803,7 +808,7 @@ class ScienceExtremeEngine:
 
                             self._emit_stats(
                                 records_by_url,
-                                excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count,
+                                excluded_total=geo_stats["excluded_stage1"] + geo_stats["excluded_stage2"] + star_excluded_count + geo_stats["excluded_name_mismatch"],
                                 reviews_total=sum(len(v) for v in reviews_by_url.values()),
                             )
                             self.progress_cb(r_idx, len(error_items), "retry")
@@ -862,7 +867,8 @@ class ScienceExtremeEngine:
             "Excluded_Stage1_Cards": geo_stats["excluded_stage1"],
             "Excluded_Stage2_Records": geo_stats["excluded_stage2"],
             "Excluded_Star_Category_Count": star_excluded_count,
-            "Excluded_Out_Of_Scope_Count": total_excluded + star_excluded_count,
+            "Excluded_Name_Mismatch_Count": geo_stats["excluded_name_mismatch"],
+            "Excluded_Out_Of_Scope_Count": total_excluded + star_excluded_count + geo_stats["excluded_name_mismatch"],
             "Total_Extracted_Records": len(final_records),
             "Status_OK_Count": sum(1 for r in final_records if r.get("Extraction_Status") == "OK"),
             "Status_Partial_Count": sum(1 for r in final_records if r.get("Extraction_Status") == "PARTIAL"),
